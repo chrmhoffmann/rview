@@ -28,7 +28,7 @@
   {"name":"KorAP", "url":"https://korap.ids-mannheim.de/gerrit/"},
   {"name":"LibreOffice", "url":"https://gerrit.libreoffice.org/", "ci_accounts": "^(Jenkins)$"},
   {"name":"Linaro", "url":"https://review.linaro.org/", "ci_accounts": "^(lava-bot)$"},
-  {"name":"LineageOS", "url":"https://review.lineageos.org/", "ci_accounts": "^(Jenkins|Mr Robot)$"},
+  {"name":"LineageOS", "url":"https://review.lineageos.org/", "ci_accounts": "^(Jenkins|Mr Robot|github-actions-no-perms)$"},
   {"name":"LinuxFoundation Infra", "url":"https://gerrit.linuxfoundation.org/infra/", "ci_accounts": "^(Jenkins CI)$"},
   {"name":"MediaWiki", "url":"https://gerrit.wikimedia.org/r/", "ci_accounts": "^(jenkins-bot)$"},
   {"name":"Mirantis", "url":"https://gerrit.mcp.mirantis.com/", "ci_accounts": "^(mcp-jenkins)$"},
