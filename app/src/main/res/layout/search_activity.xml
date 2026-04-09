@@ -53,7 +53,8 @@
             <com.ruesga.rview.widget.SearchBarView
                 android:id="@+id/search_view"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="match_parent"
+                android:visibility="invisible" />
 
         </FrameLayout>
 
