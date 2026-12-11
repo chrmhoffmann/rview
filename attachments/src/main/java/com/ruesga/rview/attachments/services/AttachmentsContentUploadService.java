@@ -32,6 +32,7 @@ import java.util.List;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.JobIntentService;
+import androidx.core.content.IntentCompat;
 
 public class AttachmentsContentUploadService extends JobIntentService {
 
@@ -67,7 +68,8 @@ public class AttachmentsContentUploadService extends JobIntentService {
 
 
             List<Attachment> attachments =
-                    intent.getParcelableArrayListExtra(EXTRA_ATTACHMENTS);
+                    IntentCompat.getParcelableArrayListExtra(
+                            intent, EXTRA_ATTACHMENTS, Attachment.class);
             if (attachments == null || attachments.isEmpty()) {
                 Log.w(TAG, "No attachments to upload");
                 return;

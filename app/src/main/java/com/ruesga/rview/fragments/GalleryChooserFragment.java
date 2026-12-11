@@ -61,6 +61,7 @@ import androidx.core.content.ContextCompat;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.core.os.BundleCompat;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -390,13 +391,15 @@ public class GalleryChooserFragment extends BottomSheetBaseFragment {
         mHandlers = new EventHandlers(this);
 
         if (savedInstanceState != null) {
-            mPrevSelection = savedInstanceState.getParcelableArrayList(EXTRA_SELECTION);
+            mPrevSelection = BundleCompat.getParcelableArrayList(
+                    savedInstanceState, EXTRA_SELECTION, MediaItem.class);
             mLoading = savedInstanceState.getBoolean(EXTRA_IS_LOADING, false);
             mEmpty = savedInstanceState.getBoolean(EXTRA_IS_EMPTY, false);
             mError = savedInstanceState.getBoolean(EXTRA_IS_ERROR, false);
             mNeedPermissions = savedInstanceState.getBoolean(EXTRA_IS_NEED_PERMISSIONS, false);
         } else if (getArguments() != null) {
-            Parcelable[] parcels = getArguments().getParcelableArray(EXTRA_SELECTION);
+            Parcelable[] parcels = BundleCompat.getParcelableArray(
+                    getArguments(), EXTRA_SELECTION, MediaItem.class);
             if (parcels != null) {
                 for (Parcelable parcel : parcels) {
                     mPrevSelection.add((MediaItem) parcel);

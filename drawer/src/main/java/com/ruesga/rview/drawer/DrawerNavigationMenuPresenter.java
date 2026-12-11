@@ -51,6 +51,7 @@ import androidx.appcompat.view.menu.SubMenuBuilder;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.core.os.BundleCompat;
 
 @SuppressWarnings({"unused", "WeakerAccess", "RestrictedApi"})
 class DrawerNavigationMenuPresenter implements MenuPresenter {
@@ -205,7 +206,8 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
     public void onRestoreInstanceState(final Parcelable parcelable) {
         if (parcelable instanceof Bundle) {
             Bundle state = (Bundle) parcelable;
-            SparseArray<Parcelable> hierarchy = state.getSparseParcelableArray(STATE_HIERARCHY);
+            SparseArray<Parcelable> hierarchy = BundleCompat.getSparseParcelableArray(
+                    state, STATE_HIERARCHY, Parcelable.class);
             if (hierarchy != null) {
                 mMenuView.restoreHierarchyState(hierarchy);
             }
@@ -213,7 +215,8 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
             if (adapterState != null) {
                 mAdapter.restoreInstanceState(adapterState);
             }
-            SparseArray<Parcelable> header = state.getSparseParcelableArray(STATE_HEADER);
+            SparseArray<Parcelable> header = BundleCompat.getSparseParcelableArray(
+                    state, STATE_HEADER, Parcelable.class);
             if (header != null) {
                 mHeaderLayout.restoreHierarchyState(header);
             }
@@ -665,8 +668,8 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
                 prepareMenuItems();
             }
             // Restore the states of the action views.
-            SparseArray<ParcelableSparseArray> actionViewStates = state
-                    .getSparseParcelableArray(STATE_ACTION_VIEWS);
+            SparseArray<ParcelableSparseArray> actionViewStates = BundleCompat
+                    .getSparseParcelableArray(state, STATE_ACTION_VIEWS, ParcelableSparseArray.class);
             if (actionViewStates != null) {
                 for (int i = 0, size = mItems.size(); i < size; i++) {
                     NavigationMenuItem navigationMenuItem = mItems.get(i);

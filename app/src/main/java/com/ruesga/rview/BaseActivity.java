@@ -68,6 +68,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.slidingpanelayout.widget.SlidingPaneLayout;
 import androidx.viewpager.widget.ViewPager;
+import androidx.core.os.BundleCompat;
 
 public abstract class BaseActivity extends AppCompatDelegateActivity implements OnRefreshListener {
 
@@ -497,8 +498,8 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
     protected void onRestoreInstanceState(Bundle savedState) {
         if (savedState != null) {
             super.onRestoreInstanceState(savedState);
-            mModel = savedState.getParcelable(getClass().getSimpleName()
-                    + "_base_activity_model");
+            mModel = BundleCompat.getParcelable(savedState, getClass().getSimpleName()
+                    + "_base_activity_model", Model.class);
         }
         mHasStateSaved = false;
 

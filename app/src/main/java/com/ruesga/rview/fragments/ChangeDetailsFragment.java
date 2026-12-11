@@ -169,6 +169,8 @@ import androidx.fragment.app.Fragment;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.core.os.BundleCompat;
+import androidx.core.content.IntentCompat;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -1771,7 +1773,8 @@ public class ChangeDetailsFragment extends Fragment implements
                         "hideTaggedMessages", mHideTaggedMessages);
                 mHideCIMessages = savedInstanceState.getBoolean(
                         "hideCIMessages", mHideCIMessages);
-                List<Attachment> attachments = savedInstanceState.getParcelableArrayList("attachments");
+                List<Attachment> attachments = BundleCompat.getParcelableArrayList(
+                        savedInstanceState, "attachments", Attachment.class);
                 mAttachments.clear();
                 if (attachments != null) {
                     mAttachments.addAll(attachments);
@@ -2927,7 +2930,7 @@ public class ChangeDetailsFragment extends Fragment implements
                             R.string.change_attachments_camera_capture_failure);
                     return;
                 }
-                mCameraPictureUri = i.getParcelableExtra(MediaStore.EXTRA_OUTPUT);
+                mCameraPictureUri = IntentCompat.getParcelableExtra(i, MediaStore.EXTRA_OUTPUT, Uri.class);
                 startActivityForResult(i, REQUEST_ATTACHMENT_CAMERA);
                 break;
 

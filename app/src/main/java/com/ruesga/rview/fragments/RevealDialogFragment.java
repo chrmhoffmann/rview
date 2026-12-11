@@ -32,6 +32,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.ViewCompat;
 import androidx.fragment.app.DialogFragment;
+import androidx.core.os.BundleCompat;
 
 // https://github.com/codepath/android_guides/wiki/Circular-Reveal-Animation
 public abstract class RevealDialogFragment extends DialogFragment {
@@ -56,7 +57,7 @@ public abstract class RevealDialogFragment extends DialogFragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-            mAnchorRect = getArguments().getParcelable(EXTRA_ANCHOR);
+            mAnchorRect = BundleCompat.getParcelable(getArguments(), EXTRA_ANCHOR, Rect.class);
         }
 
         mDoReveal = true;

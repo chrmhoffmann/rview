@@ -51,6 +51,7 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.FileProvider;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
+import androidx.core.os.BundleCompat;
 
 public class SnippetFragment extends BottomSheetBaseFragment {
 
@@ -114,7 +115,7 @@ public class SnippetFragment extends BottomSheetBaseFragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         //noinspection ConstantConditions
-        mUri = getArguments().getParcelable(EXTRA_SNIPPET_URI);
+        mUri = BundleCompat.getParcelable(getArguments(), EXTRA_SNIPPET_URI, Uri.class);
         mMimeType = getArguments().getString(EXTRA_SNIPPET_MIMETYPE, "text/plain");
         mReadOnly = mUri != null;
     }
@@ -159,9 +160,9 @@ public class SnippetFragment extends BottomSheetBaseFragment {
     @Override
     public void onContentReady() {
         //noinspection ConstantConditions
-        Uri snippetUri = getArguments().getParcelable(EXTRA_SNIPPET_URI);
+        Uri snippetUri = BundleCompat.getParcelable(getArguments(), EXTRA_SNIPPET_URI, Uri.class);
         if (snippetUri == null) {
-            snippetUri = getArguments().getParcelable(EXTRA_TEMP_SNIPPET_URI);
+            snippetUri = BundleCompat.getParcelable(getArguments(), EXTRA_TEMP_SNIPPET_URI, Uri.class);
         }
         if (snippetUri != null) {
             try {
@@ -212,7 +213,7 @@ public class SnippetFragment extends BottomSheetBaseFragment {
         Thread.yield();
         if (!mReadOnly && mContentSize > 0) {
             //noinspection ConstantConditions
-            Uri snippetUri = getArguments().getParcelable(EXTRA_TEMP_SNIPPET_URI);
+            Uri snippetUri = BundleCompat.getParcelable(getArguments(), EXTRA_TEMP_SNIPPET_URI, Uri.class);
             if (snippetUri != null) {
                 Activity a = getActivity();
                 Fragment f = getParentFragment();
@@ -284,7 +285,7 @@ public class SnippetFragment extends BottomSheetBaseFragment {
 
     private synchronized void saveContent(byte[] content) {
         //noinspection ConstantConditions
-        Uri snippetUri = getArguments().getParcelable(EXTRA_TEMP_SNIPPET_URI);
+        Uri snippetUri = BundleCompat.getParcelable(getArguments(), EXTRA_TEMP_SNIPPET_URI, Uri.class);
         if (snippetUri != null && getActivity() != null) {
             try {
                 ContentResolver cr = getActivity().getContentResolver();

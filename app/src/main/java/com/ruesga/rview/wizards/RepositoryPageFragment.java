@@ -60,6 +60,7 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.databinding.DataBindingUtil;
+import androidx.core.content.IntentCompat;
 import me.saket.bettermovementmethod.BetterLinkMovementMethod;
 
 import static com.ruesga.rview.misc.ExceptionHelper.isException;
@@ -368,8 +369,8 @@ public class RepositoryPageFragment extends WizardPageFragment {
 
     public void onChooserResult(int resultCode, Intent data) {
         if (resultCode == Activity.RESULT_OK && data != null) {
-            Repository repository = data.getParcelableExtra(
-                    PredefinedRepositoriesChooserFragment.EXTRA_REPOSITORY);
+            Repository repository = IntentCompat.getParcelableExtra(data,
+                    PredefinedRepositoriesChooserFragment.EXTRA_REPOSITORY, Repository.class);
             if (repository == null) {
                 return;
             }

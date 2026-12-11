@@ -50,6 +50,8 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.slidingpanelayout.widget.SlidingPaneLayout.PanelSlideListener;
+import androidx.core.os.BundleCompat;
+import androidx.core.content.IntentCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.mikepenz.aboutlibraries.LibsBuilder;
@@ -262,7 +264,8 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         mBinding = DataBindingUtil.setContentView(this, R.layout.content);
 
         if (savedInstanceState != null) {
-            mModel = savedInstanceState.getParcelable(getClass().getSimpleName() + "_model");
+            mModel = BundleCompat.getParcelable(savedInstanceState,
+                    getClass().getSimpleName() + "_model", Model.class);
         }
         if (mModel == null) {
             mModel = new Model();
@@ -372,7 +375,8 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         if (requestCode == REQUEST_WIZARD) {
             if (resultCode == RESULT_OK) {
                 // Save the account
-                Account newAccount = data.getParcelableExtra(SetupAccountActivity.EXTRA_ACCOUNT);
+                Account newAccount = IntentCompat.getParcelableExtra(data,
+                        SetupAccountActivity.EXTRA_ACCOUNT, Account.class);
                 boolean accountExists = false;
                 for (Account account : mAccounts) {
                     // Current account

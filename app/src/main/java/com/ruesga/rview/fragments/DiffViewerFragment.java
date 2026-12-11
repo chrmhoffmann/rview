@@ -80,6 +80,7 @@ import androidx.core.content.ContextCompat;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.core.os.BundleCompat;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -404,7 +405,7 @@ public class DiffViewerFragment extends Fragment
         mBase = state.getString(Constants.EXTRA_BASE);
         mComment = state.getString(Constants.EXTRA_COMMENT);
         if (state.containsKey(Constants.EXTRA_DATA)) {
-            mResult = state.getParcelable(Constants.EXTRA_DATA);
+            mResult = BundleCompat.getParcelable(state, Constants.EXTRA_DATA, Intent.class);
         }
         if (savedInstanceState != null) {
             mMode = savedInstanceState.getInt("mode", -1);
