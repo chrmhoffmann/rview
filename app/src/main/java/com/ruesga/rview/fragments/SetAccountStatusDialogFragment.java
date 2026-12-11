@@ -25,7 +25,6 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -291,17 +290,6 @@ public class SetAccountStatusDialogFragment extends RevealDialogFragment {
     }
 
     private void fetchAccountStatus(Account account) {
-        // This is running while the app is in foreground so there is not risk on
-        // perform this operation. In addition, we need the account information asap, so
-        // just try to start the service directly.
-        try {
-            Intent intent = new Intent(getActivity(), AccountStatusFetcherService.class);
-            intent.setAction(AccountStatusFetcherService.ACCOUNT_STATUS_FETCHER_ACTION);
-            intent.putExtra(AccountStatusFetcherService.EXTRA_ACCOUNT, account.getAccountHash());
-            //noinspection ConstantConditions
-            getActivity().startService(intent);
-        } catch (IllegalStateException ex) {
-            Log.w(TAG, "Can't start account fetcher service.", ex);
-        }
+        AccountStatusFetcherService.fetch(getActivity(), account);
     }
 }

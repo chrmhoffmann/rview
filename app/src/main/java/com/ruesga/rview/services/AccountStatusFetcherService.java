@@ -15,7 +15,6 @@
  */
 package com.ruesga.rview.services;
 
-import android.app.IntentService;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
@@ -30,9 +29,11 @@ import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Preferences;
 
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 
-public class AccountStatusFetcherService extends IntentService {
+public class AccountStatusFetcherService {
 
     private static final String TAG = "AccountStatusFetcher";
 
@@ -40,30 +41,28 @@ public class AccountStatusFetcherService extends IntentService {
             BuildConfig.APPLICATION_ID + ".actions.ACCOUNT_STATUS_FETCHER";
     public static final String EXTRA_ACCOUNT = "account";
 
-    public AccountStatusFetcherService() {
-        super(TAG);
+    private static final ExecutorService sExecutor = Executors.newSingleThreadExecutor();
+
+    public static void fetch(Context context, Account account) {
+        if (context == null || account == null) {
+            return;
+        }
+        final Context appContext = context.getApplicationContext();
+        final String accountHash = account.getAccountHash();
+        sExecutor.execute(() -> performFetch(appContext, accountHash));
     }
 
-    @Override
     @SuppressWarnings("Convert2streamapi")
-    protected void onHandleIntent(Intent intent) {
-        if (intent != null && ACCOUNT_STATUS_FETCHER_ACTION.equals(intent.getAction())) {
-            String account = intent.getStringExtra(EXTRA_ACCOUNT);
-            List<Account> accounts = Preferences.getAccounts(this);
-            for (Account acct : accounts) {
-                if (acct.getAccountHash().equals(account)) {
-                    // Perform registration in background
-                    Thread t = new Thread(() -> {
-                        final Context ctx = AccountStatusFetcherService.this.getApplicationContext();
-                        performFetchAccountStatus(ctx, acct);
-                    });
-                    t.start();
-                }
+    private static void performFetch(Context ctx, String accountHash) {
+        List<Account> accounts = Preferences.getAccounts(ctx);
+        for (Account acct : accounts) {
+            if (acct.getAccountHash().equals(accountHash)) {
+                performFetchAccountStatus(ctx, acct);
             }
         }
     }
 
-    private void performFetchAccountStatus(Context ctx, Account account) {
+    private static void performFetchAccountStatus(Context ctx, Account account) {
         GerritApi api = ModelHelper.getGerritApi(ctx, account);
 
         try {
@@ -99,7 +98,7 @@ public class AccountStatusFetcherService extends IntentService {
         }
     }
 
-    private void notifyAccountStatusChanged(Context ctx, Account account) {
+    private static void notifyAccountStatusChanged(Context ctx, Account account) {
         Intent i = new Intent(ACCOUNT_STATUS_FETCHER_ACTION);
         i.putExtra(EXTRA_ACCOUNT, account.getAccountHash());
         AndroidHelper.sendLocalBroadcast(ctx, i);

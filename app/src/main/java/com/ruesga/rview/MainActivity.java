@@ -34,7 +34,6 @@ import android.os.Message;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -94,7 +93,6 @@ import com.ruesga.rview.wizards.AuthorizationAccountSetupActivity;
 import com.ruesga.rview.wizards.SetupAccountActivity;
 
 import java.util.List;
-
 
 import static com.ruesga.rview.preferences.Constants.MY_FILTERS_GROUP_BASE_ID;
 import static com.ruesga.rview.preferences.Constants.OTHER_ACCOUNTS_GROUP_BASE_ID;
@@ -1141,17 +1139,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
     }
 
     private void fetchAccountStatus(Account account) {
-        // This is running while the app is in foreground so there is not risk on
-        // perform this operation. In addition, we need the account information asap, so
-        // just try to start the service directly.
-        try {
-            Intent intent = new Intent(this, AccountStatusFetcherService.class);
-            intent.setAction(AccountStatusFetcherService.ACCOUNT_STATUS_FETCHER_ACTION);
-            intent.putExtra(AccountStatusFetcherService.EXTRA_ACCOUNT, account.getAccountHash());
-            startService(intent);
-        } catch (IllegalStateException ex) {
-            Log.w(TAG, "Can't start account fetcher service.", ex);
-        }
+        AccountStatusFetcherService.fetch(this, account);
     }
 
     @Override

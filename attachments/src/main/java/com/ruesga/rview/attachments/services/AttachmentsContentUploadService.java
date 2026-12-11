@@ -15,6 +15,12 @@
  */
 package com.ruesga.rview.attachments.services;
 
+import android.app.job.JobInfo;
+import android.app.job.JobParameters;
+import android.app.job.JobScheduler;
+import android.app.job.JobService;
+import android.app.job.JobWorkItem;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Handler;
@@ -29,65 +35,93 @@ import com.ruesga.rview.attachments.R;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-import androidx.annotation.NonNull;
-import androidx.core.app.JobIntentService;
 import androidx.core.content.IntentCompat;
 
-public class AttachmentsContentUploadService extends JobIntentService {
+/**
+ * Uploads the content of the attachments in a job, so the system doesn't kill the upload when the
+ * user leaves the app just after sending the message.
+ */
+public class AttachmentsContentUploadService extends JobService {
 
     private static final String TAG = "AttachUploadService";
 
-    public static final String UPLOAD_ATTACHMENT_CONTENT_ACTION =
-            "com.ruesga.rview.attachments.actions.REGISTER_DEVICE";
-    public static final String EXTRA_ATTACHMENTS = "attachments";
+    private static final String EXTRA_ATTACHMENTS = "attachments";
 
     private static final int JOB_ID = 1001;
 
-    public AttachmentsContentUploadService() {
-        super();
-    }
+    private static final ExecutorService sExecutor = Executors.newSingleThreadExecutor();
+
+    private volatile boolean mStopped;
 
     public static void enqueueWork(Context context, ArrayList<Attachment> attachments) {
+        if (context == null || attachments == null || attachments.isEmpty()) {
+            return;
+        }
         Intent work = new Intent();
-        work.setAction(UPLOAD_ATTACHMENT_CONTENT_ACTION);
         work.putParcelableArrayListExtra(EXTRA_ATTACHMENTS, attachments);
-        enqueueWork(context, AttachmentsContentUploadService.class, JOB_ID, work);
+        JobInfo job = new JobInfo.Builder(JOB_ID,
+                new ComponentName(context, AttachmentsContentUploadService.class))
+                .setOverrideDeadline(0)
+                .build();
+        context.getSystemService(JobScheduler.class).enqueue(job, new JobWorkItem(work));
     }
 
     @Override
-    @SuppressWarnings("Convert2streamapi")
-    protected void onHandleWork(@NonNull Intent intent) {
-        if (UPLOAD_ATTACHMENT_CONTENT_ACTION.equals(intent.getAction())) {
-            AttachmentsProvider provider = AttachmentsProviderFactory.getAttachmentProvider(this);
-            if (!provider.isSupported()) {
-                Log.w(TAG, "Can't upload attachments. Provider is not supported");
-                notifyUploadError();
-                return;
-            }
+    public boolean onStartJob(JobParameters params) {
+        mStopped = false;
+        sExecutor.execute(() -> processWork(params));
+        return true;
+    }
 
+    @Override
+    public boolean onStopJob(JobParameters params) {
+        // Start again later with the work that wasn't completed
+        mStopped = true;
+        return true;
+    }
 
-            List<Attachment> attachments =
-                    IntentCompat.getParcelableArrayListExtra(
-                            intent, EXTRA_ATTACHMENTS, Attachment.class);
-            if (attachments == null || attachments.isEmpty()) {
-                Log.w(TAG, "No attachments to upload");
-                return;
+    private void processWork(JobParameters params) {
+        try {
+            // The job finishes when there isn't more work
+            JobWorkItem item;
+            while (!mStopped && (item = params.dequeueWork()) != null) {
+                final Intent work = item.getIntent();
+                work.setExtrasClassLoader(Attachment.class.getClassLoader());
+                final List<Attachment> attachments = IntentCompat.getParcelableArrayListExtra(
+                        work, EXTRA_ATTACHMENTS, Attachment.class);
+                if (attachments != null) {
+                    performUpload(getApplicationContext(), attachments);
+                }
+                params.completeWork(item);
             }
-
-            // Upload every attachment
-            if (!provider.uploadAttachmentsContent(attachments)) {
-                Log.w(TAG, "Failed to upload all attachments's content");
-                notifyUploadError();
-            }
+        } catch (SecurityException | IllegalArgumentException ex) {
+            // The system stopped the job meanwhile
+            Log.w(TAG, "The job was stopped", ex);
         }
     }
 
-    private void notifyUploadError() {
+    private static void performUpload(Context ctx, List<Attachment> attachments) {
+        AttachmentsProvider provider = AttachmentsProviderFactory.getAttachmentProvider(ctx);
+        if (!provider.isSupported()) {
+            Log.w(TAG, "Can't upload attachments. Provider is not supported");
+            notifyUploadError(ctx);
+            return;
+        }
+
+        // Upload every attachment
+        if (!provider.uploadAttachmentsContent(attachments)) {
+            Log.w(TAG, "Failed to upload all attachments's content");
+            notifyUploadError(ctx);
+        }
+    }
+
+    private static void notifyUploadError(Context ctx) {
         Handler handler = new Handler(Looper.getMainLooper());
-        handler.post(() -> Toast.makeText(AttachmentsContentUploadService.this,
+        handler.post(() -> Toast.makeText(ctx,
                 R.string.attachment_cannot_upload_attachment,
                 Toast.LENGTH_SHORT).show());
     }
-
 }

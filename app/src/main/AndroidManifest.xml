@@ -196,10 +196,6 @@
             android:authorities="${applicationId}"
             android:exported="false"/>
 
-        <service
-            android:name="com.ruesga.rview.services.AccountStatusFetcherService"
-            android:exported="false" />
-
         <receiver
             android:name="com.ruesga.rview.receivers.NotificationReceiver"
             android:exported="false"
