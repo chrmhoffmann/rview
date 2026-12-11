@@ -197,11 +197,7 @@ public class ActivityHelper {
                 intent.setDataAndType(uri, mimeType);
             }
             intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT);
-            } else {
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
-            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT);
             ctx.startActivity(Intent.createChooser(intent, action));
 
         } catch (ActivityNotFoundException ex) {
@@ -217,11 +213,7 @@ public class ActivityHelper {
             intent.setType("text/plain");
             intent.putExtra(Intent.EXTRA_SUBJECT, title);
             intent.putExtra(Intent.EXTRA_TEXT, text);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT);
-            } else {
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
-            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT);
             ctx.startActivity(Intent.createChooser(intent, action));
 
         } catch (ActivityNotFoundException ex) {
@@ -310,11 +302,7 @@ public class ActivityHelper {
         Intent intent = new Intent(context, ChangeDetailsActivity.class);
 
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT);
-        } else {
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_WHEN_TASK_RESET);
-        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT);
         intent.putExtra(Constants.EXTRA_FORCE_SINGLE_PANEL, true);
         intent.putExtra(Constants.EXTRA_HAS_PARENT, hasParent);
         intent.putExtra(Constants.EXTRA_HAS_FORCE_UP, hasForceUp);
