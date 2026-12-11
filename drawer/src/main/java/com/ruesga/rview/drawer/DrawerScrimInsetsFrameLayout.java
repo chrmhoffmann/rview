@@ -25,6 +25,7 @@ import android.util.AttributeSet;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
+import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
@@ -60,14 +61,15 @@ public class DrawerScrimInsetsFrameLayout extends FrameLayout {
                     if (null == mInsets) {
                         mInsets = new Rect();
                     }
-                    mInsets.set(insets.getSystemWindowInsetLeft(),
-                            insets.getSystemWindowInsetTop(),
-                            insets.getSystemWindowInsetRight(),
-                            insets.getSystemWindowInsetBottom());
+                    final Insets systemBars = insets.getInsets(
+                            WindowInsetsCompat.Type.systemBars()
+                                    | WindowInsetsCompat.Type.displayCutout());
+                    mInsets.set(systemBars.left, systemBars.top,
+                            systemBars.right, systemBars.bottom);
                     onInsetsChanged(insets);
-                    setWillNotDraw(!insets.hasSystemWindowInsets() || mInsetForeground == null);
+                    setWillNotDraw(Insets.NONE.equals(systemBars) || mInsetForeground == null);
                     DrawerScrimInsetsFrameLayout.this.postInvalidateOnAnimation();
-                    return insets.consumeSystemWindowInsets();
+                    return WindowInsetsCompat.CONSUMED;
                 });
     }
 

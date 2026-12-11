@@ -297,7 +297,8 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
     }
 
     public void dispatchApplyWindowInsets(WindowInsetsCompat insets) {
-        int top = insets.getSystemWindowInsetTop();
+        int top = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                | WindowInsetsCompat.Type.displayCutout()).top;
         if (mPaddingTopDefault != top) {
             mPaddingTopDefault = top;
             if (mHeaderLayout.getChildCount() == 0) {
