@@ -40,8 +40,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-// Roboelectric requires Java 9 in Android 29. Stick with Android 28 for now.
-@Config(sdk=Build.VERSION_CODES.P, manifest = Config.NONE)
+// Newer versions of Android require a newer Java version to run Robolectric
+@Config(sdk=Build.VERSION_CODES.UPSIDE_DOWN_CAKE, manifest = Config.NONE)
 public class GerritApiClientTest {
 
     private static final String ENDPOINT = "https://gerrit-review.googlesource.com/";

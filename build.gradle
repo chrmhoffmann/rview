@@ -50,10 +50,10 @@ ext {
 
     testLibraries = [
         junit                       : '4.13.2',
-        hamcrest                    : '2.2',
-        mockito                     : '5.6.0',
+        hamcrest                    : '3.0',
+        mockito                     : '3.12.4',
         powermock                   : '2.0.9',
-        robolectric                 : '4.10.3',
+        robolectric                 : '4.18.1',
         base64                      : '2.3.9'
     ]
 }
@@ -123,6 +123,10 @@ subprojects {
 
                 testOptions {
                     unitTests.all {
+                        // Required by PowerMock
+                        jvmArgs '--add-opens=java.base/java.lang=ALL-UNNAMED',
+                                '--add-opens=java.base/java.util=ALL-UNNAMED'
+
                         testLogging {
                             events "passed", "skipped", "failed", "standardError"
                             outputs.upToDateWhen {false}
