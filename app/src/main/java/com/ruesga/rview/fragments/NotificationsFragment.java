@@ -410,24 +410,24 @@ public class NotificationsFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch(item.getItemId()) {
-            case R.id.menu_mark_as_read:
-                performMarkAsReadAccountNotifications();
-                return true;
-            case R.id.menu_delete_all:
-                //noinspection ConstantConditions
-                mDialog = new AlertDialog.Builder(getActivity())
-                        .setTitle(R.string.account_notifications_delete_title)
-                        .setMessage(R.string.account_notifications_delete_message)
-                        .setPositiveButton(R.string.action_yes,
-                                (dialog, which) -> performDeleteAccountNotifications())
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .setOnDismissListener(dialogInterface -> mDialog = null)
-                        .create();
-                mDialog.show();
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+        final int itemId = item.getItemId();
+        if (itemId == R.id.menu_mark_as_read) {
+            performMarkAsReadAccountNotifications();
+            return true;
+        } else if (itemId == R.id.menu_delete_all) {
+            //noinspection ConstantConditions
+            mDialog = new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.account_notifications_delete_title)
+                    .setMessage(R.string.account_notifications_delete_message)
+                    .setPositiveButton(R.string.action_yes,
+                            (dialog, which) -> performDeleteAccountNotifications())
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setOnDismissListener(dialogInterface -> mDialog = null)
+                    .create();
+            mDialog.show();
+            return true;
+        } else {
+            return super.onOptionsItemSelected(item);
         }
     }
 

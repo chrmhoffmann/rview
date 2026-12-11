@@ -87,10 +87,8 @@ public class ScoreLabelsView extends FlexboxLayout {
         int n = a.getIndexCount();
         for (int i = 0; i < n; i++) {
             int attr = a.getIndex(i);
-            switch (attr) {
-                case R.styleable.ScoreLabelsView_shortLabels:
-                    mIsShortLabels = a.getBoolean(attr, false);
-                    break;
+            if (attr == R.styleable.ScoreLabelsView_shortLabels) {
+                mIsShortLabels = a.getBoolean(attr, false);
             }
         }
         a.recycle();

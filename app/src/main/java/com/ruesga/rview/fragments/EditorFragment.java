@@ -172,35 +172,30 @@ public class EditorFragment extends Fragment
             = new OnDrawerNavigationItemSelectedListener() {
         @Override
         public boolean onDrawerNavigationItemSelected(MenuItem item) {
-            switch (item.getItemId()) {
-                case R.id.wrap_mode_on:
-                    mWrap = true;
-                    Preferences.setAccountWrapMode(getContext(), mAccount, mWrap);
-                    setWrap(mWrap);
-                    break;
-                case R.id.wrap_mode_off:
-                    mWrap = false;
-                    Preferences.setAccountWrapMode(getContext(), mAccount, mWrap);
-                    setWrap(mWrap);
-                    break;
-                case R.id.text_size_smaller:
-                    mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_SMALLER;
-                    Preferences.setAccountTextSizeFactor(
-                            getContext(), mAccount, mTextSizeFactor);
-                    setTextSize(mTextSizeFactor);
-                    break;
-                case R.id.text_size_normal:
-                    mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_NORMAL;
-                    Preferences.setAccountTextSizeFactor(
-                            getContext(), mAccount, mTextSizeFactor);
-                    setTextSize(mTextSizeFactor);
-                    break;
-                case R.id.text_size_bigger:
-                    mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_BIGGER;
-                    Preferences.setAccountTextSizeFactor(
-                            getContext(), mAccount, mTextSizeFactor);
-                    setTextSize(mTextSizeFactor);
-                    break;
+            final int itemId = item.getItemId();
+            if (itemId == R.id.wrap_mode_on) {
+                mWrap = true;
+                Preferences.setAccountWrapMode(getContext(), mAccount, mWrap);
+                setWrap(mWrap);
+            } else if (itemId == R.id.wrap_mode_off) {
+                mWrap = false;
+                Preferences.setAccountWrapMode(getContext(), mAccount, mWrap);
+                setWrap(mWrap);
+            } else if (itemId == R.id.text_size_smaller) {
+                mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_SMALLER;
+                Preferences.setAccountTextSizeFactor(
+                        getContext(), mAccount, mTextSizeFactor);
+                setTextSize(mTextSizeFactor);
+            } else if (itemId == R.id.text_size_normal) {
+                mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_NORMAL;
+                Preferences.setAccountTextSizeFactor(
+                        getContext(), mAccount, mTextSizeFactor);
+                setTextSize(mTextSizeFactor);
+            } else if (itemId == R.id.text_size_bigger) {
+                mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_BIGGER;
+                Preferences.setAccountTextSizeFactor(
+                        getContext(), mAccount, mTextSizeFactor);
+                setTextSize(mTextSizeFactor);
             }
 
             // Close the drawer
@@ -642,12 +637,11 @@ public class EditorFragment extends Fragment
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.menu_edit_options:
-                openOptionsMenu();
-                //noinspection ConstantConditions
-                AndroidHelper.hideSoftKeyboard(getContext(), getActivity().getWindow());
-                break;
+        final int itemId = item.getItemId();
+        if (itemId == R.id.menu_edit_options) {
+            openOptionsMenu();
+            //noinspection ConstantConditions
+            AndroidHelper.hideSoftKeyboard(getContext(), getActivity().getWindow());
         }
         return false;
     }

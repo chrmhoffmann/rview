@@ -93,30 +93,18 @@ public class MergedStatusChart extends View {
         int n = a.getIndexCount();
         for (int i = 0; i < n; i++) {
             int attr = a.getIndex(i);
-            switch (attr) {
-                case R.styleable.MergedStatusChart_heightBarPadding:
-                    mHeightBarPadding = a.getDimension(attr, mHeightBarPadding);
-                    break;
-
-                case R.styleable.MergedStatusChart_minBarWidth:
-                    mMinBarWidth = a.getDimension(attr, mMinBarWidth);
-                    break;
-
-                case R.styleable.MergedStatusChart_openColor:
-                    openColor = a.getColor(attr, openColor);
-                    break;
-
-                case R.styleable.MergedStatusChart_mergedColor:
-                    mergedColor = a.getColor(attr, mergedColor);
-                    break;
-
-                case R.styleable.MergedStatusChart_abandonedColor:
-                    abandonedColor = a.getColor(attr, abandonedColor);
-                    break;
-
-                case R.styleable.MergedStatusChart_statusLabelTextColor:
-                    textColor = a.getColor(attr, textColor);
-                    break;
+            if (attr == R.styleable.MergedStatusChart_heightBarPadding) {
+                mHeightBarPadding = a.getDimension(attr, mHeightBarPadding);
+            } else if (attr == R.styleable.MergedStatusChart_minBarWidth) {
+                mMinBarWidth = a.getDimension(attr, mMinBarWidth);
+            } else if (attr == R.styleable.MergedStatusChart_openColor) {
+                openColor = a.getColor(attr, openColor);
+            } else if (attr == R.styleable.MergedStatusChart_mergedColor) {
+                mergedColor = a.getColor(attr, mergedColor);
+            } else if (attr == R.styleable.MergedStatusChart_abandonedColor) {
+                abandonedColor = a.getColor(attr, abandonedColor);
+            } else if (attr == R.styleable.MergedStatusChart_statusLabelTextColor) {
+                textColor = a.getColor(attr, textColor);
             }
         }
         a.recycle();

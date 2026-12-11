@@ -556,73 +556,60 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
     }
 
     private void performNavigationAction(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.menu_account_settings:
-                openAccountSettings();
-                break;
-            case R.id.menu_account_notifications:
-                openAccountNotifications();
-                break;
-            case R.id.menu_account_status:
-                openAccountStatusChooser();
-                break;
-            case R.id.menu_account_stats:
-                openAccountStats();
-                break;
-            case R.id.menu_account_server_info:
-                openAccountServerInfo();
-                break;
-            case R.id.menu_account_password:
-                openAccountSetup();
-                break;
-            case R.id.menu_drop_account:
-                requestAccountDeletion(mAccount);
-                break;
-            case R.id.menu_add_account:
-                Intent i = new Intent(this, SetupAccountActivity.class);
-                startActivityForResult(i, REQUEST_WIZARD);
-                break;
-            case R.id.menu_share:
-                String action = getString(R.string.action_share);
-                String title = getString(R.string.share_app_title);
-                final String deepLink = getString(R.string.link_play_store, getPackageName());
-                String text = getString(R.string.share_app_text, deepLink);
-                ActivityHelper.share(this, action, title, text);
-                break;
-            case R.id.menu_privacy:
-                final String link = getString(R.string.link_privacy);
-                ActivityHelper.openUriInCustomTabs(this, link);
-                break;
-            case R.id.menu_source_code:
-                final String repository = getString(R.string.link_source_code);
-                ActivityHelper.openUriInCustomTabs(this, repository);
-                break;
-            case R.id.menu_about:
-                String[] libraries = getResources().getStringArray(R.array.libraries_ids);
-                LibsBuilder builder = new LibsBuilder()
-                        .withAboutAppName(getString(R.string.app_name))
-                        .withAboutDescription(getString(R.string.app_description))
-                        .withAboutIconShown(true)
-                        .withActivityTitle(getString(R.string.menu_about))
-                        .withAboutVersionShown(true)
-                        .withLibraries(libraries)
-                        .withAutoDetect(false)
-                        .withLicenseShown(true)
-                        .withFields(R.string.class.getFields());
-                builder.start(this);
-                break;
-            default:
-                if (item.getGroupId() == R.id.category_other_accounts) {
-                    // Other accounts ground action
-                    int accountIndex = item.getItemId() - OTHER_ACCOUNTS_GROUP_BASE_ID;
-                    Account account = mAccounts.get(accountIndex);
-                    if (account != null) {
-                        mAccount = account;
-                        setAnalyticsAccount(mAccount);
-                        performAccountSwitch();
-                    }
+        final int itemId = item.getItemId();
+        if (itemId == R.id.menu_account_settings) {
+            openAccountSettings();
+        } else if (itemId == R.id.menu_account_notifications) {
+            openAccountNotifications();
+        } else if (itemId == R.id.menu_account_status) {
+            openAccountStatusChooser();
+        } else if (itemId == R.id.menu_account_stats) {
+            openAccountStats();
+        } else if (itemId == R.id.menu_account_server_info) {
+            openAccountServerInfo();
+        } else if (itemId == R.id.menu_account_password) {
+            openAccountSetup();
+        } else if (itemId == R.id.menu_drop_account) {
+            requestAccountDeletion(mAccount);
+        } else if (itemId == R.id.menu_add_account) {
+            Intent i = new Intent(this, SetupAccountActivity.class);
+            startActivityForResult(i, REQUEST_WIZARD);
+        } else if (itemId == R.id.menu_share) {
+            String action = getString(R.string.action_share);
+            String title = getString(R.string.share_app_title);
+            final String deepLink = getString(R.string.link_play_store, getPackageName());
+            String text = getString(R.string.share_app_text, deepLink);
+            ActivityHelper.share(this, action, title, text);
+        } else if (itemId == R.id.menu_privacy) {
+            final String link = getString(R.string.link_privacy);
+            ActivityHelper.openUriInCustomTabs(this, link);
+        } else if (itemId == R.id.menu_source_code) {
+            final String repository = getString(R.string.link_source_code);
+            ActivityHelper.openUriInCustomTabs(this, repository);
+        } else if (itemId == R.id.menu_about) {
+            String[] libraries = getResources().getStringArray(R.array.libraries_ids);
+            LibsBuilder builder = new LibsBuilder()
+                    .withAboutAppName(getString(R.string.app_name))
+                    .withAboutDescription(getString(R.string.app_description))
+                    .withAboutIconShown(true)
+                    .withActivityTitle(getString(R.string.menu_about))
+                    .withAboutVersionShown(true)
+                    .withLibraries(libraries)
+                    .withAutoDetect(false)
+                    .withLicenseShown(true)
+                    .withFields(R.string.class.getFields());
+            builder.start(this);
+        } else {
+            if (item.getGroupId() == R.id.category_other_accounts) {
+                // Other accounts ground action
+                int accountIndex = item.getItemId() - OTHER_ACCOUNTS_GROUP_BASE_ID;
+                Account account = mAccounts.get(accountIndex);
+                if (account != null) {
+                    mAccount = account;
+                    setAnalyticsAccount(mAccount);
+                    performAccountSwitch();
                 }
-                break;
+            }
         }
     }
 
@@ -633,28 +620,21 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
             return;
         }
 
-        switch (item.getItemId()) {
-            case R.id.menu_trending:
-                openTrendingFragment();
-                break;
-
-            case R.id.menu_following:
-                openFollowingFragment();
-                break;
-
-            case R.id.menu_dashboard:
-                openDashboardFragment();
-                break;
-
-            default:
-                // Is a filter menu?
-                mModel.filterQuery = getQueryFilterExpressionFromMenuItemId(item.getItemId());
-                if (mModel.filterQuery != null) {
-                    mModel.filterName = item.getTitle().toString()
-                            .split(DrawerNavigationView.SEPARATOR)[0];
-                    openFilterFragment(item.getItemId(), mModel.filterName, mModel.filterQuery);
-                }
-                break;
+        final int itemId = item.getItemId();
+        if (itemId == R.id.menu_trending) {
+            openTrendingFragment();
+        } else if (itemId == R.id.menu_following) {
+            openFollowingFragment();
+        } else if (itemId == R.id.menu_dashboard) {
+            openDashboardFragment();
+        } else {
+            // Is a filter menu?
+            mModel.filterQuery = getQueryFilterExpressionFromMenuItemId(item.getItemId());
+            if (mModel.filterQuery != null) {
+                mModel.filterName = item.getTitle().toString()
+                        .split(DrawerNavigationView.SEPARATOR)[0];
+                openFilterFragment(item.getItemId(), mModel.filterName, mModel.filterQuery);
+            }
         }
     }
 

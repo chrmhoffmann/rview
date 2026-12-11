@@ -416,18 +416,12 @@ public class TagEditTextView extends LinearLayout {
         int n = a.getIndexCount();
         for (int i = 0; i < n; i++) {
             int attr = a.getIndex(i);
-            switch (attr) {
-                case R.styleable.TagEditTextView_supportUserTags:
-                    setSupportsUserTags(a.getBoolean(attr, false));
-                    break;
-
-                case R.styleable.TagEditTextView_chipBackgroundColor:
-                    mChipBackgroundColor = a.getColor(attr, mChipBackgroundColor);
-                    break;
-
-                case R.styleable.TagEditTextView_chipTextColor:
-                    mChipFgPaint.setColor(a.getColor(attr, Color.WHITE));
-                    break;
+            if (attr == R.styleable.TagEditTextView_supportUserTags) {
+                setSupportsUserTags(a.getBoolean(attr, false));
+            } else if (attr == R.styleable.TagEditTextView_chipBackgroundColor) {
+                mChipBackgroundColor = a.getColor(attr, mChipBackgroundColor);
+            } else if (attr == R.styleable.TagEditTextView_chipTextColor) {
+                mChipFgPaint.setColor(a.getColor(attr, Color.WHITE));
             }
         }
         a.recycle();

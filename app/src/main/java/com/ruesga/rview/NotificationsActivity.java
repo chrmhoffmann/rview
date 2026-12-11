@@ -112,17 +112,17 @@ public class NotificationsActivity extends AppCompatDelegateActivity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch(item.getItemId()) {
-            case android.R.id.home:
-                return ActivityHelper.performFinishActivity(this, false);
-            case R.id.menu_mark_as_read:
-                performMarkAsReadAccountNotifications();
-                return true;
-            case R.id.menu_delete_all:
-                performDeleteAccountNotifications();
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+        final int itemId = item.getItemId();
+        if (itemId == android.R.id.home) {
+            return ActivityHelper.performFinishActivity(this, false);
+        } else if (itemId == R.id.menu_mark_as_read) {
+            performMarkAsReadAccountNotifications();
+            return true;
+        } else if (itemId == R.id.menu_delete_all) {
+            performDeleteAccountNotifications();
+            return true;
+        } else {
+            return super.onOptionsItemSelected(item);
         }
     }
 

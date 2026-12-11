@@ -155,26 +155,19 @@ public class DownloadDialogFragment extends RevealDialogFragment {
         }
 
         public void onDownloadActionPressed(View v) {
-            switch (v.getId()) {
-                case R.id.patch_file_base64:
-                    mFragment.performDownloadPatchFile(PatchFileFormat.BASE64);
-                    break;
-                case R.id.patch_file_zip:
-                    mFragment.performDownloadPatchFile(PatchFileFormat.ZIP);
-                    break;
-
-                case R.id.archive_tgz:
-                    mFragment.performDownloadArchive(DownloadFormat.TGZ);
-                    break;
-                case R.id.archive_tar:
-                    mFragment.performDownloadArchive(DownloadFormat.TAR);
-                    break;
-                case R.id.archive_tbz2:
-                    mFragment.performDownloadArchive(DownloadFormat.TBZ2);
-                    break;
-                case R.id.archive_txz:
-                    mFragment.performDownloadArchive(DownloadFormat.TXZ);
-                    break;
+            final int viewId = v.getId();
+            if (viewId == R.id.patch_file_base64) {
+                mFragment.performDownloadPatchFile(PatchFileFormat.BASE64);
+            } else if (viewId == R.id.patch_file_zip) {
+                mFragment.performDownloadPatchFile(PatchFileFormat.ZIP);
+            } else if (viewId == R.id.archive_tgz) {
+                mFragment.performDownloadArchive(DownloadFormat.TGZ);
+            } else if (viewId == R.id.archive_tar) {
+                mFragment.performDownloadArchive(DownloadFormat.TAR);
+            } else if (viewId == R.id.archive_tbz2) {
+                mFragment.performDownloadArchive(DownloadFormat.TBZ2);
+            } else if (viewId == R.id.archive_txz) {
+                mFragment.performDownloadArchive(DownloadFormat.TXZ);
             }
         }
 

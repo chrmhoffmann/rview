@@ -501,13 +501,11 @@ public class AccountPageFragment extends WizardPageFragment {
 
     private TextInputLayout getTextInputLayoutFromView(View v) {
         TextInputLayout layout = null;
-        switch (v.getId()) {
-            case R.id.account_username_edit:
-                layout = mBinding.accountUsername;
-                break;
-            case R.id.account_password_edit:
-                layout = mBinding.accountPassword;
-                break;
+        final int viewId = v.getId();
+        if (viewId == R.id.account_username_edit) {
+            layout = mBinding.accountUsername;
+        } else if (viewId == R.id.account_password_edit) {
+            layout = mBinding.accountPassword;
         }
         return layout;
     }

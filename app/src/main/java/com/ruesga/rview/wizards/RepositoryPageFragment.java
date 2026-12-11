@@ -393,13 +393,11 @@ public class RepositoryPageFragment extends WizardPageFragment {
 
     private TextInputLayout getTextInputLayoutFromView(View v) {
         TextInputLayout layout = null;
-        switch (v.getId()) {
-            case R.id.repository_name_edit:
-                layout = mBinding.repositoryName;
-                break;
-            case R.id.repository_url_edit:
-                layout = mBinding.repositoryUrl;
-                break;
+        final int viewId = v.getId();
+        if (viewId == R.id.repository_name_edit) {
+            layout = mBinding.repositoryName;
+        } else if (viewId == R.id.repository_url_edit) {
+            layout = mBinding.repositoryUrl;
         }
         return layout;
     }

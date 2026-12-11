@@ -53,14 +53,10 @@ public class ExpandableViewLayout extends FrameLayout {
         int n = a.getIndexCount();
         for (int i = 0; i < n; i++) {
             int attr = a.getIndex(i);
-            switch (attr) {
-                case R.styleable.ExpandableViewLayout_maxHeight:
-                    mMaxHeight = a.getDimensionPixelSize(attr, mMaxHeight);
-                    break;
-
-                case R.styleable.ExpandableViewLayout_expanded:
-                    mExpanded = a.getBoolean(attr, false);
-                    break;
+            if (attr == R.styleable.ExpandableViewLayout_maxHeight) {
+                mMaxHeight = a.getDimensionPixelSize(attr, mMaxHeight);
+            } else if (attr == R.styleable.ExpandableViewLayout_expanded) {
+                mExpanded = a.getBoolean(attr, false);
             }
         }
         a.recycle();

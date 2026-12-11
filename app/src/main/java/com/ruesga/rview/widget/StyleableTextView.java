@@ -58,13 +58,10 @@ public class StyleableTextView extends SelectableCompatTextView {
             for (int i = 0; i < n; i++) {
                 int attr = appearance.getIndex(i);
 
-                switch (attr) {
-                    case R.styleable.StyleableTextView_fontFamilyType:
-                        mTypefaceValue = appearance.getInt(attr, -1);
-                        break;
-                    case R.styleable.StyleableTextView_allCaps:
-                        allCaps = appearance.getBoolean(attr, false);
-                        break;
+                if (attr == R.styleable.StyleableTextView_fontFamilyType) {
+                    mTypefaceValue = appearance.getInt(attr, -1);
+                } else if (attr == R.styleable.StyleableTextView_allCaps) {
+                    allCaps = appearance.getBoolean(attr, false);
                 }
             }
         }
@@ -75,13 +72,10 @@ public class StyleableTextView extends SelectableCompatTextView {
         for (int i = 0; i < n; i++) {
             int attr = a.getIndex(i);
 
-            switch (attr) {
-                case R.styleable.StyleableTextView_fontFamilyType:
-                    mTypefaceValue = a.getInt(attr, -1);
-                    break;
-                case R.styleable.StyleableTextView_allCaps:
-                    allCaps = a.getBoolean(attr, false);
-                    break;
+            if (attr == R.styleable.StyleableTextView_fontFamilyType) {
+                mTypefaceValue = a.getInt(attr, -1);
+            } else if (attr == R.styleable.StyleableTextView_allCaps) {
+                allCaps = a.getBoolean(attr, false);
             }
         }
 

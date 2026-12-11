@@ -195,14 +195,10 @@ public class ActivityStatsChart extends View {
         int n = a.getIndexCount();
         for (int i = 0; i < n; i++) {
             int attr = a.getIndex(i);
-            switch (attr) {
-                case R.styleable.ActivityStatsChart_charLineColor:
-                    color = a.getColor(attr, color);
-                    break;
-
-                case R.styleable.ActivityStatsChart_charLineTextColor:
-                    textColor = a.getColor(attr, textColor);
-                    break;
+            if (attr == R.styleable.ActivityStatsChart_charLineColor) {
+                color = a.getColor(attr, color);
+            } else if (attr == R.styleable.ActivityStatsChart_charLineTextColor) {
+                textColor = a.getColor(attr, textColor);
             }
         }
         a.recycle();

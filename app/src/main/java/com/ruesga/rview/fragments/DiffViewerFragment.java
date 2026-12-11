@@ -139,19 +139,15 @@ public class DiffViewerFragment extends Fragment
 
         public void onActionPressed(View v) {
             final boolean isLeft = (boolean) v.getTag();
-            switch (v.getId()) {
-                case R.id.comment:
-                    mFragment.performFileComment(v, isLeft);
-                    break;
-                case R.id.blame:
-                    mFragment.performShowBlameInfo(isLeft);
-                    break;
-                case R.id.download:
-                    mFragment.requestPermissionsOrDownloadFile(isLeft);
-                    break;
-                case R.id.view:
-                    mFragment.performViewFile(isLeft);
-                    break;
+            final int viewId = v.getId();
+            if (viewId == R.id.comment) {
+                mFragment.performFileComment(v, isLeft);
+            } else if (viewId == R.id.blame) {
+                mFragment.performShowBlameInfo(isLeft);
+            } else if (viewId == R.id.download) {
+                mFragment.requestPermissionsOrDownloadFile(isLeft);
+            } else if (viewId == R.id.view) {
+                mFragment.performViewFile(isLeft);
             }
         }
     }
@@ -213,57 +209,46 @@ public class DiffViewerFragment extends Fragment
         @Override
         public boolean onDrawerNavigationItemSelected(MenuItem item) {
             if (mFragment != null && mFragment.get() != null) {
-                switch (item.getItemId()) {
-                    case R.id.diff_mode_unified:
-                        mMode = DiffView.UNIFIED_MODE;
-                        Preferences.setAccountDiffMode(
-                                getContext(), mAccount, Constants.DIFF_MODE_UNIFIED);
-                        break;
-                    case R.id.diff_mode_side_by_side:
-                        mMode = DiffView.SIDE_BY_SIDE_MODE;
-                        Preferences.setAccountDiffMode(
-                                getContext(), mAccount, Constants.DIFF_MODE_SIDE_BY_SIDE);
-                        break;
-                    case R.id.diff_mode_image:
-                        mMode = DiffView.IMAGE_MODE;
-                        break;
-                    case R.id.wrap_mode_on:
-                        mWrap = true;
-                        Preferences.setAccountWrapMode(getContext(), mAccount, mWrap);
-                        break;
-                    case R.id.wrap_mode_off:
-                        mWrap = false;
-                        Preferences.setAccountWrapMode(getContext(), mAccount, mWrap);
-                        break;
-                    case R.id.text_size_smaller:
-                        mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_SMALLER;
-                        Preferences.setAccountTextSizeFactor(
-                                getContext(), mAccount, mTextSizeFactor);
-                        break;
-                    case R.id.text_size_normal:
-                        mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_NORMAL;
-                        Preferences.setAccountTextSizeFactor(
-                                getContext(), mAccount, mTextSizeFactor);
-                        break;
-                    case R.id.text_size_bigger:
-                        mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_BIGGER;
-                        Preferences.setAccountTextSizeFactor(
-                                getContext(), mAccount, mTextSizeFactor);
-                        break;
-                    case R.id.highlight_tabs:
-                        mHighlightTabs = !mHighlightTabs;
-                        Preferences.setAccountHighlightTabs(getContext(), mAccount, mHighlightTabs);
-                        break;
-                    case R.id.highlight_trailing_whitespaces:
-                        mHighlightTrailingWhitespaces = !mHighlightTrailingWhitespaces;
-                        Preferences.setAccountHighlightTrailingWhitespaces(
-                                getContext(), mAccount, mHighlightTrailingWhitespaces);
-                        break;
-                    case R.id.highlight_intraline_diffs:
-                        mHighlightIntralineDiffs = !mHighlightIntralineDiffs;
-                        Preferences.setAccountHighlightIntralineDiffs(
-                                getContext(), mAccount, mHighlightIntralineDiffs);
-                        break;
+                final int itemId = item.getItemId();
+                if (itemId == R.id.diff_mode_unified) {
+                    mMode = DiffView.UNIFIED_MODE;
+                    Preferences.setAccountDiffMode(
+                            getContext(), mAccount, Constants.DIFF_MODE_UNIFIED);
+                } else if (itemId == R.id.diff_mode_side_by_side) {
+                    mMode = DiffView.SIDE_BY_SIDE_MODE;
+                    Preferences.setAccountDiffMode(
+                            getContext(), mAccount, Constants.DIFF_MODE_SIDE_BY_SIDE);
+                } else if (itemId == R.id.diff_mode_image) {
+                    mMode = DiffView.IMAGE_MODE;
+                } else if (itemId == R.id.wrap_mode_on) {
+                    mWrap = true;
+                    Preferences.setAccountWrapMode(getContext(), mAccount, mWrap);
+                } else if (itemId == R.id.wrap_mode_off) {
+                    mWrap = false;
+                    Preferences.setAccountWrapMode(getContext(), mAccount, mWrap);
+                } else if (itemId == R.id.text_size_smaller) {
+                    mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_SMALLER;
+                    Preferences.setAccountTextSizeFactor(
+                            getContext(), mAccount, mTextSizeFactor);
+                } else if (itemId == R.id.text_size_normal) {
+                    mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_NORMAL;
+                    Preferences.setAccountTextSizeFactor(
+                            getContext(), mAccount, mTextSizeFactor);
+                } else if (itemId == R.id.text_size_bigger) {
+                    mTextSizeFactor = Constants.DEFAULT_TEXT_SIZE_BIGGER;
+                    Preferences.setAccountTextSizeFactor(
+                            getContext(), mAccount, mTextSizeFactor);
+                } else if (itemId == R.id.highlight_tabs) {
+                    mHighlightTabs = !mHighlightTabs;
+                    Preferences.setAccountHighlightTabs(getContext(), mAccount, mHighlightTabs);
+                } else if (itemId == R.id.highlight_trailing_whitespaces) {
+                    mHighlightTrailingWhitespaces = !mHighlightTrailingWhitespaces;
+                    Preferences.setAccountHighlightTrailingWhitespaces(
+                            getContext(), mAccount, mHighlightTrailingWhitespaces);
+                } else if (itemId == R.id.highlight_intraline_diffs) {
+                    mHighlightIntralineDiffs = !mHighlightIntralineDiffs;
+                    Preferences.setAccountHighlightIntralineDiffs(
+                            getContext(), mAccount, mHighlightIntralineDiffs);
                 }
             }
 
@@ -592,12 +577,11 @@ public class DiffViewerFragment extends Fragment
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.menu_diff_options:
-                openOptionsMenu();
-                //noinspection ConstantConditions
-                AndroidHelper.hideSoftKeyboard(getContext(), getActivity().getWindow());
-                break;
+        final int itemId = item.getItemId();
+        if (itemId == R.id.menu_diff_options) {
+            openOptionsMenu();
+            //noinspection ConstantConditions
+            AndroidHelper.hideSoftKeyboard(getContext(), getActivity().getWindow());
         }
         return false;
     }

@@ -3128,22 +3128,20 @@ public class ChangeDetailsFragment extends Fragment implements
     private void performApplyFilter(View v) {
         String title = null;
         ChangeQuery filter = null;
-        switch (v.getId()) {
-            case R.id.project:
-                title = getString(R.string.change_details_project);
-                String project = ((TextView) v).getText().toString();
-                filter = new ChangeQuery().project(project);
-                ActivityHelper.openStatsActivity(getContext(), title, project,
-                        StatsFragment.PROJECT_STATS, project, filter, null);
-                return;
-            case R.id.branch:
-                title = getString(R.string.change_details_branch);
-                filter = new ChangeQuery().branch(((TextView) v).getText().toString());
-                break;
-            case R.id.topic:
-                title = getString(R.string.change_details_topic);
-                filter = new ChangeQuery().topic(((TextView) v).getText().toString());
-                break;
+        final int viewId = v.getId();
+        if (viewId == R.id.project) {
+            title = getString(R.string.change_details_project);
+            String project = ((TextView) v).getText().toString();
+            filter = new ChangeQuery().project(project);
+            ActivityHelper.openStatsActivity(getContext(), title, project,
+                    StatsFragment.PROJECT_STATS, project, filter, null);
+            return;
+        } else if (viewId == R.id.branch) {
+            title = getString(R.string.change_details_branch);
+            filter = new ChangeQuery().branch(((TextView) v).getText().toString());
+        } else if (viewId == R.id.topic) {
+            title = getString(R.string.change_details_topic);
+            filter = new ChangeQuery().topic(((TextView) v).getText().toString());
         }
         ActivityHelper.openChangeListByFilterActivity(getActivity(), title, filter, false, false);
     }
@@ -3159,108 +3157,77 @@ public class ChangeDetailsFragment extends Fragment implements
             String title;
             String action;
             String hint;
-            switch (id) {
-                case R.id.cherrypick:
-                    performShowCherryPickDialog(anchor);
-                    break;
-
-                case R.id.rebase:
-                    performShowRebaseDialog(anchor);
-                    break;
-
-                case R.id.abandon:
-                    action = getString(R.string.change_action_abandon);
-                    hint = getString(R.string.actions_comment_hint);
-                    performShowRequestMessageDialog(
-                            anchor, action, action, hint, null, true, REQUEST_CODE_ABANDON_CHANGE);
-                    break;
-
-                case R.id.restore:
-                    action = getString(R.string.change_action_restore);
-                    hint = getString(R.string.actions_comment_hint);
-                    performShowRequestMessageDialog(
-                            anchor, action, action, hint, null, true, REQUEST_CODE_RESTORE_CHANGE);
-                    break;
-
-                case R.id.revert: {
-                    action = getString(R.string.change_action_revert);
-                    hint = getString(R.string.actions_message_hint);
-                    String message = getString(R.string.revert_msg_template,
-                            mResponse.mChange.revisions.get(mCurrentRevision).commit.subject,
-                            mCurrentRevision);
-                    performShowRequestMessageDialog(
-                            anchor, action, action, hint, message, true, REQUEST_CODE_REVERT_CHANGE);
-                    break;
-                }
-
-                case R.id.publish_draft:
-                    mActionLoader.clear();
-                    mActionLoader.restart(ModelHelper.ACTION_PUBLISH_DRAFT, null);
-                    break;
-
-                case R.id.delete_change:
-                    //noinspection ConstantConditions
-                    AlertDialog dialog = new AlertDialog.Builder(getContext())
-                            .setTitle(R.string.delete_draft_change_title)
-                            .setMessage(R.string.delete_draft_change_confirm)
-                            .setPositiveButton(R.string.action_delete, (dialog1, which) -> {
-                                    mActionLoader.clear();
-                                    mActionLoader.restart(ModelHelper.ACTION_DELETE_CHANGE, null);
-                                })
-                            .setNegativeButton(R.string.action_cancel, null)
-                            .create();
-                    dialog.show();
-                    break;
-
-                case R.id.follow_up:
-                    action = getString(R.string.change_action_follow_up);
-                    hint = getString(R.string.actions_message_hint);
-                    performShowRequestMessageDialog(
-                            anchor, action, action, hint, null, false, REQUEST_CODE_FOLLOW_UP_CHANGE);
-                    break;
-
-                case R.id.move:
-                    performShowMoveBranchDialog(anchor);
-                    break;
-
-                case R.id.mark_private:
-                    title = getString(mResponse.mChange.isPrivate
-                            ? R.string.change_action_mark_public
-                            : R.string.change_action_mark_private);
-                    action = getString(R.string.action_set);
-                    hint = getString(R.string.actions_comment_hint);
-                    performShowRequestMessageDialog(
-                            anchor, title, action, hint, null, true, REQUEST_CODE_MARK_PRIVATE);
-                    break;
-
-                case R.id.mark_wip:
-                    title = getString(mResponse.mChange.isWorkInProgress
-                            ? R.string.change_action_mark_ready
-                            : R.string.change_action_mark_wip);
-                    action = getString(R.string.action_set);
-                    hint = getString(R.string.actions_comment_hint);
-                    performShowRequestMessageDialog(
-                            anchor, title, action, hint, null, true, REQUEST_CODE_MARK_WIP);
-                    break;
-
-                case R.id.mark_reviewed:
-                    mActionLoader.clear();
-                    mActionLoader.restart(ModelHelper.ACTION_MARK_REVIEWED, null);
-                    break;
-
-                case R.id.ignore:
-                    mActionLoader.clear();
-                    mActionLoader.restart(ModelHelper.ACTION_IGNORE, null);
-                    break;
-
-                case R.id.submit:
-                    String message = getString(R.string.actions_confirm_submit);
-                    performConfirmDialog(anchor, message, REQUEST_CODE_SUBMIT_CHANGE);
-                    break;
-
-                case R.id.more:
-                    performShowMoreAction(anchor);
-                    break;
+            if (id == R.id.cherrypick) {
+                performShowCherryPickDialog(anchor);
+            } else if (id == R.id.rebase) {
+                performShowRebaseDialog(anchor);
+            } else if (id == R.id.abandon) {
+                action = getString(R.string.change_action_abandon);
+                hint = getString(R.string.actions_comment_hint);
+                performShowRequestMessageDialog(
+                        anchor, action, action, hint, null, true, REQUEST_CODE_ABANDON_CHANGE);
+            } else if (id == R.id.restore) {
+                action = getString(R.string.change_action_restore);
+                hint = getString(R.string.actions_comment_hint);
+                performShowRequestMessageDialog(
+                        anchor, action, action, hint, null, true, REQUEST_CODE_RESTORE_CHANGE);
+            } else if (id == R.id.revert) {
+                action = getString(R.string.change_action_revert);
+                hint = getString(R.string.actions_message_hint);
+                String message = getString(R.string.revert_msg_template,
+                        mResponse.mChange.revisions.get(mCurrentRevision).commit.subject,
+                        mCurrentRevision);
+                performShowRequestMessageDialog(
+                        anchor, action, action, hint, message, true, REQUEST_CODE_REVERT_CHANGE);
+            } else if (id == R.id.publish_draft) {
+                mActionLoader.clear();
+                mActionLoader.restart(ModelHelper.ACTION_PUBLISH_DRAFT, null);
+            } else if (id == R.id.delete_change) {
+                //noinspection ConstantConditions
+                AlertDialog dialog = new AlertDialog.Builder(getContext())
+                        .setTitle(R.string.delete_draft_change_title)
+                        .setMessage(R.string.delete_draft_change_confirm)
+                        .setPositiveButton(R.string.action_delete, (dialog1, which) -> {
+                                mActionLoader.clear();
+                                mActionLoader.restart(ModelHelper.ACTION_DELETE_CHANGE, null);
+                            })
+                        .setNegativeButton(R.string.action_cancel, null)
+                        .create();
+                dialog.show();
+            } else if (id == R.id.follow_up) {
+                action = getString(R.string.change_action_follow_up);
+                hint = getString(R.string.actions_message_hint);
+                performShowRequestMessageDialog(
+                        anchor, action, action, hint, null, false, REQUEST_CODE_FOLLOW_UP_CHANGE);
+            } else if (id == R.id.move) {
+                performShowMoveBranchDialog(anchor);
+            } else if (id == R.id.mark_private) {
+                title = getString(mResponse.mChange.isPrivate
+                        ? R.string.change_action_mark_public
+                        : R.string.change_action_mark_private);
+                action = getString(R.string.action_set);
+                hint = getString(R.string.actions_comment_hint);
+                performShowRequestMessageDialog(
+                        anchor, title, action, hint, null, true, REQUEST_CODE_MARK_PRIVATE);
+            } else if (id == R.id.mark_wip) {
+                title = getString(mResponse.mChange.isWorkInProgress
+                        ? R.string.change_action_mark_ready
+                        : R.string.change_action_mark_wip);
+                action = getString(R.string.action_set);
+                hint = getString(R.string.actions_comment_hint);
+                performShowRequestMessageDialog(
+                        anchor, title, action, hint, null, true, REQUEST_CODE_MARK_WIP);
+            } else if (id == R.id.mark_reviewed) {
+                mActionLoader.clear();
+                mActionLoader.restart(ModelHelper.ACTION_MARK_REVIEWED, null);
+            } else if (id == R.id.ignore) {
+                mActionLoader.clear();
+                mActionLoader.restart(ModelHelper.ACTION_IGNORE, null);
+            } else if (id == R.id.submit) {
+                String message = getString(R.string.actions_confirm_submit);
+                performConfirmDialog(anchor, message, REQUEST_CODE_SUBMIT_CHANGE);
+            } else if (id == R.id.more) {
+                performShowMoreAction(anchor);
             }
         }
     }
