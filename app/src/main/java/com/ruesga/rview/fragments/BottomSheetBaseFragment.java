@@ -155,7 +155,7 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
             int peekHeight = getResources().getDimensionPixelSize(
                     R.dimen.bottom_sheet_peek_height);
             final BottomSheetBehavior bottomSheetBehavior = ((BottomSheetBehavior) behavior);
-            bottomSheetBehavior.setBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            bottomSheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
                 final ArgbEvaluator INTERPOLATOR = ArgbEvaluator.newInstance();
 
                 @Override
