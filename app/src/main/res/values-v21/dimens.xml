@@ -15,6 +15,6 @@
      limitations under the License.
  -->
 <resources>
-    <dimen name="drawer_header_margin_top">36dp</dimen>
-    <dimen name="options_header_height">72dp</dimen>
+    <dimen name="drawer_header_margin_top">12dp</dimen>
+    <dimen name="options_header_height">48dp</dimen>
 </resources>

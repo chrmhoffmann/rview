@@ -49,6 +49,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.databinding.DataBindingUtil;
 
 public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment {
@@ -179,6 +182,21 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
             bottomSheetBehavior.setPeekHeight(peekHeight);
             bottomSheetBehavior.setHideable(false);
 
+            CoordinatorLayout initialDecorator = ViewHelper.findFirstParentViewOfType(
+                    root, CoordinatorLayout.class);
+            if (initialDecorator != null) {
+                ViewCompat.setOnApplyWindowInsetsListener(initialDecorator, (v, windowInsets) -> {
+                    final Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+                    final Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+                    v.setPadding(insets.left, insets.top, insets.right,
+                            Math.max(insets.bottom, ime.bottom));
+                    adjustContentHeight();
+                    return WindowInsetsCompat.CONSUMED;
+                });
+                ViewCompat.requestApplyInsets(initialDecorator);
+            }
+
             root.getViewTreeObserver().addOnGlobalLayoutListener(new OnGlobalLayoutListener() {
                 @Override
                 public void onGlobalLayout() {
@@ -187,8 +205,10 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
                             CoordinatorLayout.class);
                     if (decorator != null) {
                         setFixedContentWidth(decorator);
+                        int availableHeight = decorator.getHeight()
+                                - decorator.getPaddingTop() - decorator.getPaddingBottom();
                         mBinding.content.setMinimumHeight(
-                                (allowExpandedState() ? decorator.getHeight() : peekHeight)
+                                (allowExpandedState() ? availableHeight : peekHeight)
                                         - mBinding.toolbar.getHeight());
                         inflateContent(mBinding.content);
                         onContentLayoutChanged(mBinding.content);
@@ -288,12 +308,17 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
     }
 
     private void adjustContentHeight() {
+        if (!isAdded() || mBinding == null) {
+            return;
+        }
         int peekHeight = getResources().getDimensionPixelSize(
                 R.dimen.bottom_sheet_peek_height);
         CoordinatorLayout decorator = ViewHelper.findFirstParentViewOfType(mBinding.getRoot(),
                 CoordinatorLayout.class);
         if (decorator != null) {
-            int height = (allowExpandedState() ? decorator.getHeight() : peekHeight)
+            int availableHeight = decorator.getHeight()
+                    - decorator.getPaddingTop() - decorator.getPaddingBottom();
+            int height = (allowExpandedState() ? availableHeight : peekHeight)
                     - mBinding.toolbar.getHeight();
             mBinding.content.setMinimumHeight(height);
             onContentLayoutChanged(mBinding.content);

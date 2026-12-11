@@ -20,6 +20,7 @@ import android.os.StrictMode;
 
 import com.ruesga.rview.analytics.AnalyticsFlavor;
 import com.ruesga.rview.attachments.AttachmentsProviderFactory;
+import com.ruesga.rview.misc.EdgeToEdgeHelper;
 import com.ruesga.rview.misc.Formatter;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.NotificationsHelper;
@@ -47,6 +48,9 @@ public class RviewApplication extends Application {
                     .penaltyLog()
                     .build());
         }
+
+        // Keep the content out of the system bars
+        registerActivityLifecycleCallbacks(new EdgeToEdgeHelper());
 
         // Setup analytics based on product flavor
         AnalyticsFlavor.setup(this);
