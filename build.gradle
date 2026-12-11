@@ -14,6 +14,11 @@
  * limitations under the License.
  */
 
+if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)) {
+    throw new GradleException(
+            "JDK 21 or newer is required to build this project (current: ${JavaVersion.current()})")
+}
+
 ext {
     libraries = [
         androidx_appcompat          : '1.2.0',
@@ -44,8 +49,7 @@ ext {
         androidsvg                  : '1.4',
         keyboardvisibilityevent     : '2.3.0',
         better_link_movement_method : '2.2.0',
-        aboutlibraries              : '8.8.6',
-        aboutlibraries_definitions  : '8.8.6'
+        aboutlibraries              : '14.2.1'
     ]
 
     testLibraries = [
@@ -63,9 +67,11 @@ allprojects {
         repositories {
             google()
             mavenCentral()
+            gradlePluginPortal()
         }
         dependencies {
             classpath 'com.android.tools.build:gradle:9.5.3'
+            classpath 'com.mikepenz.aboutlibraries.plugin:aboutlibraries-plugin:14.2.1'
         }
     }
 
@@ -104,6 +110,7 @@ subprojects {
                     testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
                 }
 
+                // AboutLibraries requires JDK 21 to run the build, while bytecode targets Java 17
                 compileOptions {
                     sourceCompatibility = JavaVersion.VERSION_17
                     targetCompatibility = JavaVersion.VERSION_17

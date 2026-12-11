@@ -458,24 +458,4 @@
         <item>zookeeper-refdb</item>
         <item>zuul</item>
     </string-array>
-
-    <string-array name="libraries_ids" translatable="false">
-        <!-- These ones are defined in the aboutlibraries definitions. The rest
-             are defined in aboutlibraries.xml -->
-        <item>appcompat</item>
-        <item>supportlibrary</item>
-        <item>googleplayservices</item>
-        <item>gson</item>
-        <item>retrofit</item>
-        <item>okhttp</item>
-        <item>okio</item>
-        <item>rxjava</item>
-        <item>rxandroid</item>
-        <item>commonsio</item>
-        <item>glide</item>
-        <item>flexboxlayout</item>
-        <item>floatingsearchview</item>
-        <item>mockito</item>
-        <item>robolectric</item>
-    </string-array>
 </resources>

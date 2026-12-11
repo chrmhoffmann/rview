@@ -15,6 +15,8 @@
  */
 
 apply plugin: 'com.android.application'
+// Collects the licenses of the dependencies
+apply plugin: 'com.mikepenz.aboutlibraries.plugin.android'
 apply from: "${rootDir}/flavors.gradle"
 
 import groovy.json.JsonSlurper
@@ -43,8 +45,7 @@ dependencies {
         exclude group: 'org.jetbrains', module: 'annotations-java5'
     }
     implementation "net.yslibrary.keyboardvisibilityevent:keyboardvisibilityevent:${libraries.keyboardvisibilityevent}"
-    implementation ("com.mikepenz:aboutlibraries:${libraries.aboutlibraries}@aar") { transitive = true }
-    implementation "com.mikepenz:aboutlibraries-definitions:${libraries.aboutlibraries_definitions}"
+    implementation "com.mikepenz:aboutlibraries:${libraries.aboutlibraries}"
     implementation "me.saket:better-link-movement-method:${libraries.better_link_movement_method}"
 }
 

@@ -587,17 +587,13 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
             final String repository = getString(R.string.link_source_code);
             ActivityHelper.openUriInCustomTabs(this, repository);
         } else if (itemId == R.id.menu_about) {
-            String[] libraries = getResources().getStringArray(R.array.libraries_ids);
             LibsBuilder builder = new LibsBuilder()
                     .withAboutAppName(getString(R.string.app_name))
                     .withAboutDescription(getString(R.string.app_description))
                     .withAboutIconShown(true)
                     .withActivityTitle(getString(R.string.menu_about))
                     .withAboutVersionShown(true)
-                    .withLibraries(libraries)
-                    .withAutoDetect(false)
-                    .withLicenseShown(true)
-                    .withFields(R.string.class.getFields());
+                    .withLicenseShown(true);
             builder.start(this);
         } else {
             if (item.getGroupId() == R.id.category_other_accounts) {
