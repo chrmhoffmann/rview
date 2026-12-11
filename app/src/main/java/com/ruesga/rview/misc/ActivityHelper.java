@@ -283,7 +283,7 @@ public class ActivityHelper {
                             Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 }
 
-                if (NavUtils.shouldUpRecreateTask(activity, upIntent)) {
+                if (activity.shouldUpRecreateTask(upIntent)) {
                     TaskStackBuilder.create(activity)
                             .addNextIntentWithParentStack(upIntent)
                             .startActivities();
