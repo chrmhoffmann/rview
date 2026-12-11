@@ -25,6 +25,8 @@ public enum Features {
     ACCOUNT_STATUS,
     @Since(2.14) @Until(3.08)
     ASSIGNEE,
+    @Since(3.13)
+    AUTH_TOKENS,
     @Since(2.12)
     AVATARS,
     @Since(2.13)

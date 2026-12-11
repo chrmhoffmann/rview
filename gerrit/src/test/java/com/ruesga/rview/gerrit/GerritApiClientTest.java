@@ -46,7 +46,9 @@ public class GerritApiClientTest {
 
     private static final String ENDPOINT = "https://gerrit-review.googlesource.com/";
 
-    static final PlatformAbstractionLayer TEST_PLATFORM = new PlatformAbstractionLayer() {
+    static final PlatformAbstractionLayer TEST_PLATFORM = new TestPlatform();
+
+    static class TestPlatform implements PlatformAbstractionLayer {
         @Override
         public boolean isDebugBuild() {
             return true;
@@ -76,7 +78,7 @@ public class GerritApiClientTest {
         public boolean hasConnectivity() {
             return true;
         }
-    };
+    }
 
     private static GerritApiClient getGerritClient(String endPoint) {
         return new GerritApiClient(endPoint, null, TEST_PLATFORM);

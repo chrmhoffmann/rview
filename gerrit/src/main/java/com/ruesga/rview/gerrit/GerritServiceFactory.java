@@ -151,6 +151,10 @@ public class GerritServiceFactory {
         if (!authorization.isAnonymousUser()) {
             credentials += authorization.mUsername + ":"
                     + (TextUtils.isEmpty(authorization.mPassword) ? "" : authorization.mPassword);
+            if (authorization.isSession()) {
+                credentials += ":" + authorization.mSessionCookie
+                        + ":" + authorization.mSessionToken;
+            }
         }
         final String endpointHash = Base64.encodeToString(
                 (endpoint + ":" + authorization.mTrustAllCertificates

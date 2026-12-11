@@ -41,7 +41,6 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -83,13 +82,16 @@ class GerritApiClient implements GerritApi {
     private static final String LOGIN_PATH = "login/";
     private static final Pattern xAUTH_PATTERN = Pattern.compile(".*?xGerritAuth=\"(.+?)\"");
 
+    private static final Pattern CREDENTIALS_PATH_PATTERN = Pattern.compile(
+            "/accounts/[^/]+/(tokens|password\\.http|oauthtoken)(/|$)");
+
     private static class CookieManager implements CookieJar {
         private static final String GERRIT_ACCOUNT_COOKIE = "GerritAccount";
         private static final String XSRF_TOKEN_COOKIE = "XSRF_TOKEN";
 
         private static final List<String> ACCEPTED_COOKIES =
                 Arrays.asList(GERRIT_ACCOUNT_COOKIE, XSRF_TOKEN_COOKIE);
-        private final Map<String, Cookie> mCookieStore = new LinkedHashMap<>();
+        private final Map<String, Cookie> mCookieStore = new ConcurrentHashMap<>();
         private final String mEntryPoint;
 
         CookieManager(String entryPoint) {
@@ -100,7 +102,8 @@ class GerritApiClient implements GerritApi {
         public void saveFromResponse(HttpUrl url, List<Cookie> cookies) {
             if (isGerritEntryPointUrl(url)) {
                 for (Cookie cookie : cookies) {
-                    if (ACCEPTED_COOKIES.contains(cookie.name())){
+                    // Gerrit sends empty cookies to the anonymous users
+                    if (ACCEPTED_COOKIES.contains(cookie.name()) && !cookie.value().isEmpty()) {
                         mCookieStore.put(cookie.name(), cookie);
                     }
                 }
@@ -117,15 +120,14 @@ class GerritApiClient implements GerritApi {
         }
 
         private String value(String name) {
-            if (mCookieStore.containsKey(name)) {
-                return mCookieStore.get(name).value();
-            }
-            return null;
+            Cookie cookie = mCookieStore.get(name);
+            return cookie != null ? cookie.value() : null;
         }
 
         private boolean expired(String name) {
-            if (mCookieStore.containsKey(name)) {
-                long expiresAt = mCookieStore.get(name).expiresAt();
+            Cookie cookie = mCookieStore.get(name);
+            if (cookie != null) {
+                long expiresAt = cookie.expiresAt();
                 return expiresAt > 0 && expiresAt < System.currentTimeMillis();
             }
             return false;
@@ -135,8 +137,8 @@ class GerritApiClient implements GerritApi {
             Cookie cookie = new Cookie.Builder()
                     .name(name)
                     .value(value)
+                    .domain(HttpUrl.get(mEntryPoint).host())
                     .path("/")
-                    .expiresAt(-1)
                     .build();
             mCookieStore.put(name, cookie);
         }
@@ -154,7 +156,7 @@ class GerritApiClient implements GerritApi {
     GerritApiClient(String endpoint, Authorization authorization,
             PlatformAbstractionLayer abstractionLayer) {
         mAbstractionLayer = abstractionLayer;
-        mEndPoint = endpoint;
+        mEndPoint = HttpUrl.get(endpoint).toString();
         mCookieManager = new CookieManager(toUnauthenticatedEndpoint(mEndPoint));
 
         Authorization auth = authorization;
@@ -163,7 +165,10 @@ class GerritApiClient implements GerritApi {
         }
 
         CachingAuthenticator authenticator = null;
-        if (!auth.isAnonymousUser()) {
+        if (auth.isSession()) {
+            mCookieManager.add(CookieManager.GERRIT_ACCOUNT_COOKIE, auth.mSessionCookie);
+            mCookieManager.add(CookieManager.XSRF_TOKEN_COOKIE, auth.mSessionToken);
+        } else if (!auth.isAnonymousUser()) {
             final Credentials credentials = new Credentials(auth.mUsername, auth.mPassword);
             final BasicAuthenticator basicAuthenticator = new BasicAuthenticator(credentials);
             final DigestAuthenticator digestAuthenticator = new DigestAuthenticator(credentials);
@@ -184,7 +189,7 @@ class GerritApiClient implements GerritApi {
                 .addInterceptor(createConnectivityCheckInterceptor())
                 .addInterceptor(createLoggingInterceptor())
                 .addInterceptor(createHeadersInterceptor(auth));
-        if (!auth.isAnonymousUser()) {
+        if (authenticator != null) {
             final Map<String, CachingAuthenticator> authCache = new ConcurrentHashMap<>();
             clientBuilder
                     .authenticator(new CachingAuthenticatorDecorator(authenticator, authCache))
@@ -211,10 +216,27 @@ class GerritApiClient implements GerritApi {
         mService = retrofit.create(GerritRestApi.class);
     }
 
-    private HttpLoggingInterceptor createLoggingInterceptor() {
+    private Interceptor createLoggingInterceptor() {
+        final HttpLoggingInterceptor basic = createLoggingInterceptor(
+                HttpLoggingInterceptor.Level.BASIC);
+        final HttpLoggingInterceptor full = createLoggingInterceptor(
+                HttpLoggingInterceptor.Level.BODY);
+        return chain -> {
+            // Never log the credentials generated by the server
+            final boolean hasCredentials = CREDENTIALS_PATH_PATTERN.matcher(
+                    chain.request().url().encodedPath()).find();
+            return (mAbstractionLayer.isDebugBuild() && !hasCredentials ? full : basic)
+                    .intercept(chain);
+        };
+    }
+
+    private HttpLoggingInterceptor createLoggingInterceptor(HttpLoggingInterceptor.Level level) {
         HttpLoggingInterceptor logging = new HttpLoggingInterceptor(mAbstractionLayer::log);
-        logging.setLevel(mAbstractionLayer.isDebugBuild()
-                ? HttpLoggingInterceptor.Level.BODY : HttpLoggingInterceptor.Level.BASIC);
+        logging.setLevel(level);
+        logging.redactHeader("Authorization");
+        logging.redactHeader("Cookie");
+        logging.redactHeader("Set-Cookie");
+        logging.redactHeader("X-Gerrit-Auth");
         return logging;
     }
 
@@ -242,6 +264,10 @@ class GerritApiClient implements GerritApi {
                 changeToUnauthenticatedEntryPoint(original, requestBuilder);
                 Request request = requestBuilder.build();
                 return chain.proceed(request);
+            }
+
+            if (auth.isSession()) {
+                return proceedWithSession(chain, original, requestBuilder);
             }
 
             // Sent cookie authorization?
@@ -278,6 +304,38 @@ class GerritApiClient implements GerritApi {
             }
             return markAsAuthorized(response);
         };
+    }
+
+    private Response proceedWithSession(Interceptor.Chain chain, Request original,
+            Request.Builder requestBuilder) throws IOException {
+        String xsrfToken = mCookieManager.value(CookieManager.XSRF_TOKEN_COOKIE);
+        if (xsrfToken != null) {
+            requestBuilder.header("X-Gerrit-Auth", xsrfToken);
+        }
+        changeToUnauthenticatedEntryPoint(original, requestBuilder);
+        Response response = chain.proceed(requestBuilder.build());
+
+        // The server handles the requests of an expired session as anonymous ones, so they fail
+        // with other errors. Report it properly, so the user can be asked to sign in again
+        if (response.code() >= 400 && response.code() < 500 && response.code() != 401) {
+            response = detachFromConnection(response);
+            if (!isSessionAlive(chain)) {
+                return response.newBuilder().code(401).message("Unauthorized").build();
+            }
+        }
+        return response;
+    }
+
+    private boolean isSessionAlive(Interceptor.Chain chain) throws IOException {
+        Request request = new Request.Builder()
+                .url(toUnauthenticatedEndpoint(mEndPoint) + "accounts/" + SELF_ACCOUNT)
+                .build();
+        try (Response response = chain.proceed(request)) {
+            // Only these mean that the server doesn't know the session. Anything else (like
+            // 429 or 5xx) is a temporary problem of the server
+            final int code = response.code();
+            return code != 401 && code != 403 && code != 404;
+        }
     }
 
     private Response detachFromConnection(Response response) throws IOException {
@@ -381,10 +439,11 @@ class GerritApiClient implements GerritApi {
 
     private void changeToUnauthenticatedEntryPoint(
             Request original, Request.Builder requestBuilder) {
-        HttpUrl url = original.url();
-        if (url.encodedPath().startsWith(AUTHENTICATED_PATH)) {
-            requestBuilder.url(original.url().toString()
-                    .replaceFirst(AUTHENTICATED_PATH, "/"));
+        // The server could be in a subpath (https://example.com/r/a/)
+        final String url = original.url().toString();
+        if (url.startsWith(mEndPoint)) {
+            requestBuilder.url(toUnauthenticatedEndpoint(mEndPoint)
+                    + url.substring(mEndPoint.length()));
         }
     }
 
@@ -748,6 +807,25 @@ class GerritApiClient implements GerritApi {
         return withVersionRequestCheck(
                 withEmptyObservable(
                         mService.deleteHttpPassword(accountId)));
+    }
+
+    @Override
+    public Observable<List<AuthTokenInfo>> getAccountTokens(@NonNull String accountId) {
+        return withVersionRequestCheck(mService.getAccountTokens(accountId));
+    }
+
+    @Override
+    public Observable<AuthTokenInfo> createAccountToken(@NonNull String accountId,
+            @NonNull String tokenId, @NonNull AuthTokenInput input) {
+        return withVersionRequestCheck(mService.createAccountToken(accountId, tokenId, input));
+    }
+
+    @Override
+    public Observable<Void> deleteAccountToken(
+            @NonNull String accountId, @NonNull String tokenId) {
+        return withVersionRequestCheck(
+                withEmptyObservable(
+                        mService.deleteAccountToken(accountId, tokenId)));
     }
 
     @Override

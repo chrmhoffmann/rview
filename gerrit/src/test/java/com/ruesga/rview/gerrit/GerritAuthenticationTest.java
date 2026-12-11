@@ -18,6 +18,8 @@ package com.ruesga.rview.gerrit;
 import android.os.Build;
 
 import com.ruesga.rview.gerrit.filter.ChangeQuery;
+import com.ruesga.rview.gerrit.model.AuthTokenInfo;
+import com.ruesga.rview.gerrit.model.AuthTokenInput;
 import com.ruesga.rview.gerrit.model.DraftActionType;
 import com.ruesga.rview.gerrit.model.ReviewInput;
 
@@ -31,6 +33,7 @@ import org.robolectric.annotation.Config;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -42,6 +45,7 @@ import okhttp3.mockwebserver.RecordedRequest;
 import retrofit2.adapter.rxjava2.HttpException;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -57,6 +61,9 @@ public class GerritAuthenticationTest {
 
     private final MockWebServer mServer = new MockWebServer();
     private boolean mHasLoginForm;
+    private boolean mIsSessionAlive = true;
+    private int mSessionCheckStatusCode;
+    private String mBasePath = "/";
 
     @Before
     public void setUp() throws Exception {
@@ -104,6 +111,83 @@ public class GerritAuthenticationTest {
         assertUnauthorized(createClient("wrong"));
     }
 
+    @Test
+    public void testSession() throws Exception {
+        for (String path : new String[]{"/a/", "/r/a/"}) {
+            mBasePath = path.substring(0, path.length() - 2);
+            mIsSessionAlive = true;
+            mSessionCheckStatusCode = 0;
+            serve(null);
+            GerritApiClient client = new GerritApiClient(mServer.url(path).toString(),
+                    Authorization.fromSession("session", "token", false),
+                    GerritApiClientTest.TEST_PLATFORM);
+            performRequests(client);
+
+            AuthTokenInfo token = client.createAccountToken(
+                    GerritApi.SELF_ACCOUNT, "rview", new AuthTokenInput()).blockingFirst();
+            assertEquals("new-token", token.token);
+
+            // Expired sessions are handled as anonymous by the server
+            mIsSessionAlive = false;
+            assertUnauthorized(client);
+        }
+    }
+
+    @Test
+    public void testSessionMixedCaseUrlAndExpiredDetection() throws Exception {
+        mBasePath = "/";
+        mIsSessionAlive = true;
+        mSessionCheckStatusCode = 0;
+        serve(null);
+
+        String mixedCaseUrl = "HTTP://" + mServer.getHostName().toUpperCase(Locale.US)
+                + ":" + mServer.getPort() + "/a/";
+        GerritApiClient client = new GerritApiClient(mixedCaseUrl,
+                Authorization.fromSession("session", "token", false),
+                GerritApiClientTest.TEST_PLATFORM);
+        performRequests(client);
+
+        // 404 on /accounts/self means the session is not valid anymore -> 401
+        mIsSessionAlive = false;
+        mSessionCheckStatusCode = 404;
+        assertUnauthorized(client);
+
+        // Transient errors (429, 5xx) on /accounts/self must not be treated as an expired session
+        for (int code : new int[]{429, 503}) {
+            mSessionCheckStatusCode = code;
+            try {
+                client.getChanges(ChangeQuery.parse("is:open"), 1, 0, null).blockingFirst();
+                fail("Request should be rejected");
+            } catch (RuntimeException ex) {
+                Throwable cause = ex;
+                while (cause != null && !(cause instanceof HttpException)) {
+                    cause = cause.getCause();
+                }
+                assertTrue(String.valueOf(ex), cause != null);
+                assertEquals(403, ((HttpException) cause).code());
+            }
+        }
+    }
+
+    @Test
+    public void testCredentialsAreNotLogged() {
+        final StringBuilder log = new StringBuilder();
+        mIsSessionAlive = true;
+        serve(null);
+        new GerritApiClient(mServer.url("/a/").toString(),
+                Authorization.fromSession("session", "xsrf-token", false),
+                new GerritApiClientTest.TestPlatform() {
+                    @Override
+                    public void log(String message) {
+                        log.append(message).append("\n");
+                    }
+                }).createAccountToken(
+                        GerritApi.SELF_ACCOUNT, "rview", new AuthTokenInput()).blockingFirst();
+        assertTrue(log.toString().contains("/accounts/self/tokens/rview"));
+        assertFalse(log.toString().contains("new-token"));
+        assertFalse(log.toString().contains("xsrf-token"));
+    }
+
     private GerritApiClient createClient(String password) {
         return new GerritApiClient(mServer.url("/a/").toString(),
                 new Authorization("user", password, false), GerritApiClientTest.TEST_PLATFORM);
@@ -143,10 +227,18 @@ public class GerritAuthenticationTest {
                 if (path.equals("/login/")) {
                     return login(request);
                 }
-                final boolean hasSession = "token".equals(request.getHeader("X-Gerrit-Auth"))
+                final boolean hasSession = mIsSessionAlive
                         && String.valueOf(request.getHeader("Cookie")).contains("session");
                 if (!path.startsWith("/a/") && !hasSession) {
-                    return new MockResponse().setResponseCode(404).setBody("Not found");
+                    if (path.contains("/accounts/self") && mSessionCheckStatusCode > 0) {
+                        return new MockResponse().setResponseCode(mSessionCheckStatusCode);
+                    }
+                    return new MockResponse().setResponseCode(403).setBody("requires login");
+                }
+                if (hasSession && (!path.startsWith(mBasePath) || path.contains("/a/")
+                        || (!"GET".equals(request.getMethod())
+                                && request.getHeader("X-Gerrit-Auth") == null))) {
+                    return new MockResponse().setResponseCode(500).setBody("Invalid request");
                 }
                 if (!hasSession && !isAuthorized(request)) {
                     MockResponse response = new MockResponse().setResponseCode(401)
@@ -159,6 +251,8 @@ public class GerritAuthenticationTest {
                     body = "\"3.14.5\"";
                 } else if (path.endsWith("/review")) {
                     body = "{\"labels\":{\"Code-Review\":1}}";
+                } else if (path.endsWith("/accounts/self/tokens/rview")) {
+                    body = "{\"id\":\"rview\",\"token\":\"new-token\"}";
                 } else if (path.contains("/accounts/self")) {
                     body = "{\"_account_id\":7}";
                 } else {

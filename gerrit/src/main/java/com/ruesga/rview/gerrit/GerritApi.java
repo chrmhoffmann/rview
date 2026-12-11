@@ -261,6 +261,26 @@ public interface GerritApi {
     Observable<Void> deleteHttpPassword(@NonNull String accountId);
 
     /**
+     * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-accounts.html#get-tokens"
+     */
+    Observable<List<AuthTokenInfo>> getAccountTokens(@NonNull String accountId);
+
+    /**
+     * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-accounts.html#create-token"
+     */
+    Observable<AuthTokenInfo> createAccountToken(
+            @NonNull String accountId,
+            @NonNull String tokenId,
+            @NonNull AuthTokenInput input);
+
+    /**
+     * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-accounts.html#delete-token"
+     */
+    Observable<Void> deleteAccountToken(
+            @NonNull String accountId,
+            @NonNull String tokenId);
+
+    /**
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-accounts.html#get-oauth-token"
      */
     Observable<OAuthTokenInfo> getOAuthToken(@NonNull String accountId);
