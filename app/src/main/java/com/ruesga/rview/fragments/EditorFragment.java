@@ -1047,12 +1047,12 @@ public class EditorFragment extends Fragment
                     api.renameChangeEditFile(String.valueOf(mLegacyChangeId), input).blockingFirst();
 
                     // Upload file changes
-                    RequestBody body = RequestBody.create(mediaType, readEditContent(file));
+                    RequestBody body = RequestBody.create(readEditContent(file), mediaType);
                     api.setChangeEditFile(String.valueOf(mLegacyChangeId), file, body).blockingFirst();
 
                     renames.add(file);
                 } else {
-                    RequestBody body = RequestBody.create(mediaType, readEditContent(file));
+                    RequestBody body = RequestBody.create(readEditContent(file), mediaType);
                     api.setChangeEditFile(String.valueOf(mLegacyChangeId), file, body).blockingFirst();
                 }
             }

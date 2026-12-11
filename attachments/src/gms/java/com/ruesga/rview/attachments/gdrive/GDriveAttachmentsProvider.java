@@ -176,7 +176,7 @@ public class GDriveAttachmentsProvider implements AttachmentsProvider {
 
                         // Upload the attachment
                         RequestBody content = RequestBody.create(
-                                MediaType.parse("application/octet-stream"), temp);
+                                temp, MediaType.parse("application/octet-stream"));
                         api.uploadFileContent(attachment.mId, content).blockingFirst();
 
                         Log.i(TAG, "Attachment uploaded successfully: " + attachment.mId);
