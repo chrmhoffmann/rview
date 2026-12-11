@@ -56,6 +56,7 @@ public class GerritAuthenticationTest {
             "Digest realm=\"Gerrit\", qop=\"auth\", nonce=\"abc123\"";
 
     private final MockWebServer mServer = new MockWebServer();
+    private boolean mHasLoginForm;
 
     @Before
     public void setUp() throws Exception {
@@ -95,6 +96,14 @@ public class GerritAuthenticationTest {
         assertUnauthorized(createClient("wrong"));
     }
 
+    @Test
+    public void testLoginForm() throws Exception {
+        mHasLoginForm = true;
+        serve(null);
+        performRequests(createClient("secret"));
+        assertUnauthorized(createClient("wrong"));
+    }
+
     private GerritApiClient createClient(String password) {
         return new GerritApiClient(mServer.url("/a/").toString(),
                 new Authorization("user", password, false), GerritApiClientTest.TEST_PLATFORM);
@@ -131,11 +140,17 @@ public class GerritAuthenticationTest {
             @Override
             public MockResponse dispatch(RecordedRequest request) {
                 final String path = String.valueOf(request.getPath());
-                if (!path.startsWith("/a/")) {
-                    return new MockResponse().setResponseCode(404);
+                if (path.equals("/login/")) {
+                    return login(request);
                 }
-                if (!isAuthorized(request)) {
-                    MockResponse response = new MockResponse().setResponseCode(401);
+                final boolean hasSession = "token".equals(request.getHeader("X-Gerrit-Auth"))
+                        && String.valueOf(request.getHeader("Cookie")).contains("session");
+                if (!path.startsWith("/a/") && !hasSession) {
+                    return new MockResponse().setResponseCode(404).setBody("Not found");
+                }
+                if (!hasSession && !isAuthorized(request)) {
+                    MockResponse response = new MockResponse().setResponseCode(401)
+                            .setBody("Unauthorized");
                     return challenge == null
                             ? response : response.setHeader("WWW-Authenticate", challenge);
                 }
@@ -144,7 +159,7 @@ public class GerritAuthenticationTest {
                     body = "\"3.14.5\"";
                 } else if (path.endsWith("/review")) {
                     body = "{\"labels\":{\"Code-Review\":1}}";
-                } else if (path.startsWith("/a/accounts/self")) {
+                } else if (path.contains("/accounts/self")) {
                     body = "{\"_account_id\":7}";
                 } else {
                     body = "[{\"_number\":5}]";
@@ -153,6 +168,17 @@ public class GerritAuthenticationTest {
                         .setBody(")]}'\n" + body);
             }
         });
+    }
+
+    private MockResponse login(RecordedRequest request) {
+        final String form = request.getBody().readUtf8();
+        if (mHasLoginForm && form.equals("username=user&password=secret")) {
+            return new MockResponse()
+                    .addHeader("Set-Cookie", "GerritAccount=session; Path=/")
+                    .addHeader("Set-Cookie", "XSRF_TOKEN=token; Path=/")
+                    .setBody("<html></html>");
+        }
+        return new MockResponse().setResponseCode(401).setBody("<html></html>");
     }
 
     private static boolean isAuthorized(RecordedRequest request) {

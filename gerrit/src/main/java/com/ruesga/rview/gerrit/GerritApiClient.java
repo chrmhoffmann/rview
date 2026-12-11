@@ -262,9 +262,15 @@ class GerritApiClient implements GerritApi {
             Response response = chain.proceed(request);
             if (response.code() == 401 || (response.code() == 403 && !mWasAuthorizedPreviously)) {
                 // Unauthorized or Forbidden without previous being authorized.
-                // Try to login in order to obtain a XSRF token
+                // Try to login in order to obtain a XSRF token. OkHttp doesn't allow new requests
+                // while there is an open response, but we still need it if the login fails
+                response = detachFromConnection(response);
                 if (login(chain, auth)) {
                     // Make request again, now with all the necessary tokens
+                    String xsrfToken = mCookieManager.value(CookieManager.XSRF_TOKEN_COOKIE);
+                    if (xsrfToken != null) {
+                        requestBuilder.header("X-Gerrit-Auth", xsrfToken);
+                    }
                     changeToUnauthenticatedEntryPoint(original, requestBuilder);
                     request = requestBuilder.build();
                     response = markAsAuthorized(chain.proceed(request));
@@ -272,6 +278,17 @@ class GerritApiClient implements GerritApi {
             }
             return markAsAuthorized(response);
         };
+    }
+
+    private Response detachFromConnection(Response response) throws IOException {
+        try (ResponseBody body = response.body()) {
+            if (body == null) {
+                return response;
+            }
+            return response.newBuilder()
+                    .body(ResponseBody.create(body.bytes(), body.contentType()))
+                    .build();
+        }
     }
 
     private Response markAsAuthorized(Response response) {
@@ -292,17 +309,19 @@ class GerritApiClient implements GerritApi {
             Request original = chain.request();
             Request.Builder requestBuilder =
                     original.newBuilder()
+                            .get()
                             .removeHeader("Accept")
                             .url(toUnauthenticatedEndpoint(mEndPoint) + LOGIN_PATH);
             Request request = requestBuilder.build();
-            Response response = chain.proceed(request);
-            if (!response.isSuccessful()) {
-                return false;
-            }
+            try (Response response = chain.proceed(request)) {
+                if (!response.isSuccessful()) {
+                    return false;
+                }
 
-            // Extract cookie from body response (in Gerrit <2.12 xAuth cookie is inside html
-            // response, rather than as a cookie)
-            return extractXAuthCookieFromHtmlBody(response);
+                // Extract cookie from body response (in Gerrit <2.12 xAuth cookie is inside html
+                // response, rather than as a cookie)
+                return extractXAuthCookieFromHtmlBody(response);
+            }
         } catch (IOException ex) {
             // Ignore
         }
@@ -322,14 +341,15 @@ class GerritApiClient implements GerritApi {
                             .url(toUnauthenticatedEndpoint(mEndPoint) + LOGIN_PATH)
                             .post(requestBody);
             Request request = requestBuilder.build();
-            Response response = chain.proceed(request);
-            if (!response.isSuccessful()) {
-                return false;
-            }
+            try (Response response = chain.proceed(request)) {
+                if (!response.isSuccessful()) {
+                    return false;
+                }
 
-            // Extract cookie from body response (in Gerrit <2.12 xAuth cookie is inside html
-            // response, rather than as a cookie)
-            return extractXAuthCookieFromHtmlBody(response);
+                // Extract cookie from body response (in Gerrit <2.12 xAuth cookie is inside html
+                // response, rather than as a cookie)
+                return extractXAuthCookieFromHtmlBody(response);
+            }
         } catch (IOException ex) {
             // Ignore
         }
