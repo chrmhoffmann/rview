@@ -15,16 +15,12 @@
  */
 package com.ruesga.rview.misc;
 
-import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.ActivityManager.TaskDescription;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
@@ -129,22 +125,24 @@ public class AndroidHelper {
         return sb.toString();
     }
 
-    @TargetApi(Build.VERSION_CODES.P)
-    @SuppressLint("Deprecated")
     public static void configureTaskDescription(Activity activity) {
-        if (isLollipopOrGreater()) {
-            final TaskDescription taskDesc;
-            if (isApi28OrGreater()) {
-                taskDesc = new TaskDescription(null, R.mipmap.ic_launcher,
-                        ContextCompat.getColor(activity, R.color.primaryDark));
-            } else {
-                Bitmap icon = BitmapFactory.decodeResource(
-                        activity.getResources(), R.mipmap.ic_launcher);
-                taskDesc = new TaskDescription(
-                        null, icon, ContextCompat.getColor(activity, R.color.primaryDark));
-            }
-            activity.setTaskDescription(taskDesc);
+        final int color = ContextCompat.getColor(activity, R.color.primaryDark);
+        final TaskDescription taskDesc;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            taskDesc = new TaskDescription.Builder()
+                    .setIcon(R.mipmap.ic_launcher)
+                    .setPrimaryColor(color)
+                    .build();
+        } else {
+            taskDesc = createLegacyTaskDescription(color);
         }
+        activity.setTaskDescription(taskDesc);
+    }
+
+    // The builder isn't available before Android 13
+    @SuppressWarnings("deprecation")
+    private static TaskDescription createLegacyTaskDescription(int color) {
+        return new TaskDescription(null, R.mipmap.ic_launcher, color);
     }
 
     public static Intent createCaptureImageIntent(Context context) {
