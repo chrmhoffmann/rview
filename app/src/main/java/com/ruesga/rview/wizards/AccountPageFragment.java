@@ -26,7 +26,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.Html;
 import android.text.Spannable;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -82,6 +81,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.databinding.DataBindingUtil;
+import androidx.core.text.HtmlCompat;
 import me.saket.bettermovementmethod.BetterLinkMovementMethod;
 
 import static com.ruesga.rview.misc.ExceptionHelper.isException;
@@ -377,7 +377,6 @@ public class AccountPageFragment extends WizardPageFragment {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public void restoreState(Context context, Bundle savedState) {
         if (savedState.containsKey(STATE_AUTHENTICATION_FAILURE)) {
             mModel.authenticationFailure = mModel.singlePage =
@@ -385,11 +384,11 @@ public class AccountPageFragment extends WizardPageFragment {
         } else if (savedState.containsKey(STATE_SINGLE_PAGE)) {
             mModel.singlePage = savedState.getBoolean(STATE_SINGLE_PAGE);
         }
-        mModel.message = Html.fromHtml(context.getString(
+        mModel.message = HtmlCompat.fromHtml(context.getString(
                 mModel.authenticationFailure
                         ? R.string.account_wizard_account_authentication_failure_page_message
                         : R.string.account_wizard_account_page_message,
-                savedState.getString(STATE_REPO_NAME)));
+                savedState.getString(STATE_REPO_NAME)), HtmlCompat.FROM_HTML_MODE_LEGACY);
         mModel.repoName = savedState.getString(STATE_REPO_NAME);
         mModel.repoUrl = savedState.getString(STATE_REPO_URL);
         mModel.repoTrustAllCertificates =
@@ -690,10 +689,11 @@ public class AccountPageFragment extends WizardPageFragment {
 
     private void updateSessionMessage(Context context) {
         mModel.sessionMessage = !mModel.hasSession() || mModel.accountInfo == null ? null
-                : Html.fromHtml(context.getString(
+                : HtmlCompat.fromHtml(context.getString(
                         R.string.account_wizard_account_page_browser_session,
                         TextUtils.htmlEncode(
-                                ModelHelper.getAccountDisplayName(mModel.accountInfo))));
+                                ModelHelper.getAccountDisplayName(mModel.accountInfo))),
+                        HtmlCompat.FROM_HTML_MODE_LEGACY);
     }
 
     private void refreshView() {

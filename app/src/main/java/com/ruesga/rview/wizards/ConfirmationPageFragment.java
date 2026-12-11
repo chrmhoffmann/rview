@@ -17,7 +17,6 @@ package com.ruesga.rview.wizards;
 
 import android.content.Context;
 import android.os.Bundle;
-import android.text.Html;
 import android.text.Spanned;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -32,6 +31,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.databinding.DataBindingUtil;
+import androidx.core.text.HtmlCompat;
 
 public class ConfirmationPageFragment extends WizardPageFragment {
 
@@ -64,10 +64,10 @@ public class ConfirmationPageFragment extends WizardPageFragment {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public void restoreState(Context context, Bundle savedState) {
-        mModel.message = Html.fromHtml(context.getString(
-                getMessageResourceId(), savedState.getString(STATE_REPO_NAME)));
+        mModel.message = HtmlCompat.fromHtml(context.getString(
+                getMessageResourceId(), savedState.getString(STATE_REPO_NAME)),
+                HtmlCompat.FROM_HTML_MODE_LEGACY);
         if (mBinding != null) {
             mBinding.setModel(mModel);
         }

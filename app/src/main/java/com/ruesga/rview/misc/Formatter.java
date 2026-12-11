@@ -19,7 +19,6 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.text.Html;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -82,6 +81,7 @@ import androidx.annotation.Keep;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.databinding.BindingAdapter;
+import androidx.core.text.HtmlCompat;
 
 @Keep
 @SuppressWarnings("unused")
@@ -124,7 +124,6 @@ public class Formatter {
         view.setText(getPrettyTime(view.getContext()).format(date));
     }
 
-    @SuppressWarnings("deprecation")
     @BindingAdapter("changeMessageAccount")
     public static void toChangeMessageAccount(TextView view, ChangeMessageInfo changeMessage) {
         if (changeMessage == null) {
@@ -133,10 +132,11 @@ public class Formatter {
         }
 
         if (ModelHelper.isOnBehalfOf(changeMessage)) {
-            view.setText(Html.fromHtml(
+            view.setText(HtmlCompat.fromHtml(
                     view.getContext().getString(R.string.change_details_on_behalf_of,
                             toAccountDisplayName(changeMessage.realAuthor),
-                            toAccountDisplayName(changeMessage.author))));
+                            toAccountDisplayName(changeMessage.author)),
+                    HtmlCompat.FROM_HTML_MODE_LEGACY));
             view.setTypeface(TypefaceCache.getTypeface(view.getContext(), TypefaceCache.TF_REGULAR));
             return;
         }
@@ -244,7 +244,6 @@ public class Formatter {
         view.setText(StringHelper.removeLineBreaks(message));
     }
 
-    @SuppressWarnings("deprecation")
     @BindingAdapter("userFoldMessage")
     public static void userFoldMessage(TextView view, ChangeMessageInfo msg) {
         if (msg == null) {
@@ -259,7 +258,8 @@ public class Formatter {
                 sb.append(toReviewUpdateMessage(
                         view.getContext(), msg._reviewer_updates, status, sb.length() > 0));
             }
-            view.setText(Html.fromHtml(StringHelper.fold(sb.toString())));
+            view.setText(HtmlCompat.fromHtml(StringHelper.fold(sb.toString()),
+                    HtmlCompat.FROM_HTML_MODE_LEGACY));
             return;
         }
 
@@ -710,7 +710,7 @@ public class Formatter {
                 emails.append("<br/>").append(email);
             }
         }
-        v.setText(Html.fromHtml(emails.toString()));
+        v.setText(HtmlCompat.fromHtml(emails.toString(), HtmlCompat.FROM_HTML_MODE_LEGACY));
     }
 
     @BindingAdapter("projectStatus")

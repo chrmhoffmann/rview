@@ -17,7 +17,6 @@ package com.ruesga.rview.misc;
 
 import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
-import android.text.Html;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,6 +42,7 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.databinding.BindingAdapter;
+import androidx.core.text.HtmlCompat;
 
 @Keep
 @SuppressWarnings("unused")
@@ -119,7 +119,7 @@ public class BindingAdapters {
         }
 
         // Remove line breaks
-        v.setText(Html.fromHtml(text));
+        v.setText(HtmlCompat.fromHtml(text, HtmlCompat.FROM_HTML_MODE_LEGACY));
     }
 
     @BindingAdapter("bindBoolean")

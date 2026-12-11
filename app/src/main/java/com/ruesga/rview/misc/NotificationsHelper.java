@@ -26,7 +26,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
-import android.text.Html;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.SparseArray;
@@ -55,6 +54,7 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.Person;
 import androidx.core.app.RemoteInput;
 import androidx.core.content.ContextCompat;
+import androidx.core.text.HtmlCompat;
 
 public class NotificationsHelper {
 
@@ -394,7 +394,6 @@ public class NotificationsHelper {
         return String.format("%s %s", author, event);
     }
 
-    @SuppressWarnings("deprecation")
     public static CharSequence getContentMessage(
             Context ctx, NotificationEntity entity, boolean bundled, boolean inbox) {
         final String event = getNotificationTitle(ctx, entity);
@@ -405,12 +404,14 @@ public class NotificationsHelper {
         final String message = getNotificationMessage(entity);
 
         if (bundled) {
-            return Html.fromHtml(String.format("%s%s", event, message));
+            return HtmlCompat.fromHtml(String.format("%s%s", event, message),
+                    HtmlCompat.FROM_HTML_MODE_LEGACY);
         }
         String author = getEventAuthor(ctx, entity);
-        return Html.fromHtml(String.format("<b>%s</b> %s%s", author, event,
+        return HtmlCompat.fromHtml(String.format("<b>%s</b> %s%s", author, event,
                 (inbox || message.trim().isEmpty())
-                        ? "" : "<br/>" + message.trim().replaceAll("\n", "<br/>")));
+                        ? "" : "<br/>" + message.trim().replaceAll("\n", "<br/>")),
+                HtmlCompat.FROM_HTML_MODE_LEGACY);
     }
 
     private static String getEventAuthor(Context ctx, NotificationEntity entity) {
