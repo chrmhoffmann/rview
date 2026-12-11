@@ -109,8 +109,8 @@ public abstract class PageableFragment extends Fragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         mAdapter = new PageFragmentAdapter(getChildFragmentManager());
         mBinding.viewPager.setSwipeable(isSwipeable());
         mBinding.viewPager.setOffscreenPageLimit(getOffscreenPageLimit());

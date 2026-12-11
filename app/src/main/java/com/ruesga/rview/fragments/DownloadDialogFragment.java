@@ -214,8 +214,8 @@ public class DownloadDialogFragment extends RevealDialogFragment {
     }
 
     @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    protected void onDialogCreated(@Nullable Bundle savedInstanceState) {
+        super.onDialogCreated(savedInstanceState);
 
         RxLoaderManager loaderManager = RxLoaderManager.get(this);
         mRequestDownloadLoader = loaderManager.create(

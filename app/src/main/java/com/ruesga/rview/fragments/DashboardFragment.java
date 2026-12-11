@@ -19,6 +19,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.View;
 
 import com.ruesga.rview.BaseActivity;
 import com.ruesga.rview.R;
@@ -32,6 +33,7 @@ import com.ruesga.rview.preferences.Preferences;
 
 import java.util.ArrayList;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
@@ -88,7 +90,7 @@ public class DashboardFragment extends PageableFragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         final Account account = Preferences.getAccount(getActivity());
 
         if (getArguments() != null && getArguments().containsKey(Constants.EXTRA_DASHBOARD)) {
@@ -138,7 +140,7 @@ public class DashboardFragment extends PageableFragment {
         }
 
         onDashboardSelected(mDashboard);
-        super.onActivityCreated(savedInstanceState);
+        super.onViewCreated(view, savedInstanceState);
     }
 
     @Override

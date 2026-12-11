@@ -52,6 +52,9 @@ public abstract class RevealDialogFragment extends DialogFragment {
     public void onDialogReveled() {
     }
 
+    protected void onDialogCreated(@Nullable Bundle savedInstanceState) {
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -72,6 +75,7 @@ public abstract class RevealDialogFragment extends DialogFragment {
         //noinspection ConstantConditions
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         buildDialog(builder, savedInstanceState);
+        onDialogCreated(savedInstanceState);
         Dialog dialog = builder.create();
         if (AndroidHelper.isLollipopOrGreater()) {
             dialog.setOnShowListener(dialogInterface -> performEnterRevealTransition());

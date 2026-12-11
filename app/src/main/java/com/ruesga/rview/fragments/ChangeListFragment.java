@@ -346,13 +346,12 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
                 inflater, R.layout.changes_fragment, container, false);
         mBinding.setEmpty(mEmptyState);
         mBinding.setEmptyHandlers(mEmptyHandler);
-        startLoadersWithValidContext(savedInstanceState);
         return mBinding.getRoot();
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         startLoadersWithValidContext(savedInstanceState);
     }
 

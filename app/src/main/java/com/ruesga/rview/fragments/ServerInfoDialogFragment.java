@@ -208,8 +208,8 @@ public class ServerInfoDialogFragment extends RevealDialogFragment {
 
     @Override
     @SuppressWarnings("ConstantConditions")
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    protected void onDialogCreated(@Nullable Bundle savedInstanceState) {
+        super.onDialogCreated(savedInstanceState);
         mAccount = Preferences.getAccount(getActivity());
 
         RxLoaderManager loaderManager = RxLoaderManager.get(this);

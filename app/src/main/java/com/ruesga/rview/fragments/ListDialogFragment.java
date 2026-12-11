@@ -172,12 +172,6 @@ public abstract class ListDialogFragment<T, S> extends RevealDialogFragment {
     }
 
     @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        startLoadersWithValidContext();
-    }
-
-    @Override
     public void onDestroyView() {
         super.onDestroyView();
         mBinding.search.removeTextChangedListener(mTextChangedListener);

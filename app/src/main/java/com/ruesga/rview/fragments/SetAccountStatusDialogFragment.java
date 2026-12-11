@@ -195,8 +195,8 @@ public class SetAccountStatusDialogFragment extends RevealDialogFragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    protected void onDialogCreated(@Nullable Bundle savedInstanceState) {
+        super.onDialogCreated(savedInstanceState);
         startLoadersWithValidContext(savedInstanceState);
     }
 

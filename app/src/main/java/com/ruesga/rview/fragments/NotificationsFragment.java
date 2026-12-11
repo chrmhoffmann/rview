@@ -263,7 +263,6 @@ public class NotificationsFragment extends Fragment {
         mBinding = DataBindingUtil.inflate(
                 inflater, R.layout.notifications_fragment, container, false);
         mBinding.setEmpty(mEmptyState);
-        startLoadersWithValidContext(savedInstanceState);
         return mBinding.getRoot();
     }
 
@@ -274,8 +273,8 @@ public class NotificationsFragment extends Fragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         startLoadersWithValidContext(savedInstanceState);
     }
 

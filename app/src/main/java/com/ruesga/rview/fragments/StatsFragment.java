@@ -16,6 +16,7 @@
 package com.ruesga.rview.fragments;
 
 import android.os.Bundle;
+import android.view.View;
 
 import com.ruesga.rview.BaseActivity;
 import com.ruesga.rview.R;
@@ -24,6 +25,7 @@ import com.ruesga.rview.preferences.Constants;
 
 import java.util.ArrayList;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
@@ -52,7 +54,7 @@ public class StatsFragment extends PageableFragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         //noinspection ConstantConditions
         mType = getArguments().getInt(Constants.EXTRA_TYPE);
         mId = getArguments().getString(Constants.EXTRA_ID);
@@ -66,7 +68,7 @@ public class StatsFragment extends PageableFragment {
 
         //noinspection ConstantConditions
         ((BaseActivity) getActivity()).setUseTwoPanel(false);
-        super.onActivityCreated(savedInstanceState);
+        super.onViewCreated(view, savedInstanceState);
     }
 
     @Override

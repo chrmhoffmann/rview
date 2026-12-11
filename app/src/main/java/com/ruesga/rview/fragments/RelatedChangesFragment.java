@@ -17,6 +17,7 @@ package com.ruesga.rview.fragments;
 
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.View;
 
 import com.ruesga.rview.R;
 import com.ruesga.rview.gerrit.model.ServerInfo;
@@ -29,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
@@ -67,7 +69,7 @@ public class RelatedChangesFragment extends PageableFragment {
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         String[] tabs = getResources().getStringArray(R.array.related_changes_labels);
         mDashboardFilters = getResources().getStringArray(R.array.related_changes_filters);
 
@@ -103,7 +105,7 @@ public class RelatedChangesFragment extends PageableFragment {
         }
         mDashboardTabs = pageTitles.toArray(new String[0]);
 
-        super.onActivityCreated(savedInstanceState);
+        super.onViewCreated(view, savedInstanceState);
     }
 
     // Since 3.2, servers could reject "is:mergeable" depending on its configuration

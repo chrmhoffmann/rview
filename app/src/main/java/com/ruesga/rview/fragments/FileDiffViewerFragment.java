@@ -422,13 +422,12 @@ public class FileDiffViewerFragment extends Fragment implements EditDialogFragme
             @Nullable Bundle savedInstanceState) {
         mBinding = DataBindingUtil.inflate(
                 inflater, R.layout.file_diff_viewer_fragment, container, false);
-        setupLoaderWithValidContext();
         return mBinding.getRoot();
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         setupLoaderWithValidContext();
     }
 

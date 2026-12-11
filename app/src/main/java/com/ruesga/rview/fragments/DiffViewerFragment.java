@@ -435,8 +435,8 @@ public class DiffViewerFragment extends Fragment
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle state) {
-        super.onActivityCreated(state);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        super.onViewCreated(view, state);
 
         try {
             // Deserialize the change
