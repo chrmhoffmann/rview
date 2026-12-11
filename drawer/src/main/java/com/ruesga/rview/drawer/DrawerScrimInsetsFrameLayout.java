@@ -66,7 +66,7 @@ public class DrawerScrimInsetsFrameLayout extends FrameLayout {
                             insets.getSystemWindowInsetBottom());
                     onInsetsChanged(insets);
                     setWillNotDraw(!insets.hasSystemWindowInsets() || mInsetForeground == null);
-                    ViewCompat.postInvalidateOnAnimation(DrawerScrimInsetsFrameLayout.this);
+                    DrawerScrimInsetsFrameLayout.this.postInvalidateOnAnimation();
                     return insets.consumeSystemWindowInsets();
                 });
     }

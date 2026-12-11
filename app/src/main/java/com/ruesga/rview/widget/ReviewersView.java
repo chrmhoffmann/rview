@@ -33,7 +33,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import androidx.core.view.ViewCompat;
 
 public class ReviewersView extends FlexboxLayout {
     private boolean mIsRemovableReviewers;
@@ -57,7 +56,7 @@ public class ReviewersView extends FlexboxLayout {
 
     private ReviewersView from(List<AccountInfo> reviewers, List<Integer> removableReviewers) {
         int margin = (int) getContext().getResources().getDimension(R.dimen.chips_margin);
-        boolean rtl = ViewCompat.getLayoutDirection(this) == ViewCompat.LAYOUT_DIRECTION_RTL;
+        boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
 
         List<AccountInfo> filteredReviewers = mIsFilterCIAccounts
                 ? ModelHelper.filterCIAccounts(getContext(), reviewers) : reviewers;

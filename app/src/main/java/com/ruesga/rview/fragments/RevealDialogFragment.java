@@ -30,7 +30,6 @@ import com.ruesga.rview.misc.AndroidHelper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.view.ViewCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.core.os.BundleCompat;
 
@@ -96,7 +95,7 @@ public abstract class RevealDialogFragment extends DialogFragment {
         }
 
         final View v = getDialog().getWindow().getDecorView();
-        if (!ViewCompat.isAttachedToWindow(v)) {
+        if (!v.isAttachedToWindow()) {
             mDoReveal = false;
             return;
         }

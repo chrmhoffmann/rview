@@ -76,7 +76,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.ListPopupWindow;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
-import androidx.core.view.ViewCompat;
 import androidx.databinding.DataBindingUtil;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -790,7 +789,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
     @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void enterReveal() {
         if (AndroidHelper.isLollipopOrGreater()) {
-            ViewCompat.postOnAnimation(mBinding.toolbar,
+            mBinding.toolbar.postOnAnimation(
                     new RevealAnimationRunnable(mBinding.toolbar, mBinding.searchView, true));
         }
     }
@@ -803,7 +802,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
             return;
         }
 
-        ViewCompat.postOnAnimation(mBinding.toolbar,
+        mBinding.toolbar.postOnAnimation(
                 new RevealAnimationRunnable(mBinding.toolbar, mBinding.searchView, false));
     }
 
@@ -821,7 +820,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
         @Override
         @TargetApi(Build.VERSION_CODES.LOLLIPOP)
         public void run() {
-            if (!ViewCompat.isAttachedToWindow(mTarget)) {
+            if (!mTarget.isAttachedToWindow()) {
                 mBinding.searchView.setVisibility(mIn ? View.VISIBLE : View.INVISIBLE);
                 if (!mIn) {
                     finish();

@@ -36,7 +36,6 @@ import com.ruesga.rview.model.Stats;
 
 import java.util.List;
 
-import androidx.core.view.ViewCompat;
 
 public class MergedStatusChart extends View {
 
@@ -217,7 +216,7 @@ public class MergedStatusChart extends View {
         mAnimator.setDuration(350L);
         mAnimator.addUpdateListener(animation -> {
             mAnimationDelta = animation.getAnimatedFraction();
-            ViewCompat.postInvalidateOnAnimation(this);
+            postInvalidateOnAnimation();
         });
         mAnimator.start();
     }

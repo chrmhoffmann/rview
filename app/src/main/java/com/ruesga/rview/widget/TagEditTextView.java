@@ -65,7 +65,6 @@ import java.util.regex.Pattern;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatEditText;
-import androidx.core.view.ViewCompat;
 import androidx.customview.view.AbsSavedState;
 
 /**
@@ -711,7 +710,7 @@ public class TagEditTextView extends LinearLayout {
     }
 
     private void notifyTagCreated(final Tag tag) {
-        ViewCompat.postOnAnimation(this, () -> {
+        postOnAnimation(() -> {
             Tag copy = tag.copy();
             for (OnTagEventListener cb : mTagEventCallBacks) {
                 cb.onTagCreate(copy);
@@ -721,7 +720,7 @@ public class TagEditTextView extends LinearLayout {
     }
 
     private void notifyTagRemoved(final Tag tag) {
-        ViewCompat.postOnAnimation(this, () -> {
+        postOnAnimation(() -> {
             Tag copy = tag.copy();
             for (OnTagEventListener cb : mTagEventCallBacks) {
                 cb.onTagRemove(copy);
@@ -730,7 +729,7 @@ public class TagEditTextView extends LinearLayout {
     }
 
     private void notifyComputeTagEnded() {
-        ViewCompat.postOnAnimation(this, () -> {
+        postOnAnimation(() -> {
             int count = mComputeTagCallbacks.size();
             for (int i = count - 1; i >= 0; i--) {
                 mComputeTagCallbacks.get(i).onComputedTagEnded();

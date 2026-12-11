@@ -24,7 +24,6 @@ import android.util.Log;
 import android.view.View;
 
 import androidx.annotation.NonNull;
-import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import static androidx.recyclerview.widget.RecyclerView.*;
@@ -82,7 +81,7 @@ public class DividerItemDecoration extends ItemDecoration {
 
     private void drawVertical(Canvas c, RecyclerView parent) {
         final boolean isRtl =
-                ViewCompat.getLayoutDirection(parent) == ViewCompat.LAYOUT_DIRECTION_RTL;
+                parent.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         final int left = parent.getPaddingLeft() + (isRtl ? mEndMargin : mStartMargin);
         final int right =
                 parent.getWidth() - parent.getPaddingRight() - (isRtl ? mStartMargin : mEndMargin);

@@ -131,7 +131,7 @@ public class DrawerNavigationMenuItemView extends ForegroundLinearLayout
         setVisibility(itemData.isVisible() ? VISIBLE : GONE);
 
         if (getBackground() == null) {
-            ViewCompat.setBackground(this, createDefaultBackground());
+            setBackground(createDefaultBackground());
         }
 
         setCheckable(itemData.isCheckable());

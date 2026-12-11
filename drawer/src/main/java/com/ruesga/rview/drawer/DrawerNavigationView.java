@@ -78,7 +78,7 @@ import androidx.slidingpanelayout.widget.SlidingPaneLayout.PanelSlideListener;
  *     &lt;/com.ruesga.rview.drawer.DrawerLayout&gt;
  * </pre>
  */
-@SuppressWarnings({"unused", "JavaDoc", "deprecation", "RestrictedApi"})
+@SuppressWarnings({"unused", "JavaDoc", "RestrictedApi"})
 public class DrawerNavigationView extends DrawerScrimInsetsFrameLayout {
 
     public static final String SEPARATOR = "\u0001";
@@ -123,13 +123,12 @@ public class DrawerNavigationView extends DrawerScrimInsetsFrameLayout {
                 R.styleable.DrawerNavigationView, defStyleAttr,
                 R.style.Widget_Drawer_NavigationView);
 
-        ViewCompat.setBackground(
-                this, a.getDrawable(R.styleable.DrawerNavigationView_android_background));
+        setBackground(a.getDrawable(R.styleable.DrawerNavigationView_android_background));
         if (a.hasValue(R.styleable.DrawerNavigationView_elevation)) {
             ViewCompat.setElevation(this, a.getDimensionPixelSize(
                     R.styleable.DrawerNavigationView_elevation, 0));
         }
-        ViewCompat.setFitsSystemWindows(this,
+        setFitsSystemWindows(
                 a.getBoolean(R.styleable.DrawerNavigationView_android_fitsSystemWindows, false));
 
         mMaxWidth = a.getDimensionPixelSize(R.styleable.DrawerNavigationView_android_maxWidth, 0);

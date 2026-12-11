@@ -385,7 +385,7 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
 
     };
 
-    @SuppressWarnings({"deprecation", "Convert2streamapi"})
+    @SuppressWarnings("Convert2streamapi")
     private class NavigationMenuAdapter extends RecyclerView.Adapter<ViewHolder> {
 
         private static final String STATE_CHECKED_ITEM = "drawer:menu:checked";
@@ -492,7 +492,7 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
                     if (mTextColor != null) {
                         itemView.setTextColor(mTextColor);
                     }
-                    ViewCompat.setBackground(itemView, mItemBackground != null ?
+                    itemView.setBackground(mItemBackground != null ?
                             mItemBackground.getConstantState().newDrawable() : null);
                     NavigationMenuTextItem item = (NavigationMenuTextItem) mItems.get(position);
                     itemView.setNeedsEmptyIcon(item.needsEmptyIcon);

@@ -47,7 +47,6 @@ import java.util.Map;
 import java.util.TimeZone;
 import java.util.TreeMap;
 
-import androidx.core.view.ViewCompat;
 
 public class ActivityStatsChart extends View {
 
@@ -364,7 +363,7 @@ public class ActivityStatsChart extends View {
         mAnimator.addUpdateListener(animation -> {
             mAnimationDelta = animation.getAnimatedFraction();
             computeDrawObjects();
-            ViewCompat.postInvalidateOnAnimation(this);
+            postInvalidateOnAnimation();
         });
         mAnimator.start();
     }
