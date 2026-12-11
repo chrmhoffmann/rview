@@ -21,6 +21,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.util.TypedValue;
 
+import androidx.browser.customtabs.CustomTabColorSchemeParams;
 import androidx.browser.customtabs.CustomTabsIntent;
 
 class AceActivityHelper {
@@ -59,7 +60,9 @@ class AceActivityHelper {
     private static void setToolbarColor(Context context, CustomTabsIntent.Builder builder) {
         TypedValue typedValue = new TypedValue();
         if (context.getTheme().resolveAttribute(R.attr.colorPrimaryDark, typedValue, true)) {
-            builder.setToolbarColor(typedValue.data);
+            builder.setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder()
+                    .setToolbarColor(typedValue.data)
+                    .build());
         }
     }
 }

@@ -65,6 +65,7 @@ import java.util.List;
 import java.util.Map;
 
 import androidx.annotation.Nullable;
+import androidx.browser.customtabs.CustomTabColorSchemeParams;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.app.NavUtils;
 import androidx.core.app.TaskStackBuilder;
@@ -97,7 +98,9 @@ public class ActivityHelper {
         try {
             CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
             builder.setShowTitle(true);
-            builder.setToolbarColor(ContextCompat.getColor(activity, R.color.primaryDark));
+            builder.setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder()
+                    .setToolbarColor(ContextCompat.getColor(activity, R.color.primaryDark))
+                    .build());
             CustomTabsIntent intent = builder.build();
 
             String packageName = CustomTabsHelper.getPackageNameToUse(activity);
