@@ -434,7 +434,7 @@ class AceWebView extends WebView implements NestedScrollingChild {
             InputMethodManager imm = (InputMethodManager) getContext().getSystemService(
                     Context.INPUT_METHOD_SERVICE);
             if (imm != null) {
-                imm.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT);
+                imm.showSoftInput(this, 0);
             }
         }
     }
