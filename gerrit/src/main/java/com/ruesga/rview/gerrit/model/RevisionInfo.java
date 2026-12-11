@@ -36,7 +36,7 @@ public class RevisionInfo {
     @SerializedName("actions") public Map<String, ActionInfo> actions;
     @SerializedName("reviewed") public boolean reviewed;
     @SerializedName("messageWithFooter") private String messageWithFooter;
-    @SerializedName("commitWithFooters") private String commitWithFooters;
+    @SerializedName("commit_with_footers") private String commitWithFooters;
     @SerializedName("push_certificate") public PushCertificateInfo pushCertificate;
     @SerializedName("description") public String description;
 

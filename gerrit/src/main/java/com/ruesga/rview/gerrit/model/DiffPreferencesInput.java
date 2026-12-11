@@ -35,7 +35,7 @@ public class DiffPreferencesInput {
     @Nullable @SerializedName("show_tabs") public Boolean showTabs;
     @Nullable @SerializedName("show_whitespace_errors") public Boolean showWhitespaceErrors;
     @Nullable @SerializedName("skip_deleted") public Boolean skipDeleted;
-    @Nullable @SerializedName("skipUncommented") public Boolean skipUncommented;
+    @Nullable @SerializedName("skip_uncommented") public Boolean skipUncommented;
     @Nullable @SerializedName("syntax_highlighting") public Boolean syntaxHighlighting;
     @Nullable @SerializedName("hide_top_menu") public Boolean hideTopMenu;
     @Nullable @SerializedName("auto_hide_diff_table_header") public Boolean autoHideDiffTableHeader;

@@ -37,6 +37,6 @@ public class ChangeInput {
     @Nullable @SerializedName("new_branch") public Boolean newBranch;
     @Nullable @SerializedName("merge") public MergeInput merge;
     @Nullable @SerializedName("notify") public NotifyType notify;
-    @Nullable @SerializedName("notify_details") public Map<RecipientType, NotifyType> notifyDetails;
+    @Nullable @SerializedName("notify_details") public Map<RecipientType, NotifyInfo> notifyDetails;
 }
 

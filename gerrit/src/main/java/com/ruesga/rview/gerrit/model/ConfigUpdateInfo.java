@@ -22,5 +22,5 @@ import com.google.gson.annotations.SerializedName;
  */
 public class ConfigUpdateInfo {
     @SerializedName("applied") public ConfigUpdateEntryInfo[] applied;
-    @SerializedName("ejected") public ConfigUpdateEntryInfo[] ejected;
+    @SerializedName("rejected") public ConfigUpdateEntryInfo[] rejected;
 }

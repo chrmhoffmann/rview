@@ -26,6 +26,6 @@ import java.util.Map;
  */
 public class CommitMessageInput extends MessageInput {
     @Nullable @SerializedName("notify") public NotifyType notify;
-    @Nullable @SerializedName("notify_details") public Map<RecipientType, NotifyType> notifyDetails;
+    @Nullable @SerializedName("notify_details") public Map<RecipientType, NotifyInfo> notifyDetails;
 }
 

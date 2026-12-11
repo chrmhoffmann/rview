@@ -16,5 +16,5 @@
 package com.ruesga.rview.gerrit.model;
 
 public enum AddReviewerState {
-    REVIEWER, CC
+    REVIEWER, CC, REMOVED
 }

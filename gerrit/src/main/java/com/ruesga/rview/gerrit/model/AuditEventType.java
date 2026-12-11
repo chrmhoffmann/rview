@@ -16,5 +16,5 @@
 package com.ruesga.rview.gerrit.model;
 
 public enum AuditEventType {
-    DD_USER, REMOVE_USER, ADD_GROUP, REMOVE_GROUP
+    ADD_USER, REMOVE_USER, ADD_GROUP, REMOVE_GROUP
 }

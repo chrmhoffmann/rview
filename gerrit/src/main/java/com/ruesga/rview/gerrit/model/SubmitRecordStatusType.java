@@ -16,5 +16,5 @@
 package com.ruesga.rview.gerrit.model;
 
 public enum SubmitRecordStatusType {
-    OK, NOT_READY, CLOSED, RULE_ERROR
+    OK, NOT_READY, CLOSED, FORCED, RULE_ERROR
 }

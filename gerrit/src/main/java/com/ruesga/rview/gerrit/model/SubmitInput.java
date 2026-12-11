@@ -27,6 +27,6 @@ import java.util.Map;
 public class SubmitInput {
     @Nullable @SerializedName("on_behalf_of") public String onBehalfOf;
     @Nullable @SerializedName("notify") public NotifyType notify;
-    @Nullable @SerializedName("notify_details") public Map<RecipientType, NotifyType> notifyDetails;
+    @Nullable @SerializedName("notify_details") public Map<RecipientType, NotifyInfo> notifyDetails;
 }
 

@@ -416,7 +416,7 @@ interface GerritRestApi {
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-accounts.html#delete-watched-projects"
      */
     @Headers({"Content-Type: application/json; charset=UTF-8"})
-    @POST("accounts/{account-id}/watched.projects")
+    @POST("accounts/{account-id}/watched.projects:delete")
     Observable<Void> deleteAccountWatchedProjects(
             @NonNull @Path("account-id") String accountId,
             @NonNull @Body List<DeleteProjectWatchInput> input);
@@ -854,7 +854,7 @@ interface GerritRestApi {
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#delete-change-message"
      */
     @Headers({"Content-Type: application/json; charset=UTF-8"})
-    @POST("changes/{change-id}/messages/{change-message-id}")
+    @POST("changes/{change-id}/messages/{change-message-id}/delete")
     Observable<ChangeMessageInfo> deleteChangeMessage(
             @NonNull @Path("change-id") String changeId,
             @NonNull @Path("change-message-id") String messageId,
@@ -1331,7 +1331,7 @@ interface GerritRestApi {
     /**
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#get-safe-content"
      */
-    @GET("changes/{change-id}/revisions/{revision-id}/files/{file-id}/safe_content")
+    @GET("changes/{change-id}/revisions/{revision-id}/files/{file-id}/download")
     Observable<ResponseBody> getChangeRevisionFileDownload(
             @NonNull @Path("change-id") String changeId,
             @NonNull @Path("revision-id") String revisionId,
@@ -1444,14 +1444,14 @@ interface GerritRestApi {
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-config.html#check-consistency"
      */
     @Headers({"Content-Type: application/json; charset=UTF-8"})
-    @POST("config/server/check.consistency'")
+    @POST("config/server/check.consistency")
     Observable<ConsistencyCheckInfo> checkConsistency(@NonNull @Body ConsistencyCheckInput input);
 
     /**
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-config.html#reload-config"
      */
     @Headers({"Content-Type: application/json; charset=UTF-8"})
-    @POST("config/server/reload'")
+    @POST("config/server/reload")
     Observable<ConfigUpdateInfo> reloadServerConfig();
 
     /**
@@ -1509,13 +1509,13 @@ interface GerritRestApi {
     /**
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-config.html#get-task"
      */
-    @GET("config/server/tasks{task-id}")
+    @GET("config/server/tasks/{task-id}")
     Observable<TaskInfo> getServerTask(@NonNull @Path("task-id") String taskId);
 
     /**
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-config.html#delete-task"
      */
-    @DELETE("config/server/tasks{task-id}")
+    @DELETE("config/server/tasks/{task-id}")
     Observable<Void> deleteServerTask(@NonNull @Path("task-id") String taskId);
 
     /**
@@ -1569,7 +1569,7 @@ interface GerritRestApi {
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-config.html#index.changes"
      */
     @Headers({"Content-Type: application/json; charset=UTF-8"})
-    @POST("/config/server/index.changes")
+    @POST("config/server/index.changes")
     Observable<ResponseBody> indexChanges(
             @NonNull @Body IndexChangesInput input);
 
@@ -1760,7 +1760,7 @@ interface GerritRestApi {
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-groups.html#remove-group-members"
      */
     @Headers({"Content-Type: application/json; charset=UTF-8"})
-    @POST("groups/{group-id}/members/members.delete")
+    @POST("groups/{group-id}/members.delete")
     Observable<Void> deleteGroupMembers(
             @NonNull @Path("group-id") String groupId,
             @NonNull @Body MemberInput input);
@@ -2006,7 +2006,7 @@ interface GerritRestApi {
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-projects.html#ban-commit"
      */
     @Headers({"Content-Type: application/json; charset=UTF-8"})
-    @POST("projects/{project-name}/ban")
+    @PUT("projects/{project-name}/ban")
     Observable<BanResultInfo> banProject(
             @NonNull @Path("project-name") String projectName,
             @NonNull @Body BanInput input);
@@ -2031,7 +2031,7 @@ interface GerritRestApi {
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-projects.html#create-access-change"
      */
     @Headers({"Content-Type: application/json; charset=UTF-8"})
-    @POST("projects/{project-name}/access:review")
+    @PUT("projects/{project-name}/access:review")
     Observable<ChangeInfo> createProjectAccessRightsChange(
             @NonNull @Path("project-name") String projectName,
             @NonNull @Body ProjectAccessInput input);
@@ -2127,7 +2127,7 @@ interface GerritRestApi {
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-projects.html#delete-branches"
      */
     @Headers({"Content-Type: application/json; charset=UTF-8"})
-    @POST("projects/{project-name}/branches/branches:delete")
+    @POST("projects/{project-name}/branches:delete")
     Observable<Void> deleteProjectBranches(
             @NonNull @Path("project-name") String projectName,
             @NonNull @Body DeleteBranchesInput input);
@@ -2200,7 +2200,7 @@ interface GerritRestApi {
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-projects.html#create-tag"
      */
     @Headers({"Content-Type: application/json; charset=UTF-8"})
-    @POST("projects/{project-name}/tags/{tag-id}")
+    @PUT("projects/{project-name}/tags/{tag-id}")
     Observable<TagInfo> createProjectTag(
             @NonNull @Path("project-name") String projectName,
             @NonNull @Path("tag-id") String tagId,

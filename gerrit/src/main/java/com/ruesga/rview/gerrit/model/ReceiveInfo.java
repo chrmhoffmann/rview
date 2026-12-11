@@ -21,6 +21,6 @@ import com.google.gson.annotations.SerializedName;
  * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-config.html#receive-info"
  */
 public class ReceiveInfo {
-    @SerializedName("enableSignedPush") public boolean enableSignedPush;
+    @SerializedName("enable_signed_push") public boolean enableSignedPush;
 }
 

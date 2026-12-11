@@ -22,7 +22,7 @@ import com.google.gson.annotations.SerializedName;
  */
 public class AccountExternalIdInfo {
     @SerializedName("identity") public String identity;
-    @SerializedName("email") public String email;
+    @SerializedName("email_address") public String email;
     @SerializedName("trusted") public boolean trusted;
     @SerializedName("can_delete") public boolean canDelete;
 }

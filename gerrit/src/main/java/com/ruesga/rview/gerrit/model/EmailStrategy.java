@@ -16,5 +16,5 @@
 package com.ruesga.rview.gerrit.model;
 
 public enum EmailStrategy {
-    ENABLED, CC_ON_OWN_COMMENTS, DISABLED
+    ENABLED, CC_ON_OWN_COMMENTS, ATTENTION_SET_ONLY, DISABLED
 }

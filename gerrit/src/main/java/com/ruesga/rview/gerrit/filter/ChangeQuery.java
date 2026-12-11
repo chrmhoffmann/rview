@@ -390,7 +390,8 @@ public class ChangeQuery extends ComplexQuery<ChangeQuery> {
     }
 
     private static String toScore(int n) {
-        return (n > 0 ? "+" : n < 0 ? "-" : "") +  n;
+        // Negative numbers already include the sign
+        return (n > 0 ? "+" : "") + n;
     }
 
     public static ChangeQuery parse(String query) throws QueryParseException {

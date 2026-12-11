@@ -24,7 +24,7 @@ import androidx.annotation.Nullable;
  */
 public class MergePatchSetInput {
     @Nullable @SerializedName("subject") public String subject;
-    @Nullable @SerializedName("inheritParent") public Boolean inheritParent;
+    @Nullable @SerializedName("inherit_parent") public Boolean inheritParent;
     @SerializedName("merge") public MergeInput merge;
 }
 

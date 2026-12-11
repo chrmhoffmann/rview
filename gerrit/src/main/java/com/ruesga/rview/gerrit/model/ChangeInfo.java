@@ -35,7 +35,7 @@ public class ChangeInfo {
     @SerializedName("status") public ChangeStatus status;
     @SerializedName("created") public Date created;
     @SerializedName("updated") public Date updated;
-    @SerializedName("submitted") public boolean submitted;
+    @SerializedName("submitted") public Date submitted;
     @SerializedName("submitter") public AccountInfo submitter;
     @SerializedName("starred") public boolean starred;
     @SerializedName("stars") public String[] stars;

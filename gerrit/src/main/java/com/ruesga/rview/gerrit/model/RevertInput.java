@@ -26,7 +26,7 @@ import java.util.Map;
  */
 public class RevertInput extends MessageInput {
     @Nullable @SerializedName("notify") public NotifyType notify;
-    @Nullable @SerializedName("notify_details") public Map<RecipientType, NotifyType> notifyDetails;
+    @Nullable @SerializedName("notify_details") public Map<RecipientType, NotifyInfo> notifyDetails;
     @Nullable @SerializedName("topic") public String topic;
 }
 

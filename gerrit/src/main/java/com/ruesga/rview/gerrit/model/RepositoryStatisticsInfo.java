@@ -24,8 +24,8 @@ public class RepositoryStatisticsInfo {
     @SerializedName("number_of_loose_objects") public long numberOfLooseObjects;
     @SerializedName("number_of_loose_refs") public long numberOfLooseRefs;
     @SerializedName("number_of_pack_files") public long numberOfPackFiles;
-    @SerializedName("number_of_packet_objects") public long numberOfPacketObjects;
-    @SerializedName("number_of_packet_refs") public long numberOfPacketRefs;
+    @SerializedName("number_of_packed_objects") public long numberOfPacketObjects;
+    @SerializedName("number_of_packed_refs") public long numberOfPacketRefs;
     @SerializedName("size_of_loose_objects") public long sizeOfLooseObjects;
     @SerializedName("size_of_packed_objects") public long sizeOfPackedObjects;
 }

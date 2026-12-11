@@ -29,6 +29,7 @@ public class TaskInfo {
     @SerializedName("delay") public long delay;
     @SerializedName("command") public String command;
     @SerializedName("remote_name") public String remoteName;
-    @SerializedName("project") public String project;
+    @SerializedName(value = "project_name", alternate = "project") public String project;
+    @SerializedName("queue_name") public String queueName;
 }
 

@@ -26,5 +26,5 @@ public class MemSummaryInfo {
     @SerializedName("free") public SizeUnit free;
     @SerializedName("buffers") public SizeUnit buffers;
     @SerializedName("max") public SizeUnit max;
-    @SerializedName("openFiles") public Integer openFiles;
+    @SerializedName("open_files") public Integer openFiles;
 }

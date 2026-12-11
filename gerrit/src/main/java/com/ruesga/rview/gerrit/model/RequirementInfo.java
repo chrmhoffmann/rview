@@ -24,7 +24,7 @@ import java.util.Map;
  */
 public class RequirementInfo {
     @SerializedName("status") public RequirementStatusType status;
-    @SerializedName("fallbackText") public String fallbackText;
+    @SerializedName(value = "fallback_text", alternate = "fallbackText") public String fallbackText;
     @SerializedName("type") public String type;
     @SerializedName("data") public Map<String, String> data;
 }

@@ -16,5 +16,5 @@
 package com.ruesga.rview.gerrit.model;
 
 public enum TaskStatus {
-    DONE, CANCELLED, RUNNING, READY, SLEEPING, OTHER
+    DONE, CANCELLED, STOPPING, RUNNING, STARTING, PARKED, READY, SLEEPING, OTHER
 }
