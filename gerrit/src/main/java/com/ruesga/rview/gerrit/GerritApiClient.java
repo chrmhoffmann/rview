@@ -158,7 +158,7 @@ class GerritApiClient implements GerritApi {
             auth = new Authorization();
         }
 
-        DispatchingAuthenticator authenticator = null;
+        CachingAuthenticator authenticator = null;
         if (!auth.isAnonymousUser()) {
             final Credentials credentials = new Credentials(auth.mUsername, auth.mPassword);
             final BasicAuthenticator basicAuthenticator = new BasicAuthenticator(credentials);
@@ -166,7 +166,6 @@ class GerritApiClient implements GerritApi {
             authenticator = new DispatchingAuthenticator.Builder()
                     .with("digest", digestAuthenticator)
                     .with("basic", basicAuthenticator)
-                    .requireAuthScheme(false)
                     .build();
         }
 
