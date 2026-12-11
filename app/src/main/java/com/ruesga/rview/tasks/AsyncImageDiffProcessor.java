@@ -17,16 +17,14 @@ package com.ruesga.rview.tasks;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.Point;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.PictureDrawable;
 import android.os.AsyncTask;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.Pair;
-import android.view.Display;
-import android.view.WindowManager;
 
 import com.caverock.androidsvg.SVG;
 import com.caverock.androidsvg.SVGParseException;
@@ -69,11 +67,8 @@ public class AsyncImageDiffProcessor extends AsyncTask<Void, Void, ImageDiffMode
         mLeft = left;
         mRight = right;
 
-        WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
-        Display display = wm.getDefaultDisplay();
-        Point size = new Point();
-        display.getSize(size);
-        mSize = Math.max(size.x, size.y);
+        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+        mSize = Math.max(metrics.widthPixels, metrics.heightPixels);
     }
 
     @Override
