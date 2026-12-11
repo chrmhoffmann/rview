@@ -82,7 +82,7 @@
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
-                app:srcCompat="@drawable/ic_clear_black_24dp"
+                app:srcCompat="@drawable/ic_close"
                 android:tint="?attr/colorAccent"
                 android:visibility="@{!TextUtils.isEmpty(model.description) ? View.VISIBLE : View.INVISIBLE}"
                 android:onClick="@{handlers::onClearPressed}"

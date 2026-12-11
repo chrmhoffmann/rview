@@ -19,12 +19,10 @@ import android.animation.Animator;
 import android.annotation.TargetApi;
 import android.content.Intent;
 import android.content.res.TypedArray;
-import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
-import android.os.Parcel;
 import android.text.Spannable;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -35,8 +33,6 @@ import android.view.View;
 import android.view.ViewAnimationUtils;
 import android.view.animation.AccelerateInterpolator;
 
-import com.arlib.floatingsearchview.FloatingSearchView;
-import com.arlib.floatingsearchview.suggestions.model.SearchSuggestion;
 import com.google.gson.annotations.Since;
 import com.ruesga.rview.adapters.SimpleDropDownAdapter;
 import com.ruesga.rview.databinding.SearchActivityBinding;
@@ -62,6 +58,7 @@ import com.ruesga.rview.rx.RxLoader2;
 import com.ruesga.rview.rx.RxLoaderManager;
 import com.ruesga.rview.rx.RxLoaderObserver;
 import com.ruesga.rview.rx.SafeObservable;
+import com.ruesga.rview.widget.SearchBarView;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
@@ -76,7 +73,6 @@ import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.ListPopupWindow;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.ViewCompat;
 import androidx.databinding.DataBindingUtil;
@@ -107,7 +103,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
         }
     }
 
-    private static class Suggestion implements SearchSuggestion {
+    private static class Suggestion implements SearchBarView.Suggestion {
 
         private final String mFilter;
         private final String mPartial;
@@ -126,53 +122,10 @@ public class SearchActivity extends AppCompatDelegateActivity {
             mHistory = history;
         }
 
-        Suggestion(Parcel in) {
-            mFilter = in.readString();
-            mPartial = in.readString();
-            mSuggestionText = in.readString();
-            if (in.readInt() == 1) {
-                mSuggestionData = in.readString();
-            } else {
-                mSuggestionData = null;
-            }
-            mSuggestionIcon = in.readInt();
-            mHistory = in.readInt() == 1;
-        }
-
-        @Override
-        public int describeContents() {
-            return 0;
-        }
-
-        @Override
-        public void writeToParcel(Parcel parcel, int flags) {
-            parcel.writeString(mFilter);
-            parcel.writeString(mPartial);
-            parcel.writeString(mSuggestionText);
-            parcel.writeInt(TextUtils.isEmpty(mSuggestionData) ? 0 : 1);
-            if (!TextUtils.isEmpty(mSuggestionData)) {
-                parcel.writeString(mSuggestionData);
-            }
-            parcel.writeInt(mSuggestionIcon);
-            parcel.writeInt(mHistory ? 1 : 0);
-        }
-
         @Override
         public String getBody() {
             return mPartial + mSuggestionText;
         }
-
-        public static final Creator<Suggestion> CREATOR = new Creator<Suggestion>() {
-            @Override
-            public Suggestion createFromParcel(Parcel in) {
-                return new Suggestion(in);
-            }
-
-            @Override
-            public Suggestion[] newArray(int size) {
-                return new Suggestion[size];
-            }
-        };
     }
 
     private static class AccountInfoResult {
@@ -300,9 +253,9 @@ public class SearchActivity extends AppCompatDelegateActivity {
                 "docs", this::fetchDocSuggestions, mDocSuggestionsObserver);
 
         // Configure the search view
-        mBinding.searchView.setOnSearchListener(new FloatingSearchView.OnSearchListener() {
+        mBinding.searchView.setOnSearchListener(new SearchBarView.OnSearchListener() {
             @Override
-            public boolean onSuggestionClicked(SearchSuggestion suggestion) {
+            public boolean onSuggestionClicked(SearchBarView.Suggestion suggestion) {
                 final Suggestion s = (Suggestion) suggestion;
 
                 // Let type more
@@ -321,7 +274,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
                 mHandler.postDelayed(() -> performSearch(currentQuery, null), 100L);
             }
         });
-        mBinding.searchView.setOnQueryChangeListener((oldFilter, newFilter) -> {
+        mBinding.searchView.setOnQueryChangeListener(newFilter -> {
             mHandler.removeMessages(SHOW_HISTORY_MESSAGE);
             mHandler.removeMessages(FETCH_SUGGESTIONS_MESSAGE);
             final Message msg;
@@ -334,43 +287,27 @@ public class SearchActivity extends AppCompatDelegateActivity {
             }
             mHandler.sendMessageDelayed(msg, 500L);
         });
-        mBinding.searchView.setOnBindSuggestionCallback(
-                (v, imageView, textView, suggestion, position) -> {
+        mBinding.searchView.setOnBindSuggestionCallback((imageView, textView, suggestion) -> {
             final Suggestion s = (Suggestion) suggestion;
             textView.setText(performFilterHighlight(s));
-            if (s.mSuggestionIcon != 0) {
-                Drawable dw = ContextCompat.getDrawable(this, s.mSuggestionIcon);
-                if (dw != null) {
-                    dw = DrawableCompat.wrap(dw.mutate());
-                    DrawableCompat.setTint(dw, ContextCompat.getColor(
-                            this, R.color.gray_active_icon));
-                }
-                imageView.setImageDrawable(dw);
-            } else {
-                imageView.setImageDrawable(null);
-            }
+            imageView.setImageResource(s.mSuggestionIcon);
         });
-        mBinding.searchView.setOnMenuItemClickListener(item -> performShowOptions());
-        mBinding.searchView.setOnFocusChangeListener(new FloatingSearchView.OnFocusChangeListener() {
-            @Override
-            public void onFocus() {
+        mBinding.searchView.setOnOptionsListener(this::performShowOptions);
+        mBinding.searchView.setOnFocusListener(() -> {
+            if (TextUtils.isEmpty(mBinding.searchView.getText())) {
                 mHandler.removeMessages(FETCH_SUGGESTIONS_MESSAGE);
                 mHandler.removeMessages(SHOW_HISTORY_MESSAGE);
                 final Message msg = Message.obtain(mHandler, SHOW_HISTORY_MESSAGE);
                 mHandler.sendMessageDelayed(msg, 500L);
             }
-
-            @Override
-            public void onFocusCleared() {
-                // Ignore
-            }
         });
-        mBinding.searchView.setOnClearSearchActionListener(this::performShowHistory);
-        clearSuggestions();
+        if (savedInstanceState == null) {
+            clearSuggestions();
+        }
 
         mBinding.searchView.setCustomIcon(ContextCompat.getDrawable(this, mIcons[mCurrentOption]));
 
-        configureSearchHint();
+        configureSearchHint(savedInstanceState == null);
 
         boolean revealed = false;
         if (savedInstanceState != null) {
@@ -398,6 +335,10 @@ public class SearchActivity extends AppCompatDelegateActivity {
 
     @Override
     public void onBackPressed() {
+        if (mBinding.searchView.hasSearchFocus()) {
+            mBinding.searchView.clearSearchFocus();
+            return;
+        }
         exitReveal();
     }
 
@@ -434,7 +375,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
         return super.onKeyDown(keycode, e);
     }
 
-    private void configureSearchHint() {
+    private void configureSearchHint(boolean clearText) {
         switch (mCurrentOption) {
             case Constants.SEARCH_MODE_CHANGE:
                 mBinding.searchView.setSearchHint(getString(R.string.search_by_change_hint));
@@ -459,7 +400,9 @@ public class SearchActivity extends AppCompatDelegateActivity {
                 break;
         }
 
-        mBinding.searchView.setSearchText(null);
+        if (clearText) {
+            mBinding.searchView.setSearchText(null);
+        }
     }
 
     private void performShowOptions() {
@@ -477,7 +420,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
             popupWindow.dismiss();
             mCurrentOption = position;
             Preferences.setAccountSearchMode(this, mAccount, mCurrentOption);
-            configureSearchHint();
+            configureSearchHint(true);
             mBinding.searchView.setCustomIcon(ContextCompat.getDrawable(this, mIcons[position]));
             clearSuggestions();
 
@@ -539,6 +482,8 @@ public class SearchActivity extends AppCompatDelegateActivity {
     }
 
     private void performSearch(String query, String data) {
+        mHandler.removeMessages(FETCH_SUGGESTIONS_MESSAGE);
+        mHandler.removeMessages(SHOW_HISTORY_MESSAGE);
         clearSuggestions();
 
         if (TextUtils.isEmpty(query)) {
@@ -694,7 +639,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
     private void requestCustomSuggestions(String filter) {
         // Do no perform suggestion when there are selection or cursor is not at the end
         // of the textview
-        if (mBinding.searchView.getSelectionStart() != mBinding.searchView.getSelectionStart()
+        if (mBinding.searchView.getSelectionStart() != mBinding.searchView.getSelectionEnd()
                 || mBinding.searchView.getSelectionStart() < mBinding.searchView.getText().length()) {
             clearSuggestions();
             return;
@@ -857,6 +802,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
 
     @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void exitReveal() {
+        mBinding.searchView.clearSearchFocus();
         if (!AndroidHelper.isLollipopOrGreater()) {
             finish();
             return;

@@ -28,6 +28,7 @@
     -->
     <color name="noscore">#ff616161</color>
     <color name="unscored">#ff303030</color>
+    <color name="search_background">#424242</color>
     <color name="primaryBackgroundColor">#ff000000</color>
     <color name="selectedItem">#ff000000</color>
     <!--

@@ -80,10 +80,4 @@
         <item name="android:textSize">9sp</item>
     </style>
 
-    <style name="SearchView">
-        <item name="floatingSearch_suggestionRightIconColor">?attr/colorAccent</item>
-        <item name="floatingSearch_searchBarTextSize">12sp</item>
-        <item name="floatingSearch_searchSuggestionTextSize">10sp</item>
-    </style>
-
 </resources>

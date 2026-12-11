@@ -26,6 +26,7 @@
     <color name="rejected">#d32f2f</color>
     <color name="noscore">#757575</color>
     <color name="unscored">#cecece</color>
+    <color name="search_background">#ffffff</color>
     <color name="primaryBackgroundColor">#e0e0e0</color>
     <color name="selectedItem">#e3e8f7</color>
     <color name="translucentStatusBarColor">@android:color/transparent</color>

@@ -31,18 +31,4 @@
         <!-- Account name in nav drawer -->
         <item name="android:textColorTertiaryInverse">#b3ffffff</item>
     </style>
-    <style name="SearchView">
-        <item name="floatingSearch_suggestionRightIconColor">#f44336</item>
-        <item name="floatingSearch_searchBarTextSize">12sp</item>
-        <item name="floatingSearch_searchSuggestionTextSize">10sp</item>
-
-        <item name="floatingSearch_backgroundColor">#ff424242</item>
-        <item name="floatingSearch_viewTextColor">#ffffffff</item>
-        <item name="floatingSearch_hintTextColor">#80ffffff</item>
-        <item name="floatingSearch_dividerColor">#ff616161</item>
-        <item name="floatingSearch_clearBtnColor">#ffffffff</item>
-        <item name="floatingSearch_leftActionColor">#ffffffff</item>
-        <item name="floatingSearch_menuItemIconColor">#ffffffff</item>
-        <item name="floatingSearch_actionMenuOverflowColor">#ffffffff</item>
-    </style>
 </resources>
