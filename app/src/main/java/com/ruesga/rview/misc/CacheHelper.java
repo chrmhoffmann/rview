@@ -21,6 +21,7 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
 
+import com.ruesga.rview.BuildConfig;
 import com.ruesga.rview.attachments.Attachment;
 import com.ruesga.rview.attachments.EmptyMetadataException;
 import com.ruesga.rview.gerrit.NoConnectivityException;
@@ -62,6 +63,9 @@ public class CacheHelper {
     public static final String CACHE_DIFF_JSON = "diff.json";
     public static final String CACHE_COMMENTS_JSON = "comments.json";
     public static final String CACHE_DRAFT_JSON = "drafts.json";
+    // Must match the authority declared in the manifest
+    public static final String CONTENT_AUTHORITY = BuildConfig.APPLICATION_ID + ".content";
+
     public static final String CACHE_CONTENT = "content";
     public static final String CACHE_BLAME = "blame";
     public static final String CACHE_PARENT = "parent";
@@ -94,7 +98,7 @@ public class CacheHelper {
     public static Uri createNewTemporaryFileUri(Context context, String suffix) throws IOException {
         File temp = createNewTemporaryFile(context, suffix);
         if (temp != null) {
-            return FileProvider.getUriForFile(context, "com.ruesga.rview.content", temp);
+            return FileProvider.getUriForFile(context, CONTENT_AUTHORITY, temp);
         }
         return null;
     }

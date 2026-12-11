@@ -245,7 +245,7 @@ public class SnippetFragment extends BottomSheetBaseFragment {
             // Open in external
             String action = getString(R.string.action_share);
             //noinspection ConstantConditions
-            Uri uri = FileProvider.getUriForFile(getContext(), "com.ruesga.rview.content",
+            Uri uri = FileProvider.getUriForFile(getContext(), CacheHelper.CONTENT_AUTHORITY,
                     new File(mUri.getPath()));
             ActivityHelper.open(getContext(), action, uri, "text/plain");
             dismiss();

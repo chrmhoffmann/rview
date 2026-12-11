@@ -2984,7 +2984,7 @@ public class ChangeDetailsFragment extends Fragment implements
 
         String action = getString(R.string.action_share);
         //noinspection ConstantConditions
-        Uri uri = FileProvider.getUriForFile(getContext(), "com.ruesga.rview.content",
+        Uri uri = FileProvider.getUriForFile(getContext(), CacheHelper.CONTENT_AUTHORITY,
                 CacheHelper.getAttachmentFile(getContext(), attachment));
         ActivityHelper.open(getContext(), action, uri, attachment.mMimeType);
     }
