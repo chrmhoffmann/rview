@@ -30,8 +30,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver.OnGlobalLayoutListener;
-import android.view.Window;
-import android.view.WindowManager;
 import android.widget.FrameLayout;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -115,11 +113,6 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
         final int BG_END = ContextCompat.getColor(getContext(), R.color.primaryDark);
         final int FG_START = obtainColorStyle(android.R.attr.textColorPrimary);
         final int FG_END = obtainColorStyle(android.R.attr.textColorPrimaryInverse);
-
-        Window window = dialog.getWindow();
-        if (window != null) {
-            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        }
 
         // Don't allow rotation on tablets while on BottomSheet (because dual panel).
         // Note: targetSdk 36+ ignores setRequestedOrientation() on large screens (sw >= 600dp).
