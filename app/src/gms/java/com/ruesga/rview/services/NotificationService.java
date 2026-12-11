@@ -30,6 +30,8 @@ import com.ruesga.rview.model.Notification;
 import com.ruesga.rview.preferences.Preferences;
 import com.ruesga.rview.providers.NotificationEntity;
 
+import androidx.annotation.NonNull;
+
 import java.util.Map;
 import java.util.UUID;
 
@@ -38,7 +40,15 @@ public class NotificationService extends FirebaseMessagingService {
     private static final String TAG = "NotificationService";
 
     @Override
-    public void onMessageReceived(RemoteMessage message) {
+    public void onNewToken(@NonNull String token) {
+        // Note: firebase-messaging only invokes onNewToken() for the [DEFAULT] FirebaseApp.
+        // Secondary per-senderId apps are re-registered on process startup via RviewApplication.
+        // Register all accounts
+        DeviceRegistrationService.register(this, null);
+    }
+
+    @Override
+    public void onMessageReceived(@NonNull RemoteMessage message) {
         // Process the message
         String messageId = message.getMessageId();
         if (TextUtils.isEmpty(messageId)) {

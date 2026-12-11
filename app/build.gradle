@@ -30,7 +30,7 @@ dependencies {
     implementation "androidx.legacy:legacy-preference-v14:${libraries.androidx_legacy}"
     implementation "androidx.browser:browser:${libraries.androidx_browser}"
     implementation "androidx.exifinterface:exifinterface:${libraries.androidx_exifinterface}"
-    gmsImplementation "com.google.firebase:firebase-core:${libraries.firebase_core}"
+    gmsImplementation "com.google.firebase:firebase-analytics:${libraries.firebase_analytics}"
     gmsImplementation "com.google.firebase:firebase-messaging:${libraries.firebase_messaging}"
     gmsImplementation "com.google.firebase:firebase-crashlytics:${libraries.firebase_crashlytics}"
     implementation "commons-io:commons-io:${libraries.commons_io}"
@@ -100,7 +100,21 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), file('proguard-project.txt'), file('proguard-project-debug.txt')
 
-            resValue "string", "fcm_api_key", "<empty>"
+            // The app id must belong to the same Firebase project as the api key. Add the value
+            // fcmDebugAppId=<app id> to firebase.properties if the project has its own app for
+            // the debug builds. Otherwise, the one of the release builds is used
+            if (project.file('firebase.properties').exists()) {
+                Properties firebaseProps = new Properties()
+                firebaseProps.load(new FileInputStream(project.file('firebase.properties')))
+
+                def fcmAppId = firebaseProps["fcmDebugAppId"] ?: firebaseProps["fcmAppId"]
+                if (fcmAppId) {
+                    resValue "string", "fcm_app_id", fcmAppId
+                }
+                resValue "string", "fcm_api_key", firebaseProps["apiKey"] ?: "<empty>"
+            } else {
+                resValue "string", "fcm_api_key", "<empty>"
+            }
             resValue "bool", "fcm_enable_analytics", "false"
             resValue "string", "com.crashlytics.android.build_id", "<empty>"
             resValue "bool", "fcm_enable_crashlytics", "false"
@@ -123,6 +137,7 @@ android {
                 Properties firebaseProps = new Properties()
                 firebaseProps.load(new FileInputStream(project.file('firebase.properties')))
 
+                resValue "string", "fcm_app_id", firebaseProps["fcmAppId"]
                 resValue "string", "google_app_id", firebaseProps["fcmAppId"]
                 resValue "string", "fcm_api_key", firebaseProps["apiKey"]
                 resValue "bool", "fcm_enable_analytics", "true"

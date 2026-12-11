@@ -18,9 +18,13 @@ package com.ruesga.rview.services;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.text.TextUtils;
 import android.util.Log;
 
-import com.google.firebase.iid.FirebaseInstanceId;
+import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.FirebaseOptions;
+import com.google.firebase.messaging.FirebaseMessaging;
 import com.ruesga.rview.BuildConfig;
 import com.ruesga.rview.gerrit.GerritApi;
 import com.ruesga.rview.gerrit.model.CloudNotificationInput;
@@ -44,9 +48,9 @@ public class DeviceRegistrationService extends JobIntentService {
     private static final String REGISTER_DEVICE_ACTION = BuildConfig.APPLICATION_ID + ".actions.REGISTER_DEVICE";
     private static final String EXTRA_ACCOUNT = "account";
 
-    private static final String TOKEN_SCOPE = "FCM";
-
     private static final int JOB_ID = 1001;
+
+    private static final Object FIREBASE_LOCK = new Object();
 
     public DeviceRegistrationService() {
         super();
@@ -151,11 +155,43 @@ public class DeviceRegistrationService extends JobIntentService {
         }
     }
 
-    @SuppressLint("MissingFirebaseInstanceTokenRefresh")
+    // Every Gerrit server has its own sender id. Since tokens are bound to the sender of the
+    // firebase app, we need an app per sender
+    private FirebaseApp getFirebaseApp(String senderId) {
+        final Context appContext = getApplicationContext();
+        synchronized (FIREBASE_LOCK) {
+            for (FirebaseApp app : FirebaseApp.getApps(appContext)) {
+                if (app.getName().equals(senderId)) {
+                    return app;
+                }
+            }
+            FirebaseOptions defaultOptions = FirebaseApp.getInstance().getOptions();
+            String apiKey = defaultOptions.getApiKey();
+            if (TextUtils.isEmpty(apiKey) || "<empty>".equals(apiKey)) {
+                Log.w(TAG, "Firebase API key is not configured; cannot obtain FCM token");
+                return null;
+            }
+            FirebaseOptions options = new FirebaseOptions.Builder(defaultOptions)
+                    .setGcmSenderId(senderId)
+                    .build();
+            return FirebaseApp.initializeApp(appContext, options, senderId);
+        }
+    }
+
     private String getToken(Account account) {
+        if (account == null || TextUtils.isEmpty(account.mNotificationsSenderId)) {
+            return null;
+        }
+        final String senderId = account.mNotificationsSenderId.trim();
+        if (TextUtils.isEmpty(senderId)) {
+            return null;
+        }
         try {
-            return FirebaseInstanceId.getInstance().getToken(
-                    account.mNotificationsSenderId, TOKEN_SCOPE);
+            final FirebaseApp app = getFirebaseApp(senderId);
+            if (app == null) {
+                return null;
+            }
+            return Tasks.await(app.get(FirebaseMessaging.class).getToken());
         } catch (Exception ex) {
             Log.w(TAG, "Failed to obtain a Firebase token", ex);
         }
