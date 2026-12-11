@@ -15,6 +15,9 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -43,6 +46,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import androidx.core.content.ContextCompat;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.Preference.OnPreferenceChangeListener;
@@ -110,6 +114,16 @@ public class AccountSettingsFragment extends PreferenceFragmentCompat
             updateHomePageSummary((String) newValue);
         } else if (preference.equals(mHandleLinks)) {
             ModelHelper.setAccountUrlHandlingStatus(getContext(), mAccount, (boolean) newValue);
+        } else if (preference.equals(mNotificationsEnabled)) {
+            if (Boolean.TRUE.equals(newValue)
+                    && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    && getContext() != null
+                    && getResources().getBoolean(R.bool.has_notifications_support)
+                    && ContextCompat.checkSelfPermission(
+                            getContext(), Manifest.permission.POST_NOTIFICATIONS)
+                            != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 0);
+            }
         }
         return true;
 }
@@ -286,6 +300,7 @@ public class AccountSettingsFragment extends PreferenceFragmentCompat
         mNotificationsAdvise =  findPreference(PREF_ACCOUNT_NOTIFICATIONS_ADVISE);
         mNotificationsAdvise.setOnPreferenceClickListener(this);
         mNotificationsEnabled =  findPreference(Constants.PREF_ACCOUNT_NOTIFICATIONS);
+        mNotificationsEnabled.setOnPreferenceChangeListener(this);
         mNotificationsEvents =  findPreference(Constants.PREF_ACCOUNT_NOTIFICATIONS_EVENTS);
 
         if (!mAccount.hasAuthenticatedAccessMode()) {

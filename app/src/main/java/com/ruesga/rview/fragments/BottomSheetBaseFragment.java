@@ -99,8 +99,7 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
             mBinding.unbind();
         }
 
-        if (getResources().getBoolean(R.bool.config_is_tablet)) {
-            //noinspection ConstantConditions
+        if (getResources().getBoolean(R.bool.config_is_tablet) && getActivity() != null) {
             getActivity().setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         }
     }
@@ -121,15 +120,14 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
 
-        // Don't allow rotation on tablets while on BottomSheet (because dual panel)
-        if (getResources().getBoolean(R.bool.config_is_tablet)) {
+        // Don't allow rotation on tablets while on BottomSheet (because dual panel).
+        // Note: targetSdk 36+ ignores setRequestedOrientation() on large screens (sw >= 600dp).
+        if (getResources().getBoolean(R.bool.config_is_tablet) && getActivity() != null) {
             int currentOrientation = getResources().getConfiguration().orientation;
             if (currentOrientation == Configuration.ORIENTATION_LANDSCAPE) {
-                //noinspection ConstantConditions
                 getActivity().setRequestedOrientation(
                         ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
             } else {
-                //noinspection ConstantConditions
                 getActivity().setRequestedOrientation(
                         ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
             }

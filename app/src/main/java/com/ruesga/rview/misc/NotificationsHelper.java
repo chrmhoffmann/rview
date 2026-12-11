@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.misc;
 
+import android.Manifest;
 import android.annotation.TargetApi;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -23,6 +24,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.text.Html;
 import android.text.TextUtils;
@@ -293,7 +295,8 @@ public class NotificationsHelper {
         intent.putExtra(Constants.EXTRA_FORCE_SINGLE_PANEL, true);
 
         return PendingIntent.getActivity(
-                ctx, entity.mGroupId, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+                ctx, entity.mGroupId, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static PendingIntent getViewAccountChangesPendingIntent(
@@ -304,7 +307,8 @@ public class NotificationsHelper {
         intent.putExtra(Constants.EXTRA_HAS_PARENT, false);
 
         return PendingIntent.getActivity(
-                ctx, notificationId, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+                ctx, notificationId, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static PendingIntent getDeleteGroupNotificationPendingIntent(
@@ -314,7 +318,8 @@ public class NotificationsHelper {
         intent.putExtra(Constants.EXTRA_NOTIFICATION_GROUP_ID, groupId);
 
         return PendingIntent.getBroadcast(
-                ctx, groupId, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+                ctx, groupId, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static PendingIntent getDeleteAccountNotificationPendingIntent(
@@ -325,7 +330,8 @@ public class NotificationsHelper {
         intent.putExtra(Constants.EXTRA_ACCOUNT_HASH, account.getAccountHash());
 
         return PendingIntent.getBroadcast(
-                ctx, notificationId, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+                ctx, notificationId, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static PendingIntent getReplyPendingIntent(
@@ -336,8 +342,10 @@ public class NotificationsHelper {
         intent.putExtra(Constants.EXTRA_ACCOUNT_HASH, entity.mAccountId);
         intent.putExtra(Constants.EXTRA_NOTIFICATION_GROUP_ID, entity.mGroupId);
 
+        // Must be mutable, because the system needs to fill in the reply of the user
         return PendingIntent.getBroadcast(
-                ctx, entity.mGroupId, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+                ctx, entity.mGroupId, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
     }
 
     private static String getNotificationSubText(Account account) {
@@ -345,6 +353,11 @@ public class NotificationsHelper {
     }
 
     private static void publishNotification(Context ctx, Notification notification, int groupId) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(ctx);
         notificationManager.notify(groupId, notification);
     }

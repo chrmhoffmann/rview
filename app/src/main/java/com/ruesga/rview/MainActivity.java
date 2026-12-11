@@ -15,6 +15,11 @@
  */
 package com.ruesga.rview;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -90,6 +95,11 @@ import static com.ruesga.rview.preferences.Constants.MY_FILTERS_GROUP_BASE_ID;
 import static com.ruesga.rview.preferences.Constants.OTHER_ACCOUNTS_GROUP_BASE_ID;
 
 public class MainActivity extends ChangeListBaseActivity implements Reloadable {
+
+    private static final int REQUEST_NOTIFICATIONS_PERMISSION = 2000;
+
+    // Just ask once per process
+    private static boolean sNotificationsPermissionRequested = false;
 
     private static final String TAG = "MainActivity";
 
@@ -485,11 +495,40 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         }
     }
 
+    private void requestNotificationsPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && !sNotificationsPermissionRequested
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            sNotificationsPermissionRequested = true;
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQUEST_NOTIFICATIONS_PERMISSION);
+        }
+    }
+
+    private boolean hasAnyAccountNotificationsEnabled() {
+        if (!getResources().getBoolean(R.bool.has_notifications_support)) {
+            return false;
+        }
+        for (Account acct : Preferences.getAccounts(this)) {
+            if (acct.hasNotificationsSupport()
+                    && acct.hasAuthenticatedAccessMode()
+                    && Preferences.isAccountNotificationsEnabled(this, acct)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void performUpdateNavigationDrawer(boolean show) {
         final boolean auth = mAccount != null && mAccount.hasAuthenticatedAccessMode();
         final boolean supportNotifications = mAccount != null && mAccount.hasNotificationsSupport()
                 && Preferences.isAccountNotificationsEnabled(this, mAccount)
                 && getResources().getBoolean(R.bool.has_notifications_support);
+        if (supportNotifications || hasAnyAccountNotificationsEnabled()) {
+            requestNotificationsPermission();
+        }
         final Menu menu = mBinding.drawerNavigationView.getMenu();
         menu.setGroupVisible(R.id.category_all, !show);
         menu.setGroupVisible(R.id.category_other_changes, !show);

@@ -105,7 +105,7 @@ subprojects {
                 defaultConfig {
                     compileSdk 37
                     minSdkVersion 30
-                    targetSdkVersion 30
+                    targetSdkVersion 36
 
                     testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
                 }
