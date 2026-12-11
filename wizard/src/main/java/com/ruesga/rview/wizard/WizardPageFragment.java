@@ -46,7 +46,7 @@ public abstract class WizardPageFragment extends Fragment {
 
     public static <T extends WizardPageFragment> WizardPageFragment newInstance(Class<T> typeof) {
         try {
-            return typeof.newInstance();
+            return typeof.getDeclaredConstructor().newInstance();
         } catch (Exception ex) {
             // ignore
         }

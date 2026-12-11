@@ -25,7 +25,7 @@ public abstract class WizardChooserFragment extends Fragment {
 
     public static <T extends WizardChooserFragment> WizardChooserFragment newInstance(Class<T> typeof) {
         try {
-            return typeof.newInstance();
+            return typeof.getDeclaredConstructor().newInstance();
         } catch (Exception ex) {
             // ignore
         }
