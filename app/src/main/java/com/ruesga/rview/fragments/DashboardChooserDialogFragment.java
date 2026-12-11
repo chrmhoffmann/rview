@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.content.Context;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -245,23 +246,35 @@ public class DashboardChooserDialogFragment
     @SuppressWarnings("ConstantConditions")
     public List<DashboardInfo> onSecondaryDataRequest(Item o) {
         if (o.isProject()) {
+            final Context ctx = getContext();
+            if (ctx == null) {
+                return new ArrayList<>();
+            }
+
             List<DashboardInfo> dashboards = new ArrayList<>();
 
             // up
             DashboardInfo up = new DashboardInfo();
-            up.title = getContext().getString(R.string.dashboard_chooser_up);
+            up.title = ctx.getString(R.string.dashboard_chooser_up);
             dashboards.add(up);
 
             // project dashboards
+            boolean fetched = false;
             try {
-                final GerritApi api = ModelHelper.getGerritApi(getContext());
+                final GerritApi api = ModelHelper.getGerritApi(ctx);
                 List<DashboardInfo> projectDashboards = api.getProjectDashboards(
                         ((ProjectInfo) o.item).id).blockingFirst();
                 if (projectDashboards != null) {
                     dashboards.addAll(projectDashboards);
                 }
+                fetched = true;
             } catch (Exception e) {
                 Log.e(TAG, "Failed to fetch project dashboards for " + ((ProjectInfo) o.item).id, e);
+            }
+
+            // Otherwise the page is just empty
+            if (fetched && dashboards.size() == 1) {
+                up.description = ctx.getString(R.string.dashboard_chooser_no_dashboards);
             }
 
             return dashboards;
