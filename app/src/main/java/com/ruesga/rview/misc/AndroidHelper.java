@@ -27,9 +27,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.ruesga.rview.R;
@@ -43,6 +47,7 @@ import java.util.regex.Pattern;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 public class AndroidHelper {
@@ -187,5 +192,28 @@ public class AndroidHelper {
         NetworkCapabilities capabilities = cm.getNetworkCapabilities(cm.getActiveNetwork());
         return capabilities != null &&
                 !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING);
+    }
+
+    /**
+     * Creates a non cancelable dialog with an indeterminate progress and a message, instead of
+     * the deprecated ProgressDialog.
+     */
+    public static AlertDialog createProgressDialog(Context context, CharSequence message) {
+        final AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        final Context ctx = builder.getContext();
+        final float density = ctx.getResources().getDisplayMetrics().density;
+        final int padding = (int) (24 * density);
+
+        LinearLayout layout = new LinearLayout(ctx);
+        layout.setOrientation(LinearLayout.HORIZONTAL);
+        layout.setGravity(Gravity.CENTER_VERTICAL);
+        layout.setPadding(padding, padding, padding, padding);
+        layout.addView(new ProgressBar(ctx));
+        TextView text = new TextView(ctx);
+        text.setText(message);
+        text.setPaddingRelative(padding, 0, 0, 0);
+        layout.addView(text);
+
+        return builder.setView(layout).setCancelable(false).create();
     }
 }

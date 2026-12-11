@@ -16,15 +16,19 @@
 package com.ruesga.rview.attachments.gdrive.oauth;
 
 import android.app.Activity;
-import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
@@ -54,6 +58,7 @@ import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -93,15 +98,14 @@ public class OAuthProxyFragment extends Fragment {
             if (mDialog != null) {
                 mDialog.dismiss();
             }
-            mDialog = new ProgressDialog(getActivity());
-            mDialog.setMessage(getString(R.string.attachment_negotiate_keys));
-            mDialog.setCancelable(false);
+            mDialog = createProgressDialog(
+                    requireActivity(), getString(R.string.attachment_negotiate_keys));
             mDialog.show();
         }
     };
 
 
-    private ProgressDialog mDialog;
+    private AlertDialog mDialog;
     private RxLoader<AuthenticationInfo> mOAuthFlowLoader;
     private boolean mAuthRequested;
 
@@ -296,5 +300,28 @@ public class OAuthProxyFragment extends Fragment {
             })
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread());
+    }
+
+    /**
+     * Creates a non cancelable dialog with an indeterminate progress and a message, instead of
+     * the deprecated ProgressDialog.
+     */
+    private static AlertDialog createProgressDialog(Context context, CharSequence message) {
+        final AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        final Context ctx = builder.getContext();
+        final float density = ctx.getResources().getDisplayMetrics().density;
+        final int padding = (int) (24 * density);
+
+        LinearLayout layout = new LinearLayout(ctx);
+        layout.setOrientation(LinearLayout.HORIZONTAL);
+        layout.setGravity(Gravity.CENTER_VERTICAL);
+        layout.setPadding(padding, padding, padding, padding);
+        layout.addView(new ProgressBar(ctx));
+        TextView text = new TextView(ctx);
+        text.setText(message);
+        text.setPaddingRelative(padding, 0, 0, 0);
+        layout.addView(text);
+
+        return builder.setView(layout).setCancelable(false).create();
     }
 }

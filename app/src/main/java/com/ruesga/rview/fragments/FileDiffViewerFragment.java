@@ -16,7 +16,6 @@
 package com.ruesga.rview.fragments;
 
 import android.annotation.SuppressLint;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
@@ -50,6 +49,7 @@ import com.ruesga.rview.gerrit.model.FileStatus;
 import com.ruesga.rview.gerrit.model.RobotCommentInfo;
 import com.ruesga.rview.gerrit.model.SideType;
 import com.ruesga.rview.gerrit.model.WhitespaceType;
+import com.ruesga.rview.misc.AndroidHelper;
 import com.ruesga.rview.misc.CacheHelper;
 import com.ruesga.rview.misc.FowlerNollVo;
 import com.ruesga.rview.misc.ModelHelper;
@@ -80,6 +80,7 @@ import java.util.Map;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.util.Pair;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
@@ -168,9 +169,8 @@ public class FileDiffViewerFragment extends Fragment implements EditDialogFragme
             if (mDialog != null) {
                 mDialog.dismiss();
             }
-            mDialog = new ProgressDialog(getActivity());
-            mDialog.setMessage(getString(R.string.fetching_blames));
-            mDialog.setCancelable(false);
+            mDialog = AndroidHelper.createProgressDialog(
+                    requireActivity(), getString(R.string.fetching_blames));
             mDialog.show();
         }
     };
@@ -322,7 +322,7 @@ public class FileDiffViewerFragment extends Fragment implements EditDialogFragme
     private boolean mShowBlameA;
     private boolean mShowBlameB;
 
-    private ProgressDialog mDialog;
+    private AlertDialog mDialog;
 
     public static FileDiffViewerFragment newInstance(String revisionId, String file,
             String comment, int base, int revision, int mode, boolean wrap, float textSizeFactor,

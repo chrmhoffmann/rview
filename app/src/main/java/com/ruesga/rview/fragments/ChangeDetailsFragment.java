@@ -17,7 +17,6 @@ package com.ruesga.rview.fragments;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -1473,9 +1472,8 @@ public class ChangeDetailsFragment extends Fragment implements
             if (mDialog != null) {
                 mDialog.dismiss();
             }
-            mDialog = new ProgressDialog(getActivity());
-            mDialog.setMessage(getString(R.string.fetching_file));
-            mDialog.setCancelable(false);
+            mDialog = AndroidHelper.createProgressDialog(
+                    requireActivity(), getString(R.string.fetching_file));
             mDialog.show();
         }
     };
@@ -1521,7 +1519,7 @@ public class ChangeDetailsFragment extends Fragment implements
             = this::performContinuousIntegrationPressed;
 
     private ChangeDetailsFragmentBinding mBinding;
-    private ProgressDialog mDialog;
+    private AlertDialog mDialog;
 
     private FileAdapter mFileAdapter;
     private MessageAdapter mMessageAdapter;
