@@ -48,6 +48,7 @@ import static com.ruesga.rview.preferences.Constants.DEFAULT_FETCHED_ITEMS;
 import static com.ruesga.rview.preferences.Constants.HIGHLIGHT_SCORED_MESSAGE_MESSAGE;
 import static com.ruesga.rview.preferences.Constants.MAX_SEARCH_HISTORY;
 import static com.ruesga.rview.preferences.Constants.MY_FILTERS_GROUP_BASE_ID;
+import static com.ruesga.rview.preferences.Constants.PREF_ACCESS_TOKEN_ID;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNTS;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_ANIMATED_AVATARS;
@@ -120,6 +121,19 @@ public class Preferences {
         Editor editor = getPreferences(context).edit();
         editor.putBoolean(PREF_IS_FIRST_RUN, false);
         editor.apply();
+    }
+
+    /**
+     * The name of the access tokens created by the application. It's always the same, so a new
+     * token replaces the previous one of this installation.
+     */
+    public static synchronized String getAccessTokenId(Context context) {
+        String id = getPreferences(context).getString(PREF_ACCESS_TOKEN_ID, null);
+        if (id == null) {
+            id = "rview-" + UUID.randomUUID().toString().substring(0, 8);
+            getPreferences(context).edit().putString(PREF_ACCESS_TOKEN_ID, id).apply();
+        }
+        return id;
     }
 
     public static Account getAccount(Context context) {

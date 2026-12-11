@@ -117,6 +117,7 @@ public class Constants {
 
     // --- Preference keys
     public static final String PREF_IS_FIRST_RUN = "first_run";
+    public static final String PREF_ACCESS_TOKEN_ID = "access_token_id";
     public static final String PREF_ACCOUNT = "account";
     public static final String PREF_ACCOUNTS = "accounts";
 

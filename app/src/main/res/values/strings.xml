@@ -80,7 +80,7 @@
     <string name="menu_account_notifications">Notifications</string>
     <string name="menu_account_stats">Statistics</string>
     <string name="menu_account_server_info">Server info</string>
-    <string name="menu_account_password">Password</string>
+    <string name="menu_account_password">Sign in</string>
     <string name="menu_drop_account">Drop account</string>
     <string name="menu_account_category">Account</string>
     <string name="menu_other_accounts_category">Other accounts</string>
@@ -154,13 +154,17 @@
     <string name="account_wizard_account_page_title">Account</string>
     <string name="account_wizard_account_page_message">Choose the way you want to access the &lt;b&gt;<xliff:g id="repository_name" example="CyanogenMod">%1$s</xliff:g>&lt;/b&gt; repository.</string>
     <string name="account_wizard_account_authentication_failure_page_title">Authentication failure</string>
-    <string name="account_wizard_account_authentication_failure_page_message">Access to &lt;b&gt;<xliff:g id="repository_name" example="CyanogenMod">%1$s</xliff:g>&lt;/b&gt; repository was denied. Username or password expired or changed.</string>
+    <string name="account_wizard_account_authentication_failure_page_message">Access to &lt;b&gt;<xliff:g id="repository_name" example="CyanogenMod">%1$s</xliff:g>&lt;/b&gt; repository was denied. Your session or your credentials expired or changed. Please sign in again.</string>
     <string name="account_wizard_account_page_authenticated_access">Authenticated access</string>
-    <string name="account_wizard_account_page_authenticated_access_hint">If you don\'t know your username or password, click <xliff:g id="link" example="here">%1$s</xliff:g> to obtain or generate a new one. If you don\'t have an account yet, you can sign-in <xliff:g id="link" example="here">%2$s</xliff:g>. Use the help menu to obtain more information related to account authentication.</string>
+    <string name="account_wizard_account_page_authenticated_access_hint">You can also use an access token or a HTTP password. Click <xliff:g id="link" example="here">%1$s</xliff:g> to generate a new one. If you don\'t have an account yet, you can sign-in <xliff:g id="link" example="here">%2$s</xliff:g>. Use the help menu to obtain more information related to account authentication.</string>
     <string name="account_wizard_account_page_help">
-        The REST API authentication in a Gerrit repository is done through a generated password.
-        You can obtain a password to authenticate in your settings profile. Depends on the
-        authentication mode of the Gerrit service, there will 3 authentication modes:\n\n\n
+        The easiest way to access is to sign in with the browser. Rview displays the login page
+        of the server, and it can create an access token so you don\'t need to sign in again.\n\n
+        If the browser isn\'t an option, you can introduce your username with one of these
+        credentials, depending on the server:\n\n\n
+        - <u>Access token</u>\n\n
+        Since Gerrit 3.13 you can generate access tokens in the settings page of the server.
+        You can delete them at any time.\n\n\n
         - <u>User login</u>\n\n
         If Gerrit instance was configured with HTTP, LDAP or LDAP_HTTP authentication, you can
         use the same user/password you use to login in the Gerrit web site.\n\n\n
@@ -178,8 +182,20 @@
         Just copy and paste these <i>git-&lt;username&gt;.gmail.com</i> and <i>&lt;password&gt;</i>
         values into the account authentication fields.\n\n</string>
     <string name="account_wizard_account_page_password_hint_here">here</string>
+    <string name="account_wizard_account_page_browser_login">Sign in with the browser</string>
+    <string name="account_wizard_account_page_browser_session">Signed in as &lt;b&gt;<xliff:g id="name" example="John Doe">%1$s</xliff:g>&lt;/b&gt;.&lt;br&gt;The session could expire. In that case, you will need to sign in again.</string>
+    <string name="account_wizard_account_page_discard_session">Use other credentials</string>
+    <string name="account_wizard_account_page_token_title">Stay signed in?</string>
+    <string name="account_wizard_account_page_token_message">You signed in as <xliff:g id="name" example="John Doe">%1$s</xliff:g>, but the sessions of the browser expire.\n\nRview can create an access token (<xliff:g id="token" example="rview-12345678">%2$s</xliff:g>) in your Gerrit account, so you don\'t need to sign in again. You can delete it at any time in the settings page of the server.</string>
+    <string name="account_wizard_account_page_token_create">Create token</string>
+    <string name="account_wizard_account_page_token_skip">Not now</string>
+    <string name="account_wizard_account_page_token_failed">The access token couldn\'t be created. Using the session of the browser.</string>
+    <string name="account_wizard_account_page_other_account">You signed in as <xliff:g id="username" example="john">%1$s</xliff:g>, but this account belongs to <xliff:g id="username" example="jane">%2$s</xliff:g></string>
+    <string name="browser_login_title">Sign in</string>
+    <string name="browser_login_error">The page can\'t be loaded</string>
+    <string name="browser_login_google_unsupported">Google usually doesn\'t allow to sign in from other apps. If it\'s rejected, go back and use other method (like GitHub) or an access token.</string>
     <string name="account_wizard_account_page_username">Username</string>
-    <string name="account_wizard_account_page_password">Password</string>
+    <string name="account_wizard_account_page_password">Access token or password</string>
     <string name="account_wizard_confirmation_page_title">Well done!</string>
     <!-- TRANSLATORS: The word 'Rviewing' is inferred from app name. DO NOT TRANSLATE IT! -->
     <string name="account_wizard_confirmation_page_message">Great! Your account is ready and you can start reviewing changes in &lt;b&gt;<xliff:g id="repository_name" example="CyanogenMod">%1$s</xliff:g>&lt;/b&gt; right now.&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Happy \u0022Rviewing\u0022!&lt;/b&gt;</string>

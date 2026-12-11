@@ -15,18 +15,21 @@
  */
 package com.ruesga.rview.model;
 
+import android.os.Bundle;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
 import android.util.Base64;
 
 import com.google.gson.annotations.SerializedName;
+import com.ruesga.rview.gerrit.Authorization;
 import com.ruesga.rview.gerrit.model.AccountInfo;
 import com.ruesga.rview.gerrit.model.ServerInfo;
 import com.ruesga.rview.gerrit.model.ServerVersion;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.SerializationManager;
 import com.ruesga.rview.misc.UriHelper;
+import com.ruesga.rview.wizards.AccountPageFragment;
 
 import androidx.annotation.NonNull;
 
@@ -36,6 +39,9 @@ public class Account implements Parcelable, Comparable<Account> {
     @SerializedName("repo") public Repository mRepository;
     @SerializedName("account") public AccountInfo mAccount;
     @SerializedName("token") public String mToken;
+    // Session of a browser. Only when the access isn't done with an username and a token
+    @SerializedName("sessionCookie") public String mSessionCookie;
+    @SerializedName("sessionToken") public String mSessionToken;
     @SerializedName("notificationsSenderId") public String mNotificationsSenderId;
     @SerializedName("serverVersion") public ServerVersion mServerVersion;
     @SerializedName("serverInfo") public ServerInfo mServerInfo;
@@ -54,6 +60,8 @@ public class Account implements Parcelable, Comparable<Account> {
         }
         mServerVersion = SerializationManager.getInstance().fromJson(in.readString(), ServerVersion.class);
         mServerInfo = SerializationManager.getInstance().fromJson(in.readString(), ServerInfo.class);
+        mSessionCookie = in.readString();
+        mSessionToken = in.readString();
     }
 
     public String getAccountDisplayName() {
@@ -69,6 +77,26 @@ public class Account implements Parcelable, Comparable<Account> {
 
     public boolean hasAuthenticatedAccessMode() {
         return mAccount.accountId != ANONYMOUS_ACCOUNT_ID;
+    }
+
+    public Authorization getAuthorization(boolean trustAllCertificates) {
+        if (hasAuthenticatedAccessMode() && mSessionCookie != null && mSessionToken != null) {
+            return Authorization.fromSession(mSessionCookie, mSessionToken, trustAllCertificates);
+        }
+        return new Authorization(mAccount.username, mToken, trustAllCertificates);
+    }
+
+    public void setCredentials(Bundle state) {
+        mSessionCookie = state.getString(AccountPageFragment.STATE_ACCOUNT_SESSION_COOKIE);
+        mSessionToken = state.getString(AccountPageFragment.STATE_ACCOUNT_SESSION_TOKEN);
+        mToken = mSessionCookie != null
+                ? null : state.getString(AccountPageFragment.STATE_ACCOUNT_PASSWORD);
+    }
+
+    public void clearCredentials() {
+        mToken = null;
+        mSessionCookie = null;
+        mSessionToken = null;
     }
 
     public boolean hasNotificationsSupport() {
@@ -132,6 +160,8 @@ public class Account implements Parcelable, Comparable<Account> {
         }
         parcel.writeString(SerializationManager.getInstance().toJson(mServerVersion));
         parcel.writeString(SerializationManager.getInstance().toJson(mServerInfo));
+        parcel.writeString(mSessionCookie);
+        parcel.writeString(mSessionToken);
     }
 
     @Override

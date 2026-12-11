@@ -26,7 +26,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.ruesga.rview.R;
 import com.ruesga.rview.attachments.Attachment;
-import com.ruesga.rview.gerrit.Authorization;
 import com.ruesga.rview.gerrit.GerritApi;
 import com.ruesga.rview.gerrit.GerritServiceFactory;
 import com.ruesga.rview.gerrit.model.AccountInfo;
@@ -135,10 +134,8 @@ public class ModelHelper {
         if (isTemporaryTrustAllCertificatesAccessGranted(account)) {
             trustAllCerts = true;
         }
-        Authorization authorization = new Authorization(
-                account.mAccount.username, account.mToken, trustAllCerts);
-        return GerritServiceFactory.getInstance(
-                context.getApplicationContext(), account.mRepository.mUrl, authorization);
+        return GerritServiceFactory.getInstance(context.getApplicationContext(),
+                account.mRepository.mUrl, account.getAuthorization(trustAllCerts));
     }
 
     public static boolean isTemporaryTrustAllCertificatesAccessGranted(Account account) {

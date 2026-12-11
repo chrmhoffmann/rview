@@ -82,12 +82,53 @@
                             android:checked="@{model.authenticatedAccess}"/>
                     </LinearLayout>
 
+                    <Button
+                        android:id="@+id/account_browser_login"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/account_wizard_account_page_browser_login"
+                        android:textColor="@android:color/white"
+                        app:backgroundTint="?attr/colorPrimary"
+                        android:enabled="@{!model.signingIn}"
+                        android:onClick="@{handlers::onBrowserLoginPressed}"
+                        android:visibility="@{model.authenticatedAccess &amp;&amp; model.browserSupported &amp;&amp; !model.hasSession() ? View.VISIBLE : View.GONE}"/>
+
+                    <ProgressBar
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:visibility="@{model.signingIn ? View.VISIBLE : View.GONE}"/>
+
+                    <com.ruesga.rview.widget.SelectableCompatTextView
+                        android:id="@+id/account_browser_session"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                        android:textColor="@color/wizard_text_secondary"
+                        android:text="@{model.sessionMessage}"
+                        android:visibility="@{model.authenticatedAccess &amp;&amp; model.hasSession() ? View.VISIBLE : View.GONE}"/>
+
+                    <Button
+                        android:id="@+id/account_discard_session"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:text="@string/account_wizard_account_page_discard_session"
+                        android:textColor="?attr/colorAccent"
+                        android:enabled="@{!model.signingIn}"
+                        android:onClick="@{handlers::onDiscardSessionPressed}"
+                        android:visibility="@{model.authenticatedAccess &amp;&amp; model.hasSession() ? View.VISIBLE : View.GONE}"/>
+
                     <com.ruesga.rview.widget.SelectableCompatTextView
                         android:id="@+id/account_authentication_hint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AppCompat.Small"
-                        android:visibility="@{model.authenticatedAccess ? View.VISIBLE : View.GONE}"
+                        android:visibility="@{model.authenticatedAccess &amp;&amp; !model.hasSession() ? View.VISIBLE : View.GONE}"
                         android:text="@string/account_wizard_account_page_authenticated_access_hint"/>
                 </LinearLayout>
 
@@ -97,7 +138,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:enabled="@{!model.singlePage || TextUtils.isEmpty(model.username)}"
-                    android:visibility="@{model.authenticatedAccess ? View.VISIBLE : View.GONE}"
+                    android:visibility="@{model.authenticatedAccess &amp;&amp; !model.hasSession() ? View.VISIBLE : View.GONE}"
                     android:hint="@string/account_wizard_account_page_username"
                     app:errorTextAppearance="@style/AppTheme.WizardErrorTextAppearance"
                     app:errorEnabled="true">
@@ -115,7 +156,7 @@
                     android:id="@+id/account_password"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:visibility="@{model.authenticatedAccess ? View.VISIBLE : View.GONE}"
+                    android:visibility="@{model.authenticatedAccess &amp;&amp; !model.hasSession() ? View.VISIBLE : View.GONE}"
                     app:passwordToggleEnabled="true"
                     app:errorTextAppearance="@style/AppTheme.WizardErrorTextAppearance"
                     android:hint="@string/account_wizard_account_page_password"

@@ -73,11 +73,13 @@ public class AuthorizationAccountSetupActivity extends WizardActivity {
                     savedState.getString(AccountPageFragment.STATE_ACCOUNT_INFO),
                             AccountInfo.class);
             if (authenticatedMode) {
-                account.mToken = savedState.getString(AccountPageFragment.STATE_ACCOUNT_PASSWORD);
+                account.setCredentials(savedState);
                 if (account.mAccount.username == null) {
                     account.mAccount.username =
                             savedState.getString(AccountPageFragment.STATE_ACCOUNT_USERNAME);
                 }
+            } else {
+                account.clearCredentials();
             }
 
             Preferences.addOrUpdateAccount(this, oldAccount, account);

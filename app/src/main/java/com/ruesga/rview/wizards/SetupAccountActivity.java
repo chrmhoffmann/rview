@@ -61,14 +61,12 @@ public class SetupAccountActivity extends WizardActivity {
         boolean repoTrustAllCertificates =
                 savedState.getBoolean(RepositoryPageFragment.STATE_REPO_TRUST_ALL_CERTIFICATES);
         String accountUsername;
-        String accountPassword = null;
         boolean authenticatedMode = savedState.getBoolean(
                 AccountPageFragment.STATE_ACCOUNT_ACCESS_MODE);
         AccountInfo accountInfo = SerializationManager.getInstance().fromJson(
                 savedState.getString(AccountPageFragment.STATE_ACCOUNT_INFO), AccountInfo.class);
         if (authenticatedMode) {
             accountUsername = savedState.getString(AccountPageFragment.STATE_ACCOUNT_USERNAME);
-            accountPassword = savedState.getString(AccountPageFragment.STATE_ACCOUNT_PASSWORD);
             if (accountInfo.username == null) {
                 accountInfo.username = accountUsername;
             }
@@ -79,7 +77,7 @@ public class SetupAccountActivity extends WizardActivity {
         account.mRepository = new Repository(repoName, repoUrl, repoTrustAllCertificates);
         account.mAccount = accountInfo;
         if (authenticatedMode) {
-            account.mToken = accountPassword;
+            account.setCredentials(savedState);
         }
 
         // Save fetched server data

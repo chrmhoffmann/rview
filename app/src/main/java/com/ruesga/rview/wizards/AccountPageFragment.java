@@ -15,7 +15,15 @@
  */
 package com.ruesga.rview.wizards;
 
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.schedulers.Schedulers;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.Html;
@@ -39,13 +47,24 @@ import com.ruesga.rview.gerrit.GerritApi;
 import com.ruesga.rview.gerrit.GerritServiceFactory;
 import com.ruesga.rview.gerrit.NoConnectivityException;
 import com.ruesga.rview.gerrit.model.AccountInfo;
+import com.ruesga.rview.gerrit.model.AuthTokenInfo;
+import com.ruesga.rview.gerrit.model.AuthTokenInput;
+import com.ruesga.rview.gerrit.model.Features;
 import com.ruesga.rview.gerrit.model.ServerInfo;
 import com.ruesga.rview.gerrit.model.ServerVersion;
 import com.ruesga.rview.misc.ActivityHelper;
 import com.ruesga.rview.misc.ExceptionHelper;
+import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.SerializationManager;
+import com.ruesga.rview.misc.UriHelper;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Constants;
+import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.RxLoader1;
+import com.ruesga.rview.rx.RxLoader2;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 import com.ruesga.rview.wizard.WizardActivity;
 import com.ruesga.rview.wizard.WizardPageFragment;
 import com.ruesga.rview.wizard.misc.TextChangedWatcher;
@@ -77,6 +96,9 @@ public class AccountPageFragment extends WizardPageFragment {
     public static final String STATE_ACCOUNT_USERNAME = "account.username";
     public static final String STATE_ACCOUNT_PASSWORD = "account.password";
     public static final String STATE_ACCOUNT_INFO = "account.info";
+    public static final String STATE_ACCOUNT_SESSION_COOKIE = "account.session.cookie";
+    public static final String STATE_ACCOUNT_SESSION_TOKEN = "account.session.token";
+    public static final String STATE_ACCOUNT_SESSION_URL = "account.session.url";
     private static final String STATE_ACCOUNT_CONFIRMED = "account.confirmed";
     public static final String STATE_REPO_NAME = "repo.name";
     public static final String STATE_REPO_URL = "repo.url";
@@ -100,6 +122,37 @@ public class AccountPageFragment extends WizardPageFragment {
         private boolean wasConfirmed;
         public boolean singlePage;
         private boolean authenticationFailure;
+        private String sessionCookie;
+        private String sessionToken;
+        private String sessionUrl;
+        public boolean browserSupported;
+        public boolean signingIn;
+        public Spanned sessionMessage;
+
+        public boolean hasSession() {
+            return sessionCookie != null && sessionToken != null;
+        }
+
+        private void setSession(String cookie, String token) {
+            setSession(cookie, token, null);
+        }
+
+        private void setSession(String cookie, String token, String url) {
+            sessionCookie = cookie;
+            sessionToken = token;
+            sessionUrl = url;
+        }
+
+        private Authorization getAuthorization() {
+            if (!authenticatedAccess) {
+                return new Authorization(null, null, repoTrustAllCertificates);
+            }
+            if (hasSession()) {
+                return Authorization.fromSession(
+                        sessionCookie, sessionToken, repoTrustAllCertificates);
+            }
+            return new Authorization(username, password, repoTrustAllCertificates);
+        }
 
         public String getUsername() {
             return username;
@@ -135,7 +188,74 @@ public class AccountPageFragment extends WizardPageFragment {
                 }
             }
         }
+
+        public void onBrowserLoginPressed(View view) {
+            mFragment.performBrowserLogin();
+        }
+
+        public void onDiscardSessionPressed(View view) {
+            mFragment.performDiscardSession();
+        }
     }
+
+    private static class BrowserSession {
+        private String mCookie;
+        private String mToken;
+        private AccountInfo mAccount;
+        private boolean mSupportsTokens;
+    }
+
+    private final RxLoaderObserver<BrowserSession> mSessionObserver
+            = new RxLoaderObserver<BrowserSession>() {
+        @Override
+        public void onStarted() {
+            setSigningIn(true);
+        }
+
+        @Override
+        public void onNext(BrowserSession session) {
+            mSessionLoader.clear();
+            setSigningIn(false);
+            onSessionReady(session);
+        }
+
+        @Override
+        public void onError(Throwable error) {
+            mSessionLoader.clear();
+            setSigningIn(false);
+            showMessage(getString(ExceptionHelper.exceptionToMessage(
+                    requireContext(), TAG, error)));
+        }
+    };
+
+    private final RxLoaderObserver<AuthTokenInfo> mTokenObserver
+            = new RxLoaderObserver<AuthTokenInfo>() {
+        @Override
+        public void onStarted() {
+            setSigningIn(true);
+        }
+
+        @Override
+        public void onNext(AuthTokenInfo token) {
+            mTokenLoader.clear();
+            setSigningIn(false);
+            onTokenReady(token);
+        }
+
+        @Override
+        public void onError(Throwable error) {
+            mTokenLoader.clear();
+            setSigningIn(false);
+            Log.w(TAG, "Can't create an access token", error);
+            showMessage(getString(R.string.account_wizard_account_page_token_failed));
+        }
+    };
+
+    private final ActivityResultLauncher<Intent> mBrowserLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::onBrowserLoginResult);
+
+    private RxLoader2<String, String, BrowserSession> mSessionLoader;
+    private RxLoader1<BrowserSession, AuthTokenInfo> mTokenLoader;
 
     private WizardAccountPageFragmentBinding mBinding;
     private Model mModel = new Model();
@@ -154,8 +274,14 @@ public class AccountPageFragment extends WizardPageFragment {
         mBinding = DataBindingUtil.inflate(inflater, getPageLayout(), container, false);
         bindHelpLinks();
 
+        // The username and the password aren't needed if there is a session
         DependencyValidator dependencyValidator = new DependencyValidator(
-                mBinding.accessModeSwitcher, new NonEmptyTextValidator(context));
+                mBinding.accessModeSwitcher, new NonEmptyTextValidator(context)) {
+            @Override
+            public boolean validate(View v) {
+                return mModel.hasSession() || super.validate(v);
+            }
+        };
         setValidatorsForView(mBinding.accountUsernameEdit, new TextInputValidatorObserver(this),
                 dependencyValidator);
         setValidatorsForView(mBinding.accountPasswordEdit, new TextInputValidatorObserver(this),
@@ -202,9 +328,19 @@ public class AccountPageFragment extends WizardPageFragment {
     }
 
     @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        RxLoaderManager loaderManager = RxLoaderManager.get(this);
+        mSessionLoader = loaderManager.create(
+                "session", this::fetchSessionAccount, mSessionObserver);
+        mTokenLoader = loaderManager.create("token", this::createAccessToken, mTokenObserver);
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
         mBinding.unbind();
+        mBinding = null;
     }
 
     @Override
@@ -213,6 +349,9 @@ public class AccountPageFragment extends WizardPageFragment {
         bundle.putBoolean(STATE_ACCOUNT_ACCESS_MODE, mModel.authenticatedAccess);
         bundle.putString(STATE_ACCOUNT_USERNAME, mModel.username);
         bundle.putString(STATE_ACCOUNT_PASSWORD, mModel.password);
+        bundle.putString(STATE_ACCOUNT_SESSION_COOKIE, mModel.sessionCookie);
+        bundle.putString(STATE_ACCOUNT_SESSION_TOKEN, mModel.sessionToken);
+        bundle.putString(STATE_ACCOUNT_SESSION_URL, mModel.sessionUrl);
         bundle.putString(STATE_ACCOUNT_INFO,
                 SerializationManager.getInstance().toJson(mModel.accountInfo));
         bundle.putBoolean(STATE_ACCOUNT_CONFIRMED, mModel.wasConfirmed);
@@ -258,10 +397,27 @@ public class AccountPageFragment extends WizardPageFragment {
         mModel.authenticatedAccess = savedState.getBoolean(STATE_ACCOUNT_ACCESS_MODE, false);
         mModel.username = savedState.getString(STATE_ACCOUNT_USERNAME);
         mModel.password = savedState.getString(STATE_ACCOUNT_PASSWORD);
-        if (savedState.containsKey(STATE_ACCOUNT_INFO)) {
+        String repoUrl = UriHelper.sanitizeEndpoint(mModel.repoUrl);
+        String sessionCookie = savedState.getString(STATE_ACCOUNT_SESSION_COOKIE);
+        String sessionToken = savedState.getString(STATE_ACCOUNT_SESSION_TOKEN);
+        String sessionUrl = savedState.getString(STATE_ACCOUNT_SESSION_URL);
+        boolean hasSavedSession = !TextUtils.isEmpty(sessionCookie)
+                || !TextUtils.isEmpty(sessionToken);
+        if (hasSavedSession && TextUtils.equals(repoUrl, sessionUrl)) {
+            mModel.setSession(sessionCookie, sessionToken, sessionUrl);
+        } else {
+            mModel.setSession(null, null, null);
+        }
+        mModel.browserSupported = BrowserLoginActivity.isSupported(mModel.repoUrl);
+        if (savedState.containsKey(STATE_ACCOUNT_INFO)
+                && (!hasSavedSession || mModel.hasSession())) {
             mModel.accountInfo = SerializationManager.getInstance().fromJson(
                     savedState.getString(STATE_ACCOUNT_INFO), AccountInfo.class);
+        } else if (hasSavedSession && !mModel.hasSession()) {
+            mModel.accountInfo = null;
+            mModel.wasConfirmed = false;
         }
+        updateSessionMessage(context);
         if (savedState.containsKey(STATE_ACCOUNT_CONFIRMED)) {
             mModel.wasConfirmed = savedState.getBoolean(STATE_ACCOUNT_CONFIRMED);
         }
@@ -392,10 +548,7 @@ public class AccountPageFragment extends WizardPageFragment {
     private boolean logIn() {
         //noinspection ConstantConditions
         Context ctx = getActivity().getApplicationContext();
-        final String username = mModel.authenticatedAccess ? mModel.username : null;
-        final String password = mModel.authenticatedAccess ? mModel.password : null;
-        Authorization authorization = new Authorization(
-                username, password, mModel.repoTrustAllCertificates);
+        Authorization authorization = mModel.getAuthorization();
         GerritApi client = GerritServiceFactory.getInstance(ctx, mModel.repoUrl, authorization);
         mModel.accountInfo = client.getAccount(GerritApi.SELF_ACCOUNT).blockingFirst();
         return mModel.accountInfo != null;
@@ -404,10 +557,7 @@ public class AccountPageFragment extends WizardPageFragment {
     private boolean checkServerVersion() throws UnsupportedServerVersionException {
         //noinspection ConstantConditions
         Context ctx = getActivity().getApplicationContext();
-        final String username = mModel.authenticatedAccess ? mModel.username : null;
-        final String password = mModel.authenticatedAccess ? mModel.password : null;
-        Authorization authorization = new Authorization(
-                username, password, mModel.repoTrustAllCertificates);
+        Authorization authorization = mModel.getAuthorization();
         GerritApi client = GerritServiceFactory.getInstance(ctx, mModel.repoUrl, authorization);
         ServerVersion version = client.getServerVersion().blockingFirst();
         if (version.getVersion() < Constants.MINIMAL_SUPPORTED_VERSION) {
@@ -417,14 +567,164 @@ public class AccountPageFragment extends WizardPageFragment {
         return true;
     }
 
+    private void performBrowserLogin() {
+        if (getActivity() == null || mModel.signingIn) {
+            return;
+        }
+        ((WizardActivity) getActivity()).closeKeyboardIfNeeded();
+        mBrowserLauncher.launch(BrowserLoginActivity.createIntent(
+                getActivity(), mModel.repoUrl, mModel.repoTrustAllCertificates));
+    }
+
+    private void performDiscardSession() {
+        mModel.setSession(null, null);
+        mModel.accountInfo = null;
+        mModel.wasConfirmed = false;
+        refreshView();
+    }
+
+    private void onBrowserLoginResult(ActivityResult result) {
+        final Intent data = result.getData();
+        if (result.getResultCode() != Activity.RESULT_OK || data == null) {
+            return;
+        }
+        mSessionLoader.clear();
+        mSessionLoader.restart(
+                data.getStringExtra(BrowserLoginActivity.EXTRA_SESSION_COOKIE),
+                data.getStringExtra(BrowserLoginActivity.EXTRA_SESSION_TOKEN));
+    }
+
+    private Observable<BrowserSession> fetchSessionAccount(String cookie, String token) {
+        final Context ctx = requireContext().getApplicationContext();
+        final String url = mModel.repoUrl;
+        final Authorization authorization = Authorization.fromSession(
+                cookie, token, mModel.repoTrustAllCertificates);
+        return SafeObservable.fromCallable(() -> {
+                    GerritApi client = GerritServiceFactory.getInstance(ctx, url, authorization);
+                    BrowserSession session = new BrowserSession();
+                    session.mCookie = cookie;
+                    session.mToken = token;
+                    session.mAccount = client.getAccount(GerritApi.SELF_ACCOUNT).blockingFirst();
+                    // Tokens are always linked to a username
+                    session.mSupportsTokens = client.supportsFeature(Features.AUTH_TOKENS)
+                            && !TextUtils.isEmpty(session.mAccount.username);
+                    return session;
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread());
+    }
+
+    private Observable<AuthTokenInfo> createAccessToken(BrowserSession session) {
+        final Context ctx = requireContext().getApplicationContext();
+        final String url = mModel.repoUrl;
+        final Authorization authorization = Authorization.fromSession(
+                session.mCookie, session.mToken, mModel.repoTrustAllCertificates);
+        return SafeObservable.fromCallable(() -> {
+                    GerritApi client = GerritServiceFactory.getInstance(ctx, url, authorization);
+                    final String id = Preferences.getAccessTokenId(ctx);
+                    // Replace the previous token of this device
+                    for (AuthTokenInfo token : client.getAccountTokens(
+                            GerritApi.SELF_ACCOUNT).blockingFirst()) {
+                        if (id.equals(token.id)) {
+                            client.deleteAccountToken(GerritApi.SELF_ACCOUNT, id).blockingFirst();
+                        }
+                    }
+                    return client.createAccountToken(GerritApi.SELF_ACCOUNT, id,
+                            new AuthTokenInput()).blockingFirst();
+                })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread());
+    }
+
+    private void onSessionReady(BrowserSession session) {
+        final String username = session.mAccount.username;
+        if (mModel.singlePage && !TextUtils.isEmpty(mModel.username)
+                && !TextUtils.isEmpty(username) && !mModel.username.equals(username)) {
+            showMessage(getString(R.string.account_wizard_account_page_other_account,
+                    username, mModel.username));
+            return;
+        }
+
+        mModel.setSession(session.mCookie, session.mToken,
+                UriHelper.sanitizeEndpoint(mModel.repoUrl));
+        mModel.accountInfo = session.mAccount;
+        mModel.wasConfirmed = false;
+        updateSessionMessage(requireContext());
+        refreshView();
+
+        if (session.mSupportsTokens) {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.account_wizard_account_page_token_title)
+                    .setMessage(getString(R.string.account_wizard_account_page_token_message,
+                            ModelHelper.getAccountDisplayName(session.mAccount),
+                            Preferences.getAccessTokenId(requireContext())))
+                    .setPositiveButton(R.string.account_wizard_account_page_token_create,
+                            (dialog, which) -> {
+                                mTokenLoader.clear();
+                                mTokenLoader.restart(session);
+                            })
+                    .setNegativeButton(R.string.account_wizard_account_page_token_skip, null)
+                    .show();
+        }
+    }
+
+    @Override
+    public boolean canPerformForwardAction() {
+        return !mModel.signingIn && super.canPerformForwardAction();
+    }
+
+    private void onTokenReady(AuthTokenInfo token) {
+        if (token == null || TextUtils.isEmpty(token.token)
+                || mModel.accountInfo == null || TextUtils.isEmpty(mModel.accountInfo.username)) {
+            showMessage(getString(R.string.account_wizard_account_page_token_failed));
+            return;
+        }
+        // From now on, this is like any other username and password
+        mModel.username = mModel.accountInfo.username;
+        mModel.password = token.token;
+        mModel.setSession(null, null);
+        mModel.wasConfirmed = false;
+        updateSessionMessage(requireContext());
+        refreshView();
+    }
+
+    private void updateSessionMessage(Context context) {
+        mModel.sessionMessage = !mModel.hasSession() || mModel.accountInfo == null ? null
+                : Html.fromHtml(context.getString(
+                        R.string.account_wizard_account_page_browser_session,
+                        TextUtils.htmlEncode(
+                                ModelHelper.getAccountDisplayName(mModel.accountInfo))));
+    }
+
+    private void refreshView() {
+        if (mBinding != null) {
+            mBinding.setModel(mModel);
+            mBinding.executePendingBindings();
+            triggerAllValidators(null);
+        }
+    }
+
+    private void setSigningIn(boolean signingIn) {
+        mModel.signingIn = signingIn;
+        if (mBinding != null) {
+            mBinding.setModel(mModel);
+        }
+        if (getActivity() instanceof WizardActivity) {
+            ((WizardActivity) getActivity()).onValidationChanged(this);
+        }
+    }
+
+    private void showMessage(String message) {
+        if (getActivity() != null) {
+            ((WizardActivity) getActivity()).showMessage(message);
+        }
+    }
+
     private String getAnonymousCowardName() {
         try {
             //noinspection ConstantConditions
             Context ctx = getActivity().getApplicationContext();
-            final String username = mModel.authenticatedAccess ? mModel.username : null;
-            final String password = mModel.authenticatedAccess ? mModel.password : null;
-            Authorization authorization = new Authorization(
-                    username, password, mModel.repoTrustAllCertificates);
+            Authorization authorization = mModel.getAuthorization();
             GerritApi client = GerritServiceFactory.getInstance(ctx, mModel.repoUrl, authorization);
             ServerInfo serverInfo = client.getServerInfo().blockingFirst();
             mServerInfo = serverInfo;
@@ -478,6 +778,11 @@ public class AccountPageFragment extends WizardPageFragment {
                         } else {
                             Log.e(TAG, "Invalid user or password", cause);
                             if (!mModel.authenticatedAccess) {
+                                //noinspection ConstantConditions
+                                ((WizardActivity) getActivity()).showMessage(context.getString(
+                                        R.string.exception_server_connection_issue));
+                            } else if (mModel.hasSession()) {
+                                performDiscardSession();
                                 //noinspection ConstantConditions
                                 ((WizardActivity) getActivity()).showMessage(context.getString(
                                         R.string.exception_server_connection_issue));
