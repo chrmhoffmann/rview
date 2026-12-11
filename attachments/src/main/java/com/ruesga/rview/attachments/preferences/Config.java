@@ -15,13 +15,10 @@
  */
 package com.ruesga.rview.attachments.preferences;
 
-import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
-import android.os.Build;
 
 import java.io.ByteArrayInputStream;
 import java.security.cert.CertificateFactory;
@@ -33,20 +30,11 @@ public class Config {
     private static final X500Principal DEBUG_DN =
             new X500Principal("CN=Android Debug,O=Android,C=US");
 
-    @TargetApi(Build.VERSION_CODES.P)
-    @SuppressLint({"PackageManagerGetSignatures", "Deprecated"})
     public static boolean isApkDebugSigned(Context ctx) {
         try {
-            final Signature[] signatures;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                PackageInfo packageInfo = ctx.getPackageManager().getPackageInfo(
-                        ctx.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
-                signatures = packageInfo.signingInfo.getApkContentsSigners();
-            } else {
-                PackageInfo packageInfo = ctx.getPackageManager().getPackageInfo(
-                        ctx.getPackageName(), PackageManager.GET_SIGNATURES);
-                signatures = packageInfo.signatures;
-            }
+            PackageInfo packageInfo = ctx.getPackageManager().getPackageInfo(
+                    ctx.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
+            final Signature[] signatures = packageInfo.signingInfo.getApkContentsSigners();
             CertificateFactory cf = CertificateFactory.getInstance("X.509");
             for (Signature signature : signatures) {
                 ByteArrayInputStream stream =

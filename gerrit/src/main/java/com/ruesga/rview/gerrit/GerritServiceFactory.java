@@ -15,15 +15,12 @@
  */
 package com.ruesga.rview.gerrit;
 
-import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
-import android.os.Build;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
@@ -57,20 +54,11 @@ public class GerritServiceFactory {
             mDebuggable = isApkDebugSigned(mApplicationContext);
         }
 
-        @TargetApi(Build.VERSION_CODES.P)
-        @SuppressLint({"PackageManagerGetSignatures", "Deprecated"})
         private boolean isApkDebugSigned(Context ctx) {
             try {
-                final Signature[] signatures;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    PackageInfo packageInfo = ctx.getPackageManager().getPackageInfo(
-                            ctx.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
-                    signatures = packageInfo.signingInfo.getApkContentsSigners();
-                } else {
-                    PackageInfo packageInfo = ctx.getPackageManager().getPackageInfo(
-                            ctx.getPackageName(), PackageManager.GET_SIGNATURES);
-                    signatures = packageInfo.signatures;
-                }
+                PackageInfo packageInfo = ctx.getPackageManager().getPackageInfo(
+                        ctx.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
+                final Signature[] signatures = packageInfo.signingInfo.getApkContentsSigners();
                 CertificateFactory cf = CertificateFactory.getInstance("X.509");
                 for (Signature signature : signatures) {
                     ByteArrayInputStream stream =
