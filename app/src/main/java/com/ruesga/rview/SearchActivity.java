@@ -344,15 +344,6 @@ public class SearchActivity extends AppCompatDelegateActivity {
     }
 
     @Override
-    public void onPause() {
-        super.onPause();
-
-        if (AndroidHelper.isLollipopOrGreater()) {
-            overridePendingTransition(0, 0);
-        }
-    }
-
-    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             switch (event.getKeyCode()) {

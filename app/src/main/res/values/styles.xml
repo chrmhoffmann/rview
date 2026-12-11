@@ -33,6 +33,11 @@
         <item name="android:backgroundDimEnabled">false</item>
     </style>
 
+    <!-- The search animates itself, so it doesn't use the animations of the window -->
+    <style name="AppTheme.Translucent.Search">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="AppTheme.Settings" parent="AppTheme">
         <item name="preferenceTheme">@style/AppThemePreferences</item>
     </style>

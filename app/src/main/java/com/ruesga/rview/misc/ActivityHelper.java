@@ -452,7 +452,6 @@ public class ActivityHelper {
     public static void openSearchActivity(Activity activity) {
         Intent intent = new Intent(activity, SearchActivity.class);
         activity.startActivity(intent);
-        activity.overridePendingTransition(0, 0);
     }
 
     public static void openDashboardActivity(

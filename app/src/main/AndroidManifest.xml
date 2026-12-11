@@ -155,7 +155,7 @@
 
         <activity
             android:name="com.ruesga.rview.SearchActivity"
-            android:theme="@style/AppTheme.Translucent"
+            android:theme="@style/AppTheme.Translucent.Search"
             android:parentActivityName="com.ruesga.rview.MainActivity"
             android:windowSoftInputMode="adjustResize"
             android:excludeFromRecents="true"
