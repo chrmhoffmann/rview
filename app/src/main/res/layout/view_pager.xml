@@ -19,9 +19,16 @@
 
     <data />
 
-    <com.ruesga.rview.widget.SwipeableViewPager
-        android:id="@+id/view_pager"
+    <com.ruesga.rview.widget.SwipeablePagerLayout
+        android:id="@+id/view_pager_container"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent">
+
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/view_pager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </com.ruesga.rview.widget.SwipeablePagerLayout>
 
 </layout>

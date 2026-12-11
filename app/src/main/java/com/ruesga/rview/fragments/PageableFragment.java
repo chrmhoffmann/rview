@@ -17,7 +17,6 @@ package com.ruesga.rview.fragments;
 
 import android.content.res.Configuration;
 import android.os.Bundle;
-import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,56 +25,39 @@ import com.ruesga.rview.BaseActivity;
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.ViewPagerBinding;
 
-import java.lang.ref.WeakReference;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 public abstract class PageableFragment extends Fragment {
 
-    public class PageFragmentAdapter extends FragmentPagerAdapter {
-        private final SparseArray<WeakReference<Fragment>> mFragments = new SparseArray<>();
-
-        PageFragmentAdapter(FragmentManager fm) {
-            super(fm, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
+    public class PageFragmentAdapter extends FragmentStateAdapter {
+        PageFragmentAdapter(@NonNull Fragment fragment) {
+            super(fragment);
         }
 
         @NonNull
         @Override
-        public Object instantiateItem(@NonNull ViewGroup container, int position) {
-            Fragment fragment = (Fragment) super.instantiateItem(container, position);
-            mFragments.put(position, new WeakReference<>(fragment));
-            return fragment;
-        }
-
-        @Override
-        public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
-            super.destroyItem(container, position, object);
-            mFragments.remove(position);
-        }
-
-        @Override
-        public Fragment getItem(int position) {
+        public Fragment createFragment(int position) {
             return getFragment(position);
         }
 
         @Override
-        public int getCount() {
+        public int getItemCount() {
             return getPages().length;
         }
 
-        @Override
         public CharSequence getPageTitle(int position) {
             return getPage(position);
         }
 
         public Fragment getCachedFragment(int position) {
-            WeakReference<Fragment> ref = mFragments.get(position);
-            return ref != null ? ref.get() : null;
+            if (!isAdded() || position < 0 || position >= getItemCount()) {
+                return null;
+            }
+            return getChildFragmentManager().findFragmentByTag("f" + getItemId(position));
         }
     }
 
@@ -111,27 +93,33 @@ public abstract class PageableFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        mAdapter = new PageFragmentAdapter(getChildFragmentManager());
-        mBinding.viewPager.setSwipeable(isSwipeable());
-        mBinding.viewPager.setOffscreenPageLimit(getOffscreenPageLimit());
+        mAdapter = new PageFragmentAdapter(this);
+        mBinding.viewPagerContainer.setSwipeable(isSwipeable());
+        int offscreenPageLimit = getOffscreenPageLimit();
+        if (offscreenPageLimit > 0) {
+            mBinding.viewPager.setOffscreenPageLimit(offscreenPageLimit);
+        }
         mBinding.viewPager.setAdapter(mAdapter);
         boolean fixedMode = getResources().getConfiguration().orientation
                 != Configuration.ORIENTATION_PORTRAIT || getPages().length <= 3;
         //noinspection ConstantConditions
-        ((BaseActivity) getActivity()).configureTabs(mBinding.viewPager, fixedMode);
+        ((BaseActivity) getActivity()).configureTabs(mBinding.viewPager, mAdapter, fixedMode);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         if (mBinding != null) {
+            mBinding.viewPager.setAdapter(null);
             mBinding.unbind();
         }
     }
 
     @SuppressWarnings("unused")
     public void invalidateAdapter() {
-        mAdapter.notifyDataSetChanged();
+        if (mAdapter != null) {
+            mAdapter.notifyDataSetChanged();
+        }
     }
 
     @SuppressWarnings("unused")

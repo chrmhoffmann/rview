@@ -30,6 +30,7 @@ import android.widget.Toast;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 import com.ruesga.rview.databinding.ContentBinding;
 import com.ruesga.rview.drawer.DrawerNavigationView;
 import com.ruesga.rview.drawer.DrawerNavigationView.OnDrawerNavigationItemSelectedListener;
@@ -66,7 +67,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.slidingpanelayout.widget.SlidingPaneLayout;
-import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager2.widget.ViewPager2;
 import androidx.core.os.BundleCompat;
 
 public abstract class BaseActivity extends AppCompatDelegateActivity implements OnRefreshListener {
@@ -150,7 +151,9 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
 
     private Model mModel = new Model();
     private final EventHandlers mHandlers = new EventHandlers(this);
-    private ViewPager mViewPager;
+    private ViewPager2 mViewPager;
+    private TabLayoutMediator mTabLayoutMediator;
+    private TabLayout.OnTabSelectedListener mOnTabSelectedListener;
     private boolean mHasStateSaved;
     private OnFabPressedListener mOnFabPressedListener;
 
@@ -358,25 +361,46 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
     public void invalidateTabs() {
         mModel.hasPages = false;
         mModel.hasTabs = false;
-        getContentBinding().tabs.setupWithViewPager(null);
+        detachTabs();
         getContentBinding().setModel(mModel);
     }
 
-    public void configureTabs(ViewPager viewPager, boolean fixedMode) {
+    private void detachTabs() {
+        if (mTabLayoutMediator != null) {
+            mTabLayoutMediator.detach();
+            mTabLayoutMediator = null;
+        }
+        if (mOnTabSelectedListener != null) {
+            getContentBinding().tabs.removeOnTabSelectedListener(mOnTabSelectedListener);
+            mOnTabSelectedListener = null;
+        }
+        mViewPager = null;
+    }
+
+    public void configureTabs(ViewPager2 viewPager, PageFragmentAdapter adapter,
+            boolean fixedMode) {
+        detachTabs();
         mViewPager = viewPager;
         mModel.hasPages = false;
         mModel.hasTabs = true;
         getContentBinding().tabs.setTabMode(
                 fixedMode ? TabLayout.MODE_FIXED : TabLayout.MODE_SCROLLABLE);
-        getContentBinding().tabs.setupWithViewPager(viewPager);
-        getContentBinding().tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+        mTabLayoutMediator = new TabLayoutMediator(getContentBinding().tabs, viewPager,
+                (tab, position) -> tab.setText(adapter.getPageTitle(position)));
+        mTabLayoutMediator.attach();
+        mOnTabSelectedListener = new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
-                PageFragmentAdapter adapter = (PageFragmentAdapter) mViewPager.getAdapter();
-                //noinspection ConstantConditions
-                Fragment fragment = adapter.getCachedFragment(tab.getPosition());
-                if (fragment instanceof SelectableFragment) {
-                    mUiHandler.post(((SelectableFragment) fragment)::onFragmentSelected);
+                if (mViewPager == null) {
+                    return;
+                }
+                PageFragmentAdapter currentAdapter =
+                        (PageFragmentAdapter) mViewPager.getAdapter();
+                if (currentAdapter != null) {
+                    Fragment fragment = currentAdapter.getCachedFragment(tab.getPosition());
+                    if (fragment instanceof SelectableFragment) {
+                        mUiHandler.post(((SelectableFragment) fragment)::onFragmentSelected);
+                    }
                 }
 
                 // Show fab if necessary
@@ -390,13 +414,13 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
             @Override
             public void onTabReselected(TabLayout.Tab tab) {
             }
-        });
-        //noinspection ConstantConditions
-        viewPager.getAdapter().notifyDataSetChanged();
+        };
+        getContentBinding().tabs.addOnTabSelectedListener(mOnTabSelectedListener);
         getContentBinding().setModel(mModel);
     }
 
     public void invalidatePages() {
+        detachTabs();
         mModel.hasPages = false;
         mModel.hasTabs = false;
         getContentBinding().pagerController.listenOn(null).with(null);
@@ -412,7 +436,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
     }
 
     public void configurePages(PagerControllerAdapter adapter, OnPageSelectionListener cb) {
-        mViewPager = null;
+        detachTabs();
         mModel.hasPages = true;
         mModel.hasTabs = false;
         getContentBinding().pagerController
