@@ -22,7 +22,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
+import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.text.TextUtils;
 import android.util.Base64;
@@ -115,13 +115,13 @@ public class GerritServiceFactory {
         }
 
         @Override
-        @SuppressLint("Deprecated")
         public boolean hasConnectivity() {
             ConnectivityManager cm = (ConnectivityManager) mApplicationContext.getSystemService(
                     Context.CONNECTIVITY_SERVICE);
             if (cm != null) {
-                NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
-                return activeNetwork != null && activeNetwork.isConnectedOrConnecting();
+                NetworkCapabilities capabilities = cm.getNetworkCapabilities(cm.getActiveNetwork());
+                return capabilities != null
+                        && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
             }
             return false;
         }

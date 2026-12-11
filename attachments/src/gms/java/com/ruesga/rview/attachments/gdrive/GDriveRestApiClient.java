@@ -18,7 +18,7 @@ package com.ruesga.rview.attachments.gdrive;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
+import android.net.NetworkCapabilities;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -138,13 +138,13 @@ public class GDriveRestApiClient implements GDriveRestApi {
         };
     }
 
-    @SuppressLint("Deprecated")
     private boolean hasConnectivity() {
         ConnectivityManager cm = (ConnectivityManager) mContext.getSystemService(
                 Context.CONNECTIVITY_SERVICE);
         if (cm != null) {
-            NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
-            return activeNetwork != null && activeNetwork.isConnectedOrConnecting();
+            NetworkCapabilities capabilities = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            return capabilities != null
+                    && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
         }
         return false;
     }

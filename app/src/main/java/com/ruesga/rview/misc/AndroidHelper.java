@@ -27,7 +27,6 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
-import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
@@ -191,17 +190,9 @@ public class AndroidHelper {
         return url;
     }
 
-    @TargetApi(Build.VERSION_CODES.P)
-    @SuppressWarnings("deprecation")
-    @SuppressLint("Deprecated")
     public static boolean isRoaming(ConnectivityManager cm) {
-        if (isApi28OrGreater()) {
-            NetworkCapabilities capabilities = cm.getNetworkCapabilities(cm.getActiveNetwork());
-            return capabilities != null &&
-                    capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING);
-        }
-
-        NetworkInfo ni = cm.getActiveNetworkInfo();
-        return ni != null && ni.isRoaming();
+        NetworkCapabilities capabilities = cm.getNetworkCapabilities(cm.getActiveNetwork());
+        return capabilities != null &&
+                !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING);
     }
 }

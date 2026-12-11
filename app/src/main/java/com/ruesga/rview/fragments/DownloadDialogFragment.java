@@ -15,13 +15,11 @@
  */
 package com.ruesga.rview.fragments;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -33,7 +31,6 @@ import android.widget.Toast;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.net.ConnectivityManagerCompat;
 import androidx.databinding.DataBindingUtil;
 
 import com.google.gson.Gson;
@@ -270,8 +267,7 @@ public class DownloadDialogFragment extends RevealDialogFragment {
         }
     }
 
-    @SuppressWarnings({"ConstantConditions", "deprecation"})
-    @SuppressLint("Deprecated")
+    @SuppressWarnings("ConstantConditions")
     private Observable<Request> doRequestDownload(Integer requestCode) {
         return SafeObservable.fromNullCallable(() -> {
                 if (getActivity() != null) {
@@ -279,12 +275,11 @@ public class DownloadDialogFragment extends RevealDialogFragment {
                     request.mRequestCode = requestCode;
                     ConnectivityManager cm =  (ConnectivityManager) getActivity()
                             .getSystemService(Activity.CONNECTIVITY_SERVICE);
-                    NetworkInfo ni = cm.getActiveNetworkInfo();
-                    if (ni == null) {
+                    if (cm.getActiveNetwork() == null) {
                         request.mStatus = 1;
                         return request;
                     }
-                    if (ConnectivityManagerCompat.isActiveNetworkMetered(cm)
+                    if (cm.isActiveNetworkMetered()
                             || AndroidHelper.isRoaming(cm)) {
                         request.mStatus = 2;
                         return request;

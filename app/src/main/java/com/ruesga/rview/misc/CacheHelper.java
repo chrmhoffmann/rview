@@ -15,10 +15,9 @@
  */
 package com.ruesga.rview.misc;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 
 import com.ruesga.rview.BuildConfig;
@@ -276,8 +275,6 @@ public class CacheHelper {
         return getAttachmentFile(context, attachment).exists();
     }
 
-    @SuppressWarnings("deprecation")
-    @SuppressLint("Deprecated")
     public static void downloadAttachmentFile(Context context, Attachment attachment)
             throws IOException {
         OkHttpClient client = NetworkingHelper.createNetworkClient()
@@ -292,8 +289,10 @@ public class CacheHelper {
                     ConnectivityManager cm = (ConnectivityManager) context.getSystemService(
                             Context.CONNECTIVITY_SERVICE);
                     if (cm != null) {
-                        NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
-                        if (activeNetwork != null && activeNetwork.isConnectedOrConnecting()) {
+                        NetworkCapabilities capabilities =
+                                cm.getNetworkCapabilities(cm.getActiveNetwork());
+                        if (capabilities != null && capabilities.hasCapability(
+                                NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
                             return chain.proceed(chain.request());
                         }
                     }
