@@ -49,7 +49,6 @@ import androidx.databinding.DataBindingUtil;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
-import androidx.slidingpanelayout.widget.SlidingPaneLayout.PanelSlideListener;
 import androidx.core.os.BundleCompat;
 import androidx.core.content.IntentCompat;
 
@@ -61,6 +60,7 @@ import com.ruesga.rview.databinding.NavigationHeaderBinding;
 import com.ruesga.rview.drawer.DrawerNavigationMenu;
 import com.ruesga.rview.drawer.DrawerNavigationSubMenu;
 import com.ruesga.rview.drawer.DrawerNavigationView;
+import com.ruesga.rview.drawer.MiniDrawerLayout.PanelSlideListener;
 import com.ruesga.rview.fragments.ChangeListByFilterFragment;
 import com.ruesga.rview.fragments.DashboardFragment;
 import com.ruesga.rview.fragments.FollowingChangeListFragment;

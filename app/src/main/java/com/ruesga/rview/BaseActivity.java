@@ -24,7 +24,6 @@ import android.os.Parcelable;
 import android.view.KeyEvent;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,6 +33,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import com.ruesga.rview.databinding.ContentBinding;
 import com.ruesga.rview.drawer.DrawerNavigationView;
 import com.ruesga.rview.drawer.DrawerNavigationView.OnDrawerNavigationItemSelectedListener;
+import com.ruesga.rview.drawer.MiniDrawerLayout;
 import com.ruesga.rview.fragments.PageableFragment.PageFragmentAdapter;
 import com.ruesga.rview.fragments.SelectableFragment;
 import com.ruesga.rview.misc.ActivityHelper;
@@ -66,7 +66,6 @@ import androidx.core.view.ViewCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.slidingpanelayout.widget.SlidingPaneLayout;
 import androidx.viewpager2.widget.ViewPager2;
 import androidx.core.os.BundleCompat;
 
@@ -159,7 +158,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
 
     private AlertDialog mDialog;
 
-    private SlidingPaneLayout mMiniDrawerLayout;
+    private MiniDrawerLayout mMiniDrawerLayout;
 
     public abstract DrawerLayout getDrawerLayout();
 
@@ -282,7 +281,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         getContentBinding().setModel(mModel);
     }
 
-    SlidingPaneLayout getMiniDrawerLayout() {
+    MiniDrawerLayout getMiniDrawerLayout() {
         return mMiniDrawerLayout;
     }
 
@@ -296,8 +295,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
                     GravityCompat.START);
             drawerToggle.syncState();
         } else {
-            final ViewGroup.LayoutParams params = getContentBinding().drawerLayout.getLayoutParams();
-            if (!(params instanceof SlidingPaneLayout.LayoutParams)) {
+            if (!(getContentBinding().drawerLayout.getParent() instanceof MiniDrawerLayout)) {
                 getContentBinding().drawerLayout.setDrawerLockMode(
                         DrawerLayout.LOCK_MODE_LOCKED_CLOSED,
                         GravityCompat.START);

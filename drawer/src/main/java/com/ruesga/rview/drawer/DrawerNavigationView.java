@@ -31,6 +31,7 @@ import android.view.MotionEvent;
 import android.view.View;
 
 import com.ruesga.rview.drawer.DrawerNavigationMenuItemView.OnMenuButtonClickListener;
+import com.ruesga.rview.drawer.MiniDrawerLayout.PanelSlideListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,8 +52,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.customview.view.AbsSavedState;
 import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.slidingpanelayout.widget.SlidingPaneLayout;
-import androidx.slidingpanelayout.widget.SlidingPaneLayout.PanelSlideListener;
 
 /**
  * Represents a standard navigation menu for application. The menu contents can be populated
@@ -96,6 +95,7 @@ public class DrawerNavigationView extends DrawerScrimInsetsFrameLayout {
     private int mMaxWidth;
     private final int mMinMiniDrawerWidth;
     private float mMiniDrawerOffset = 1.0f;
+    private boolean mWithMiniDrawer;
 
     private MenuInflater mMenuInflater;
 
@@ -247,7 +247,7 @@ public class DrawerNavigationView extends DrawerScrimInsetsFrameLayout {
         mPresenter.dispatchApplyWindowInsets(insets);
     }
 
-    public void configureWithMiniDrawer(SlidingPaneLayout panel) {
+    public void configureWithMiniDrawer(MiniDrawerLayout panel) {
         panel.setPanelSlideListener(new PanelSlideListener() {
             @Override
             public void onPanelSlide(@NonNull View panel, float slideOffset) {
@@ -274,7 +274,8 @@ public class DrawerNavigationView extends DrawerScrimInsetsFrameLayout {
             }
         });
 
-        notifyMiniDrawerNavigationOpenStatusChanged(0.0f);
+        mWithMiniDrawer = true;
+        notifyMiniDrawerNavigationOpenStatusChanged(panel.isOpen() ? 1.0f : 0.0f);
         mPresenter.setWithMiniDrawer(true);
     }
 
@@ -342,7 +343,9 @@ public class DrawerNavigationView extends DrawerScrimInsetsFrameLayout {
      * @return a newly inflated View.
      */
     public View inflateHeaderView(@LayoutRes int res) {
-        return mPresenter.inflateHeaderView(res);
+        View v = mPresenter.inflateHeaderView(res);
+        syncHeaderMiniDrawerState(v);
+        return v;
     }
 
     /**
@@ -352,6 +355,14 @@ public class DrawerNavigationView extends DrawerScrimInsetsFrameLayout {
      */
     public void addHeaderView(@NonNull View view) {
         mPresenter.addHeaderView(view);
+        syncHeaderMiniDrawerState(view);
+    }
+
+    private void syncHeaderMiniDrawerState(@Nullable View view) {
+        if (mWithMiniDrawer && view instanceof OnMiniDrawerNavigationOpenStatusChangedListener) {
+            ((OnMiniDrawerNavigationOpenStatusChangedListener) view)
+                    .onMiniDrawerNavigationOpenStatusChanged(mMiniDrawerOffset);
+        }
     }
 
     /**
