@@ -22,12 +22,13 @@ import android.os.Looper;
 import android.os.Message;
 import android.util.AttributeSet;
 
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.ruesga.rview.R;
 
-import androidx.appcompat.widget.AppCompatAutoCompleteTextView;
 
 // http://makovkastar.github.io/blog/2014/04/12/android-autocompletetextview-with-suggestions-from-a-web-service/
-public class DelayedAutocompleteTextView extends AppCompatAutoCompleteTextView {
+// Extends the Material version, so it gets the paddings of the boxes of TextInputLayout
+public class DelayedAutocompleteTextView extends MaterialAutoCompleteTextView {
 
     private static final int MESSAGE_TEXT_CHANGED = 1;
 
