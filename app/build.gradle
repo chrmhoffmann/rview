@@ -98,7 +98,7 @@ android {
 
             ext.enableCrashlytics = false
 
-            minifyEnabled = true
+            minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), file('proguard-project.txt'), file('proguard-project-debug.txt')
 
             // The app id must belong to the same Firebase project as the api key. Add the value

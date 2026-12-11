@@ -39,7 +39,9 @@ public class NotificationService extends FirebaseMessagingService {
 
     private static final String TAG = "NotificationService";
 
+    // Gerrit's cloud-notifications plugin requires re-registering when the FCM token changes
     @Override
+    @SuppressWarnings("deprecation")
     public void onNewToken(@NonNull String token) {
         // Note: firebase-messaging only invokes onNewToken() for the [DEFAULT] FirebaseApp.
         // Secondary per-senderId apps are re-registered on process startup via RviewApplication.

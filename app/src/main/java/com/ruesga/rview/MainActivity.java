@@ -640,14 +640,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
             final String repository = getString(R.string.link_source_code);
             ActivityHelper.openUriInCustomTabs(this, repository);
         } else if (itemId == R.id.menu_about) {
-            LibsBuilder builder = new LibsBuilder()
-                    .withAboutAppName(getString(R.string.app_name))
-                    .withAboutDescription(getString(R.string.app_description))
-                    .withAboutIconShown(true)
-                    .withActivityTitle(getString(R.string.menu_about))
-                    .withAboutVersionShown(true)
-                    .withLicenseShown(true);
-            builder.start(this);
+            openAboutScreen();
         } else {
             if (item.getGroupId() == R.id.category_other_accounts) {
                 // Other accounts ground action
@@ -660,6 +653,19 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
                 }
             }
         }
+    }
+
+    // AboutLibraries 14.x deprecates View-based LibsBuilder in favor of Compose
+    @SuppressWarnings("deprecation")
+    private void openAboutScreen() {
+        LibsBuilder builder = new LibsBuilder()
+                .withAboutAppName(getString(R.string.app_name))
+                .withAboutDescription(getString(R.string.app_description))
+                .withAboutIconShown(true)
+                .withActivityTitle(getString(R.string.menu_about))
+                .withAboutVersionShown(true)
+                .withLicenseShown(true);
+        builder.start(this);
     }
 
     private void performNavigateTo() {

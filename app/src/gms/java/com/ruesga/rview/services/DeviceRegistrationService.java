@@ -160,6 +160,8 @@ public class DeviceRegistrationService {
         }
     }
 
+    // Gerrit's cloud-notifications plugin requires the FCM registration token
+    @SuppressWarnings("deprecation")
     private static String getToken(Context appContext, Account account) {
         if (account == null || TextUtils.isEmpty(account.mNotificationsSenderId)) {
             return null;

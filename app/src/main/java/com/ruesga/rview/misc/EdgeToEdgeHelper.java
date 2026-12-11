@@ -93,7 +93,9 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
         }
     }
 
-    // Ignore the activities of the libraries, except the ones that use the theme of the app
+    // Ignore the activities of the libraries, except the ones that use the theme of the app.
+    // AboutLibraries 14.x deprecates LibsActivity in favor of Compose.
+    @SuppressWarnings("deprecation")
     private static boolean isOwnActivity(Activity activity) {
         if (activity instanceof LibsActivity) {
             return true;
