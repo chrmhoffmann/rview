@@ -182,27 +182,18 @@ public class BitmapUtils {
         CROP, FIT
     }
 
-    @SuppressWarnings("deprecation")
     public static Bitmap decodeBitmap(InputStream bitmap) {
         final Options options = new Options();
         options.inScaled = false;
-        options.inDither = true;
-        options.inPreferQualityOverSpeed = false;
         options.inPreferredConfig = Bitmap.Config.ARGB_8888;
         return BitmapFactory.decodeStream(bitmap, null, options);
     }
 
-    @SuppressWarnings("deprecation")
     public static Bitmap decodeBitmap(File file, int dstWidth, int dstHeight) {
         // First decode with inJustDecodeBounds=true to check dimensions
         final Options options = new Options();
         options.inScaled = false;
-        options.inDither = true;
-        options.inPreferQualityOverSpeed = false;
         options.inPreferredConfig = Bitmap.Config.ARGB_8888;
-        // Deprecated, but still valid for KitKat and lower apis
-        options.inPurgeable = true;
-        options.inInputShareable = true;
         options.inJustDecodeBounds = true;
         BitmapFactory.decodeFile(file.getAbsolutePath(), options);
 
@@ -232,17 +223,11 @@ public class BitmapUtils {
         return new int[] {options.outWidth, options.outHeight};
     }
 
-    @SuppressWarnings("deprecation")
     public static Bitmap createUnscaledBitmap(File file, int dstWidth, int dstHeight) {
         // Get the dimensions of the bitmap
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inScaled = false;
-        options.inDither = true;
-        options.inPreferQualityOverSpeed = false;
         options.inPreferredConfig = Bitmap.Config.ARGB_8888;
-        // Deprecated, but still valid for KitKat and lower apis
-        options.inPurgeable = true;
-        options.inInputShareable = true;
         options.inJustDecodeBounds = true;
         BitmapFactory.decodeFile(file.getAbsolutePath(), options);
 
