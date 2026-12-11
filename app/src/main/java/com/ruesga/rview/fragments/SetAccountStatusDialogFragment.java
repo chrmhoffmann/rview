@@ -35,6 +35,7 @@ import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.SetAccountStatusDialogBinding;
 import com.ruesga.rview.gerrit.GerritApi;
 import com.ruesga.rview.gerrit.model.AccountStatusInput;
+import com.ruesga.rview.misc.AndroidHelper;
 import com.ruesga.rview.misc.EmojiHelper;
 import com.ruesga.rview.misc.ExceptionHelper;
 import com.ruesga.rview.misc.ModelHelper;
@@ -51,7 +52,6 @@ import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.databinding.DataBindingUtil;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -98,7 +98,7 @@ public class SetAccountStatusDialogFragment extends RevealDialogFragment {
             Intent i = new Intent(AccountStatusFetcherService.ACCOUNT_STATUS_FETCHER_ACTION);
             i.putExtra(AccountStatusFetcherService.EXTRA_ACCOUNT, mAccount.getAccountHash());
             //noinspection ConstantConditions
-            LocalBroadcastManager.getInstance(getActivity()).sendBroadcast(i);
+            AndroidHelper.sendLocalBroadcast(getActivity(), i);
             dismiss();
         }
 
@@ -210,8 +210,7 @@ public class SetAccountStatusDialogFragment extends RevealDialogFragment {
 
         // Unregister services
         if (getActivity() != null) {
-            LocalBroadcastManager.getInstance(getActivity()).unregisterReceiver(
-                    mAccountStatusChangedReceiver);
+            AndroidHelper.unregisterLocalReceiver(getActivity(), mAccountStatusChangedReceiver);
         }
     }
 
@@ -241,8 +240,8 @@ public class SetAccountStatusDialogFragment extends RevealDialogFragment {
 
             IntentFilter filter = new IntentFilter();
             filter.addAction(AccountStatusFetcherService.ACCOUNT_STATUS_FETCHER_ACTION);
-            LocalBroadcastManager.getInstance(getActivity()).registerReceiver(
-                    mAccountStatusChangedReceiver, filter);
+            AndroidHelper.registerLocalReceiver(
+                    getActivity(), mAccountStatusChangedReceiver, filter);
             fetchAccountStatus(mAccount);
         }
     }

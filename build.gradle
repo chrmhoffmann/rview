@@ -27,7 +27,6 @@ ext {
         androidx_exifinterface      : '1.4.2',
         androidx_fragment           : '1.9.1',
         androidx_legacy             : '1.0.0',
-        androidx_localbroadcast     : '1.1.0',
         material                    : '1.14.0',
         play_services_auth          : '22.0.0',
         firebase_analytics          : '24.0.0',

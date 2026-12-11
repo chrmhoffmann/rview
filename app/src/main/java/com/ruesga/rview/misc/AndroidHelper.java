@@ -17,10 +17,12 @@ package com.ruesga.rview.misc;
 
 import android.app.Activity;
 import android.app.ActivityManager.TaskDescription;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
@@ -215,5 +217,26 @@ public class AndroidHelper {
         layout.addView(text);
 
         return builder.setView(layout).setCancelable(false).create();
+    }
+
+    // Broadcasts that only reach this app, instead of the deprecated LocalBroadcastManager
+
+    public static void sendLocalBroadcast(Context context, Intent intent) {
+        intent.setPackage(context.getPackageName());
+        context.sendBroadcast(intent);
+    }
+
+    public static void registerLocalReceiver(
+            Context context, BroadcastReceiver receiver, IntentFilter filter) {
+        ContextCompat.registerReceiver(context, receiver, filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED);
+    }
+
+    public static void unregisterLocalReceiver(Context context, BroadcastReceiver receiver) {
+        try {
+            context.unregisterReceiver(receiver);
+        } catch (IllegalArgumentException ex) {
+            // Not registered
+        }
     }
 }

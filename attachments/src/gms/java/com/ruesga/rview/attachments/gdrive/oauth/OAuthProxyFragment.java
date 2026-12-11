@@ -62,7 +62,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -81,9 +80,10 @@ public class OAuthProxyFragment extends Fragment {
             mOAuthFlowLoader.clear();
 
             Preferences.setAuthenticationInfo(getContext(), Provider.GDRIVE, auth);
+            // Only for this app, instead of the deprecated LocalBroadcastManager
             Intent filter = new Intent(Constants.ATTACHMENT_PROVIDER_CHANGED_ACTION);
-            //noinspection ConstantConditions
-            LocalBroadcastManager.getInstance(getContext()).sendBroadcast(filter);
+            filter.setPackage(requireContext().getPackageName());
+            requireContext().sendBroadcast(filter);
             finishFragment();
         }
 

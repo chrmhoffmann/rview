@@ -48,7 +48,6 @@ import androidx.databinding.DataBindingUtil;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.slidingpanelayout.widget.SlidingPaneLayout.PanelSlideListener;
 import androidx.core.os.BundleCompat;
 import androidx.core.content.IntentCompat;
@@ -74,6 +73,7 @@ import com.ruesga.rview.gerrit.filter.ChangeQuery;
 import com.ruesga.rview.gerrit.model.ChangeInfo;
 import com.ruesga.rview.gerrit.model.Features;
 import com.ruesga.rview.misc.ActivityHelper;
+import com.ruesga.rview.misc.AndroidHelper;
 import com.ruesga.rview.misc.CacheHelper;
 import com.ruesga.rview.misc.EmojiHelper;
 import com.ruesga.rview.misc.Formatter;
@@ -281,8 +281,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(AccountStatusFetcherService.ACCOUNT_STATUS_FETCHER_ACTION);
-        LocalBroadcastManager.getInstance(this).registerReceiver(
-                mAccountStatusChangedReceiver, filter);
+        AndroidHelper.registerLocalReceiver(this, mAccountStatusChangedReceiver, filter);
         if (mAccount != null) {
             fetchAccountStatus(mAccount);
             AnalyticsManagerImpl.instance().accountSelected(this, mAccount);
@@ -332,7 +331,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         super.onDestroy();
 
         // Unregister services
-        LocalBroadcastManager.getInstance(this).unregisterReceiver(mAccountStatusChangedReceiver);
+        AndroidHelper.unregisterLocalReceiver(this, mAccountStatusChangedReceiver);
     }
 
     @Override

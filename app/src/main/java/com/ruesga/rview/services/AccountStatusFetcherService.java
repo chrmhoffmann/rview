@@ -23,6 +23,7 @@ import android.util.Log;
 import com.ruesga.rview.BuildConfig;
 import com.ruesga.rview.gerrit.GerritApi;
 import com.ruesga.rview.gerrit.model.Features;
+import com.ruesga.rview.misc.AndroidHelper;
 import com.ruesga.rview.misc.ExceptionHelper;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.model.Account;
@@ -30,7 +31,6 @@ import com.ruesga.rview.preferences.Preferences;
 
 import java.util.List;
 
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 public class AccountStatusFetcherService extends IntentService {
 
@@ -102,6 +102,6 @@ public class AccountStatusFetcherService extends IntentService {
     private void notifyAccountStatusChanged(Context ctx, Account account) {
         Intent i = new Intent(ACCOUNT_STATUS_FETCHER_ACTION);
         i.putExtra(EXTRA_ACCOUNT, account.getAccountHash());
-        LocalBroadcastManager.getInstance(ctx).sendBroadcast(i);
+        AndroidHelper.sendLocalBroadcast(ctx, i);
     }
 }

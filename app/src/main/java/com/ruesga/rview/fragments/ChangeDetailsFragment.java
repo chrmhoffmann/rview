@@ -165,7 +165,6 @@ import androidx.core.content.FileProvider;
 import androidx.core.widget.NestedScrollView;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.core.os.BundleCompat;
@@ -1750,9 +1749,8 @@ public class ChangeDetailsFragment extends Fragment implements
 
             IntentFilter filter = new IntentFilter();
             filter.addAction(ATTACHMENT_PROVIDER_CHANGED_ACTION);
-            //noinspection ConstantConditions
-            LocalBroadcastManager.getInstance(getContext()).registerReceiver(
-                    mAttachmentProviderChanged, filter);
+            AndroidHelper.registerLocalReceiver(
+                    requireContext(), mAttachmentProviderChanged, filter);
 
             mAccount = Preferences.getAccount(getContext());
             if (mAccount != null) {
@@ -1926,9 +1924,7 @@ public class ChangeDetailsFragment extends Fragment implements
             mDialog.dismiss();
         }
         mDialog = null;
-        //noinspection ConstantConditions
-        LocalBroadcastManager.getInstance(getContext()).unregisterReceiver(
-                mAttachmentProviderChanged);
+        AndroidHelper.unregisterLocalReceiver(requireContext(), mAttachmentProviderChanged);
     }
 
     private void updatePatchSetInfo(DataResponse response) {

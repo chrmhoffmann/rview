@@ -20,7 +20,6 @@ apply from: "${rootDir}/flavors.gradle"
 def libraries = rootProject.ext.libraries
 
 dependencies {
-    api "androidx.localbroadcastmanager:localbroadcastmanager:${libraries.androidx_localbroadcast}"
     api "com.google.android.material:material:${libraries.material}"
     api "com.google.code.gson:gson:${libraries.gson}"
     api("com.squareup.retrofit2:retrofit:${libraries.retrofit2}") {
