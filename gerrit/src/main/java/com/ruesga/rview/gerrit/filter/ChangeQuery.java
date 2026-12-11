@@ -80,17 +80,17 @@ public class ChangeQuery extends ComplexQuery<ChangeQuery> {
             null, null, null, null, null, null, null, null,
             null, null, null, null, null, null,
             null, 2.14d, 2.14d, 2.14d, 2.14d, 2.15d,
-            2.15d, 3.0d, 3.0d, 3.0d, 3.0d, 3.7d
+            2.15d, 3.0d, 3.0d, 3.0d, 3.0d, 3.02d
     };
 
     public static final Double[] UNSUPPORTED_FROM_VERSION = {
             null, null, null, null, null, null, null, null,
             null, null, null, null, null, null, null,
             null, null, null, null, null, null, null,
-            null, null, null, null, null, null, null, null,
+            null, null, null, null, null, null, 3.07d, null,
             null, null, null, null, null, null, null, null,
             null, null, null, null, null, null,
-            2.15d, null, null, null, null, null,
+            2.15d, 3.08d, null, null, 3.06d, null,
             null, null, null, null, null, null
     };
 

@@ -16,13 +16,14 @@
 package com.ruesga.rview.gerrit.model;
 
 import com.google.gson.annotations.Since;
+import com.ruesga.rview.gerrit.annotations.Until;
 
 public enum Features {
     @Since(2.12)
     ACCOUNT_DETAILS,
     @Since(2.14)
     ACCOUNT_STATUS,
-    @Since(2.14)
+    @Since(2.14) @Until(3.08)
     ASSIGNEE,
     @Since(2.12)
     AVATARS,
@@ -34,10 +35,16 @@ public enum Features {
     CHANGE_FLAGS,
     @Since(2.14)
     CHANGE_TAGS,
+    @Since(2.15) @Until(3.07)
+    IGNORE,
+    @Since(2.15) @Until(3.05)
+    MARK_AS_REVIEWED,
     @Since(2.13)
     MOVE,
     @Since(2.14)
     REVISION_DESCRIPTION,
+    @Since(2.14) @Until(3.13)
+    ROBOT_COMMENTS,
     @Since(2.14)
     TAGGED_MESSAGES,
     @Since(2.14)

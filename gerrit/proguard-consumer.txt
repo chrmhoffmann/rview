@@ -7,6 +7,10 @@
 -dontwarn java.lang.invoke**
 
 -keep class com.ruesga.rview.gerrit.model.** { *; }
+# Version annotations of the enum constants are resolved by reflection
+-keep class com.ruesga.rview.gerrit.annotations.** { *; }
+-keep class com.google.gson.annotations.** { *; }
+-keep enum com.ruesga.rview.gerrit.filter.** { *; }
 
 ##---------------Begin: proguard configuration for RxJava  ----------
 -keepclassmembers class rx.internal.util.unsafe.*ArrayQueue*Field* {

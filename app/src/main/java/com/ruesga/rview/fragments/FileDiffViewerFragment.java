@@ -1248,8 +1248,8 @@ public class FileDiffViewerFragment extends Fragment implements EditDialogFragme
             Map<String, List<CommentInfo>> comments =
                     api.getChangeRevisionComments(changeId, revId).blockingFirst();
 
-            // Fetch robot comments if the Gerrit server supports them (2.14 and up)
-            if (mAccount.mServerVersion.getVersion() >= 2.14d) {
+            // Fetch robot comments if the Gerrit server supports them (from 2.14 to 3.12)
+            if (api.supportsFeature(Features.ROBOT_COMMENTS)) {
                 Map<String, List<RobotCommentInfo>> robotComments =
                         api.getChangeRevisionRobotComments(changeId, revId).blockingFirst();
                 ModelHelper.mergeCommentsAndRobotComments(comments, robotComments);

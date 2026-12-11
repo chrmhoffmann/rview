@@ -17,6 +17,7 @@ package com.ruesga.rview.gerrit;
 
 import android.net.Uri;
 import android.text.format.DateUtils;
+import android.util.Log;
 
 import com.burgstaller.okhttp.AuthenticationCacheInterceptor;
 import com.burgstaller.okhttp.CachingAuthenticatorDecorator;
@@ -36,8 +37,10 @@ import com.ruesga.rview.gerrit.model.*;
 import com.ruesga.rview.rx.SafeObservable;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -71,9 +74,10 @@ class GerritApiClient implements GerritApi {
     private final CookieManager mCookieManager;
     private boolean mWasAuthorizedPreviously = false;
     private final PlatformAbstractionLayer mAbstractionLayer;
-    private long mLastServerVersionCheck = 0;
-    ServerVersion mServerVersion;
-    private List<Features> mSupportedFeatures = new ArrayList<>();
+    private final Object mServerVersionLock = new Object();
+    private volatile long mLastServerVersionCheck = 0;
+    volatile ServerVersion mServerVersion;
+    private volatile List<Features> mSupportedFeatures = Collections.emptyList();
 
     private static final String AUTHENTICATED_PATH = "/a/";
     private static final String LOGIN_PATH = "login/";
@@ -375,15 +379,43 @@ class GerritApiClient implements GerritApi {
         };
     }
 
+    private void cacheServerVersion(ServerVersion version) {
+        synchronized (mServerVersionLock) {
+            mServerVersion = version;
+            mSupportedFeatures = version != null
+                    ? Collections.unmodifiableList(
+                            filterByVersion(Arrays.asList(Features.values()), version))
+                    : Collections.emptyList();
+            mLastServerVersionCheck = System.currentTimeMillis();
+        }
+    }
+
+    private ServerVersion ensureServerVersion() {
+        long now = System.currentTimeMillis();
+        ServerVersion version = mServerVersion;
+        if (version == null || (now - mLastServerVersionCheck > DateUtils.DAY_IN_MILLIS)) {
+            synchronized (mServerVersionLock) {
+                version = mServerVersion;
+                now = System.currentTimeMillis();
+                if (version == null || (now - mLastServerVersionCheck > DateUtils.DAY_IN_MILLIS)) {
+                    try {
+                        version = getServerVersion().blockingFirst();
+                    } catch (Throwable ex) {
+                        if (version == null) {
+                            throw ex;
+                        }
+                        Log.w("GerritApiClient",
+                                "Failed to refresh server version; using cached version", ex);
+                    }
+                }
+            }
+        }
+        return version;
+    }
+
     private <T> Observable<T> withVersionRequestCheck(final Observable<T> observable) {
         return SafeObservable.fromNullCallable(() -> {
-            long now = System.currentTimeMillis();
-            if (mServerVersion == null ||
-                    (now - mLastServerVersionCheck > DateUtils.DAY_IN_MILLIS)) {
-                mServerVersion = getServerVersion().blockingFirst();
-                mSupportedFeatures = filterByVersion(Arrays.asList(Features.values()));
-                mLastServerVersionCheck = now;
-            }
+            ensureServerVersion();
             return observable.blockingFirst();
         });
     }
@@ -393,17 +425,21 @@ class GerritApiClient implements GerritApi {
     }
 
     private Observable<ServerVersion> andCacheVersion(final Observable<ServerVersion> observable) {
-        return SafeObservable.fromNullCallable(() -> {
-            mServerVersion = observable.blockingFirst();
-            return mServerVersion;
+        return SafeObservable.fromCallable(() -> {
+            ServerVersion version = observable.blockingFirst();
+            cacheServerVersion(version);
+            return version;
         });
     }
 
+    private static Field getEnumField(Object o) throws NoSuchFieldException {
+        // Don't use toString() here, because it could have been overridden
+        Enum<?> e = (Enum<?>) o;
+        return e.getDeclaringClass().getDeclaredField(e.name());
+    }
+
     private <T> List<T> filterByVersion(List<T> o) {
-        if (mServerVersion == null) {
-            mServerVersion = getServerVersion().blockingFirst();
-        }
-        return filterByVersion(o, mServerVersion);
+        return filterByVersion(o, ensureServerVersion());
     }
 
     private <T> List<T> filterByVersion(List<T> o, ServerVersion serverVersion) {
@@ -415,7 +451,7 @@ class GerritApiClient implements GerritApi {
         for (T t : o) {
             boolean isSupported = true;
             try {
-                Since a = t.getClass().getDeclaredField(t.toString()).getAnnotation(Since.class);
+                Since a = getEnumField(t).getAnnotation(Since.class);
                 if (a != null && a.value() > serverVersion.getVersion()) {
                     isSupported = false;
                 }
@@ -423,7 +459,7 @@ class GerritApiClient implements GerritApi {
                 // Ignore
             }
             try {
-                Until a = t.getClass().getDeclaredField(t.toString()).getAnnotation(Until.class);
+                Until a = getEnumField(t).getAnnotation(Until.class);
                 if (a != null && a.value() <= serverVersion.getVersion()) {
                     isSupported = false;
                 }
@@ -1317,15 +1353,16 @@ class GerritApiClient implements GerritApi {
     public Observable<List<SuggestedReviewerInfo>> getChangeSuggestedReviewers(
             @NonNull String changeId, @NonNull String query, @Nullable Integer count,
             @Nullable Option excludeGroups, @Nullable SuggestedReviewersState reviewersState) {
-        return withVersionRequestCheck(
-            mServerVersion.getVersion() >= 3.1d
+        return withVersionRequestCheck(SafeObservable.fromNullCallable(() ->
+            (mServerVersion.getVersion() >= 3.01d
                     ? mService.getChangeSuggestedReviewers(
                             changeId, query, count, excludeGroups, reviewersState)
                     : mService.getChangeSuggestedReviewers(
                             changeId, query, count, resolve(
                                     excludeGroups != null
                                             ? ExcludeGroupsFromSuggestedReviewers.INSTANCE
-                                            : null, 2.15d)));
+                                            : null, 2.15d)))
+                    .blockingFirst()));
     }
 
     @Override
@@ -1607,11 +1644,12 @@ class GerritApiClient implements GerritApi {
             @NonNull String revisionId, @NonNull String fileId, @Nullable Integer base,
             @Nullable Option intraline, @Nullable Option weblinksOnly,
             @Nullable WhitespaceType whitespace, @Nullable ContextType context) {
-        return withVersionRequestCheck(mService.getChangeRevisionFileDiff(changeId, revisionId,
+        return withVersionRequestCheck(SafeObservable.fromNullCallable(
+                () -> mService.getChangeRevisionFileDiff(changeId, revisionId,
                         fileId, base, intraline, weblinksOnly,
                         resolve(whitespace, 2.13d),
                         resolveIgnoreWhiteSpaceType(whitespace),
-                        context));
+                        context).blockingFirst()));
     }
 
     @Override
@@ -1676,7 +1714,7 @@ class GerritApiClient implements GerritApi {
 
     @Override
     public Observable<ServerVersion> getServerVersion() {
-        return andCacheVersion(SafeObservable.fromNullCallable(() -> {
+        return andCacheVersion(SafeObservable.fromCallable(() -> {
             ServerVersion version = mService.getServerVersion().blockingFirst();
             if (version != null && version.isDevelopmentVersion()) {
                 return version.createDevelopmentVersion();
@@ -2003,13 +2041,14 @@ class GerritApiClient implements GerritApi {
     public Observable<Map<String, PluginInfo>> getPlugins(
             @Nullable Option all, @Nullable Integer count, @Nullable Integer skip,
             @Nullable String prefix, @Nullable String regexp, @Nullable String match) {
-        return withVersionRequestCheck(mService.getPlugins(
-                all,
-                resolve(count, 2.15d),
-                resolve(skip, 2.15d),
-                resolve(prefix, 2.15d),
-                resolve(regexp, 2.15d),
-                resolve(match, 2.15d)));
+        return withVersionRequestCheck(SafeObservable.fromNullCallable(
+                () -> mService.getPlugins(
+                        all,
+                        resolve(count, 2.15d),
+                        resolve(skip, 2.15d),
+                        resolve(prefix, 2.15d),
+                        resolve(regexp, 2.15d),
+                        resolve(match, 2.15d)).blockingFirst()));
     }
 
     @Override
@@ -2167,10 +2206,11 @@ class GerritApiClient implements GerritApi {
     @SuppressWarnings("deprecation")
     public Observable<AccessCheckInfo> checkProjectAccessRights(
             @NonNull String projectName, @NonNull AccessCheckInput input) {
-        return withVersionRequestCheck(
-                mServerVersion.getVersion() >= 3.0d
+        return withVersionRequestCheck(SafeObservable.fromNullCallable(() ->
+                (mServerVersion.getVersion() >= 3.0d
                     ? mService.getCheckProjectAccessRights(projectName, input.account, input.ref)
-                    : mService.postCheckProjectAccessRights(projectName, input));
+                    : mService.postCheckProjectAccessRights(projectName, input))
+                    .blockingFirst()));
     }
 
     @Override

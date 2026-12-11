@@ -3055,6 +3055,7 @@ public class ChangeDetailsFragment extends Fragment implements
             return null;
         }
 
+        final GerritApi api = ModelHelper.getGerritApi(getContext(), mAccount);
         final boolean isOwner = mResponse.mChange.owner.accountId == mAccount.mAccount.accountId;
         final boolean isNew = mResponse.mChange.status.equals(ChangeStatus.NEW);
         final boolean isDraft = mResponse.mChange.status.equals(ChangeStatus.DRAFT);
@@ -3097,16 +3098,19 @@ public class ChangeDetailsFragment extends Fragment implements
                 ids.add(R.id.mark_wip);
             }
             // Ignore
-            if (ModelHelper.isEqualsOrGreaterVersionThan(mAccount, 2.15d) && !isOwner) {
+            if (api.supportsFeature(Features.IGNORE, mAccount.getServerVersion()) && !isOwner) {
                 options.add(getString(mResponse.mChange.stars != null
                         && Arrays.asList(mResponse.mChange.stars).contains(ModelHelper.ACTION_IGNORE)
                         ? R.string.change_action_unignore : R.string.change_action_ignore));
                 ids.add(R.id.ignore);
             }
             // Reviewed
-            options.add(getString(mResponse.mChange.reviewed
-                    ? R.string.change_action_mark_unreviewed : R.string.change_action_mark_reviewed));
-            ids.add(R.id.mark_reviewed);
+            if (api.supportsFeature(Features.MARK_AS_REVIEWED, mAccount.getServerVersion())) {
+                options.add(getString(mResponse.mChange.reviewed
+                        ? R.string.change_action_mark_unreviewed
+                        : R.string.change_action_mark_reviewed));
+                ids.add(R.id.mark_reviewed);
+            }
         }
 
         return new SimpleDropDownAdapter<>(getContext(), options, options, null,
@@ -3891,8 +3895,8 @@ public class ChangeDetailsFragment extends Fragment implements
             Map<String, List<CommentInfo>> comments =
                     api.getChangeComments(changeId).blockingFirst();
 
-            // Fetch robot comments if the Gerrit server supports them (2.14 and up)
-            if (mAccount.mServerVersion.getVersion() >= 2.14d) {
+            // Fetch robot comments if the Gerrit server supports them (from 2.14 to 3.12)
+            if (api.supportsFeature(Features.ROBOT_COMMENTS)) {
                 Map<String, List<RobotCommentInfo>> robotComments =
                         api.getChangeRobotComments(changeId).blockingFirst();
                 mergeCommentsAndRobotComments(comments, robotComments);
@@ -3908,8 +3912,8 @@ public class ChangeDetailsFragment extends Fragment implements
             Map<String, List<CommentInfo>> comments =
                     api.getChangeRevisionComments(changeId, revId).blockingFirst();
 
-            // Fetch robot comments if the Gerrit server supports them (2.14 and up)
-            if (mAccount.mServerVersion.getVersion() >= 2.14d) {
+            // Fetch robot comments if the Gerrit server supports them (from 2.14 to 3.12)
+            if (api.supportsFeature(Features.ROBOT_COMMENTS)) {
                 Map<String, List<RobotCommentInfo>> robotComments =
                         api.getChangeRevisionRobotComments(changeId, revId).blockingFirst();
                 mergeCommentsAndRobotComments(comments, robotComments);

@@ -41,7 +41,7 @@ public interface GerritApi {
     /**
      * The current supported Gerrit api version.
      */
-    double API_VERSION = 3.1;
+    double API_VERSION = 3.15;
 
     /**
      * The current minimum supported Gerrit api version.

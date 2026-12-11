@@ -29,6 +29,8 @@ import com.google.android.material.appbar.AppBarLayout;
 import com.ruesga.rview.R;
 import com.ruesga.rview.gerrit.GerritApi;
 import com.ruesga.rview.gerrit.model.Features;
+import com.ruesga.rview.model.Account;
+import com.ruesga.rview.preferences.Preferences;
 import com.ruesga.rview.widget.TagEditTextView;
 import com.ruesga.rview.widget.TagEditTextView.Tag;
 
@@ -218,8 +220,19 @@ public class BindingAdapters {
 
     @BindingAdapter(value={"bindToFeature", "bindToBoolean"})
     public static void bindToFeature(View v, Features feature, Boolean value) {
-        GerritApi api = ModelHelper.getGerritApi(v.getContext());
-        boolean supported = value && api != null && api.supportsFeature(feature);
+        boolean supported = false;
+        if (Boolean.TRUE.equals(value)) {
+            GerritApi api = ModelHelper.getGerritApi(v.getContext());
+            if (api != null) {
+                supported = api.supportsFeature(feature);
+                if (!supported) {
+                    Account account = Preferences.getAccount(v.getContext());
+                    if (account != null && account.getServerVersion() != null) {
+                        supported = api.supportsFeature(feature, account.getServerVersion());
+                    }
+                }
+            }
+        }
         v.setVisibility(supported ? View.VISIBLE : View.GONE);
     }
 

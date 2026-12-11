@@ -62,6 +62,7 @@ import com.ruesga.rview.widget.SearchBarView;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -682,7 +683,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
                 if ((minVersion == null || (serverVersion != null
                         && minVersion <= serverVersion.getVersion())) &&
                     (maxVersion == null || (serverVersion != null
-                            && maxVersion >= serverVersion.getVersion()))) {
+                            && maxVersion > serverVersion.getVersion()))) {
                     Class clazz = ChangeQuery.SUGGEST_TYPES[index];
                     if (clazz != null) {
                         if (clazz.equals(AccountInfo.class)) {
@@ -744,29 +745,22 @@ public class SearchActivity extends AppCompatDelegateActivity {
         for (int i = 0; i < count; i++) {
             Double minVersion = ChangeQuery.SUPPORTED_FROM_VERSION[i];
             Double maxVersion = ChangeQuery.UNSUPPORTED_FROM_VERSION[i];
-            ServerVersion serverVersion =
-                    mAccount == null ? MIN_VERSION : mAccount.getServerVersion();
-            if ((minVersion == null || (serverVersion != null
-                    && minVersion <= serverVersion.getVersion())) &&
-                (maxVersion == null || (serverVersion != null
-                        && maxVersion >= serverVersion.getVersion()))) {
+            ServerVersion serverVersion = mAccount == null || mAccount.getServerVersion() == null
+                    ? MIN_VERSION : mAccount.getServerVersion();
+            if ((minVersion == null || minVersion <= serverVersion.getVersion()) &&
+                (maxVersion == null || maxVersion > serverVersion.getVersion())) {
                 mSuggestions.add(ChangeQuery.FIELDS_NAMES[i] + ":");
                 mSuggestions.add("-" + ChangeQuery.FIELDS_NAMES[i] + ":");
                 if (ChangeQuery.SUGGEST_TYPES[i] != null && ChangeQuery.SUGGEST_TYPES[i].isEnum()) {
                     for (Object o : ChangeQuery.SUGGEST_TYPES[i].getEnumConstants()) {
+                        Enum<?> e = (Enum<?>) o;
                         try {
-                            Since since = o.getClass().getDeclaredField(o.toString())
-                                    .getAnnotation(Since.class);
+                            Field field = e.getDeclaringClass().getDeclaredField(e.name());
+                            Since since = field.getAnnotation(Since.class);
                             if (since != null && since.value() > serverVersion.getVersion()) {
                                 continue;
                             }
-                        } catch (NoSuchFieldException ex) {
-                            // Ignore
-                        }
-
-                        try {
-                            Until until = o.getClass().getDeclaredField(o.toString())
-                                    .getAnnotation(Until.class);
+                            Until until = field.getAnnotation(Until.class);
                             if (until != null && until.value() <= serverVersion.getVersion()) {
                                 continue;
                             }

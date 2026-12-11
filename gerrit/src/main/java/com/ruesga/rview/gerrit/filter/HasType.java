@@ -16,7 +16,8 @@
 package com.ruesga.rview.gerrit.filter;
 
 import com.google.gson.annotations.Since;
+import com.ruesga.rview.gerrit.annotations.Until;
 
 public enum HasType {
-    DRAFT, STAR, STARS, EDIT, @Since(2.14) UNRESOLVED
+    DRAFT, STAR, @Until(3.05) STARS, EDIT, @Since(2.14) UNRESOLVED, @Since(3.05) ATTENTION
 }
