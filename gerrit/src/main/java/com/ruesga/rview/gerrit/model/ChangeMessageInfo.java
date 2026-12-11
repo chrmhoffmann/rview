@@ -34,6 +34,6 @@ public class ChangeMessageInfo {
     @SerializedName("_revision_number") public int revisionNumber;
 
     // For internal use only
-    public ArrayList<ReviewerUpdateInfo> _reviewer_updates = new ArrayList<>();
+    public transient ArrayList<ReviewerUpdateInfo> _reviewer_updates = new ArrayList<>();
 }
 

@@ -809,6 +809,13 @@ public class ChangeDetailsFragment extends Fragment implements
             if (reviewerUpdate == null || reviewerUpdate.length == 0) {
                 return messages;
             }
+            for (ChangeMessageInfo msg : messages) {
+                if (!msg._reviewer_updates.isEmpty()) {
+                    // The same change is delivered again when the view is recreated, so its
+                    // messages were already joined
+                    return messages;
+                }
+            }
 
             List<ChangeMessageInfo> msgs = new ArrayList<>(Arrays.asList(messages));
             for (ReviewerUpdateInfo ru : reviewerUpdate) {
@@ -2042,6 +2049,7 @@ public class ChangeDetailsFragment extends Fragment implements
                 DataResponse dataResponse = new DataResponse();
                 dataResponse.mChange = api.getChange(
                         changeId, OPTIONS).blockingFirst();
+                ensureMessages(dataResponse.mChange);
 
                 // Obtain the project configuration
                 if (dataResponse.mChange != null) {
@@ -2319,13 +2327,21 @@ public class ChangeDetailsFragment extends Fragment implements
                 .observeOn(AndroidSchedulers.mainThread());
     }
 
+    // Servers could omit the messages of the change
+    private static ChangeInfo ensureMessages(ChangeInfo change) {
+        if (change != null && change.messages == null) {
+            change.messages = new ChangeMessageInfo[0];
+        }
+        return change;
+    }
+
     @SuppressWarnings("ConstantConditions")
     private Observable<ChangeInfo> fetchMessages() {
         final Context ctx = getActivity();
         final GerritApi api = ModelHelper.getGerritApi(ctx);
         return SafeObservable.fromNullCallable(() ->
-                    api.getChange(
-                        String.valueOf(mLegacyChangeId), MESSAGES_OPTIONS).blockingFirst())
+                    ensureMessages(api.getChange(
+                        String.valueOf(mLegacyChangeId), MESSAGES_OPTIONS).blockingFirst()))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread());
     }
