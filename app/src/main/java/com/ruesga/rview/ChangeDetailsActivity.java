@@ -36,6 +36,9 @@ import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
 import com.ruesga.rview.providers.NotificationEntity;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,10 +52,6 @@ import androidx.fragment.app.FragmentTransaction;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 import static com.ruesga.rview.preferences.Constants.EXTRA_FORCE_SINGLE_PANEL;
 
@@ -256,7 +255,7 @@ public class ChangeDetailsActivity extends BaseActivity {
         request.mFile = file;
         request.mMessageId = messageId;
 
-        RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+        RxLoaderManager loaderManager = RxLoaderManager.get(this);
         loaderManager.create("fetch", this::fetchChangeId, mChangeObserver).start(request);
     }
 

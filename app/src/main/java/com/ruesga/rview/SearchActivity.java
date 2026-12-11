@@ -57,6 +57,11 @@ import com.ruesga.rview.misc.StringHelper;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.RxLoader1;
+import com.ruesga.rview.rx.RxLoader2;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
@@ -78,12 +83,6 @@ import androidx.databinding.DataBindingUtil;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader1;
-import me.tatarka.rxloader2.RxLoader2;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public class SearchActivity extends AppCompatDelegateActivity {
 
@@ -292,7 +291,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
         }
 
         // Configure the suggestions loaders
-        RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+        RxLoaderManager loaderManager = RxLoaderManager.get(this);
         mAccountSuggestionsLoader = loaderManager.create(
                 "accounts", this::fetchAccountSuggestions, mAccountSuggestionsObserver);
         mProjectSuggestionsLoader = loaderManager.create(

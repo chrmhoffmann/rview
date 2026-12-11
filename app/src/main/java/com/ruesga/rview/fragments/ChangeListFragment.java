@@ -40,6 +40,9 @@ import com.ruesga.rview.misc.SerializationManager;
 import com.ruesga.rview.model.EmptyState;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.RxLoader2;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
 import com.ruesga.rview.widget.DividerItemDecoration;
 import com.ruesga.rview.widget.EndlessRecyclerViewScrollListener;
 
@@ -56,10 +59,6 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.Observable;
-import me.tatarka.rxloader2.RxLoader2;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
 
 public abstract class ChangeListFragment extends Fragment implements SelectableFragment {
 
@@ -398,7 +397,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
             setupSwipeToRefresh();
 
             // Fetch or join current loader
-            RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+            RxLoaderManager loaderManager = RxLoaderManager.get(this);
             setupLoaders(loaderManager);
             mChangesLoader = loaderManager.create(this::fetchChanges, mLoaderObserver);
             mChangesLoader.start(mItemsToFetch, 0);

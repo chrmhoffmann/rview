@@ -20,6 +20,7 @@ apply from: "${rootDir}/flavors.gradle"
 def libraries = rootProject.ext.libraries
 
 dependencies {
+    api "androidx.localbroadcastmanager:localbroadcastmanager:${libraries.androidx_localbroadcast}"
     api "com.google.android.material:material:${libraries.material}"
     api "com.google.code.gson:gson:${libraries.gson}"
     api("com.squareup.retrofit2:retrofit:${libraries.retrofit2}") {
@@ -30,9 +31,7 @@ dependencies {
     api "com.squareup.okhttp3:okhttp:${libraries.okhttp3}"
     api "com.squareup.okhttp3:logging-interceptor:${libraries.okhttp3}"
     api "com.squareup.okio:okio:${libraries.okio}"
-    api "io.reactivex.rxjava3:rxjava:${libraries.rxjava}"
-    api "io.reactivex.rxjava3:rxandroid:${libraries.rxandroid}"
-    api "com.github.jruesga:rxloader:${libraries.rxloader2}"
+    api project(':rx')
     gmsApi "com.google.android.gms:play-services-auth:${libraries.play_services_auth}"
 }
 

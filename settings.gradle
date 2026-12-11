@@ -14,4 +14,4 @@
  * limitations under the License.
  */
 
-include ':gerrit', ':attachments', ':wizard', ':drawer', ':aceeditor', ':app'
+include ':rx', ':gerrit', ':attachments', ':wizard', ':drawer', ':aceeditor', ':app'

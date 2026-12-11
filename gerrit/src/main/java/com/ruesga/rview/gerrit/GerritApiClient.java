@@ -33,6 +33,7 @@ import com.ruesga.rview.gerrit.filter.GroupQuery;
 import com.ruesga.rview.gerrit.filter.Option;
 import com.ruesga.rview.gerrit.filter.ProjectQuery;
 import com.ruesga.rview.gerrit.model.*;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -48,7 +49,6 @@ import java.util.regex.Pattern;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import io.reactivex.Observable;
-import me.tatarka.rxloader2.safe.SafeObservable;
 import okhttp3.Cookie;
 import okhttp3.CookieJar;
 import okhttp3.FormBody;

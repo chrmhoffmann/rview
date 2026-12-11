@@ -24,6 +24,11 @@ import android.view.View;
 
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.ListDialogBinding;
+import com.ruesga.rview.rx.RxLoader;
+import com.ruesga.rview.rx.RxLoader1;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,12 +42,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader;
-import me.tatarka.rxloader2.RxLoader1;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public abstract class ListDialogFragment<T, S> extends RevealDialogFragment {
 
@@ -185,7 +184,7 @@ public abstract class ListDialogFragment<T, S> extends RevealDialogFragment {
     }
 
     private void startLoadersWithValidContext() {
-        RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+        RxLoaderManager loaderManager = RxLoaderManager.get(this);
         mLoader = loaderManager.create(refreshItems(), mFilterObserver);
         mSecondaryLoader = loaderManager.create(this::refreshSecondaryItems, mSecondaryObserver);
     }

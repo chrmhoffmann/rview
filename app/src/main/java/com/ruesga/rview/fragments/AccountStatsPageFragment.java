@@ -37,6 +37,7 @@ import com.ruesga.rview.misc.SerializationManager;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +46,6 @@ import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 import androidx.databinding.DataBindingUtil;
 import io.reactivex.Observable;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public class AccountStatsPageFragment extends StatsPageFragment<AccountDetailInfo> {
 

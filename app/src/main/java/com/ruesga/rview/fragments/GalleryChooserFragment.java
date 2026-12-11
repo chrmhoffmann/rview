@@ -41,6 +41,10 @@ import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.GalleryChooserContentBinding;
 import com.ruesga.rview.databinding.GalleryItemBinding;
 import com.ruesga.rview.misc.RviewImageHelper;
+import com.ruesga.rview.rx.RxLoader;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -55,11 +59,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public class GalleryChooserFragment extends BottomSheetBaseFragment {
 
@@ -441,7 +440,7 @@ public class GalleryChooserFragment extends BottomSheetBaseFragment {
             mBinding.list.setAdapter(mAdapter);
 
             // Fetch or join current loader
-            RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+            RxLoaderManager loaderManager = RxLoaderManager.get(this);
             mMediaLoader = loaderManager.create(fetchMedia(), mMediaObserver);
 
             mHandler.postDelayed(() -> {

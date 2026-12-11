@@ -36,6 +36,10 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.ruesga.rview.rx.RxLoader;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 import com.ruesga.rview.wizard.databinding.ActivityWizardBinding;
 
 import java.util.ArrayList;
@@ -57,11 +61,6 @@ import androidx.fragment.app.FragmentTransaction;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 import static android.content.res.Configuration.ORIENTATION_PORTRAIT;
 
@@ -117,35 +116,6 @@ public abstract class WizardActivity extends AppCompatActivity {
             }
         }
     }
-
-    private final RxLoaderObserver<Boolean> mBackObserver =
-            new RxLoaderObserver<Boolean>() {
-                @Override
-                public void onNext(Boolean result) {
-                    if (mIsActivityConfigured && result && !mHasStateSaved) {
-                        doPerformActionPressed(false);
-                    }
-                }
-
-                @Override
-                public void onError(Throwable e) {
-                    mWorkflow.isBackEnabled = false;
-                }
-            };
-    private final RxLoaderObserver<Boolean> mForwardObserver =
-            new RxLoaderObserver<Boolean>() {
-                @Override
-                public void onNext(Boolean result) {
-                    if (mIsActivityConfigured && result && !mHasStateSaved) {
-                        doPerformActionPressed(true);
-                    }
-                }
-
-                @Override
-                public void onError(Throwable e) {
-                    mWorkflow.isForwardEnabled = false;
-                }
-            };
 
     private static final String STATE_CURRENT_PAGE = "current_page";
     private static final String STATE_CURRENT_CHOOSER = "current_chooser";
@@ -223,19 +193,20 @@ public abstract class WizardActivity extends AppCompatActivity {
 
         // Prepared the back and forward loaders
         mLoaders = new Pair[mPages.size()];
-        RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+        RxLoaderManager loaderManager = RxLoaderManager.get(this);
         int i = 0;
         for (WizardPageFragment page : mPages) {
             Callable<Boolean> back = page.doBackAction();
             Callable<Boolean> forward = page.doForwardAction();
             RxLoader<Boolean> backLoader = null;
             if (back != null) {
-                backLoader = loaderManager.create("lb" + i, actionObserver(back), mBackObserver);
+                backLoader = loaderManager.create("lb" + i, actionObserver(back),
+                        createActionObserver(i, false));
             }
             RxLoader<Boolean> forwardLoader = null;
             if (forward != null) {
                 forwardLoader = loaderManager.create("lf" + i, actionObserver(forward),
-                        mForwardObserver);
+                        createActionObserver(i, true));
             }
             mLoaders[i] = new Pair<>(backLoader, forwardLoader);
             i++;
@@ -627,6 +598,48 @@ public abstract class WizardActivity extends AppCompatActivity {
                 .observeOn(AndroidSchedulers.mainThread())
                 .doOnSubscribe(disposable -> changeInProgressStatus(true))
                 .doOnTerminate(() -> changeInProgressStatus(false));
+    }
+
+    private RxLoaderObserver<Boolean> createActionObserver(
+            final int pageIndex, final boolean forward) {
+        return new RxLoaderObserver<Boolean>() {
+            @Override
+            public void onNext(Boolean result) {
+                if (mIsActivityConfigured && !mHasStateSaved) {
+                    consumeActionResult(pageIndex, forward);
+                    if (Boolean.TRUE.equals(result) && mCurrentPage == pageIndex) {
+                        doPerformActionPressed(forward);
+                    }
+                }
+            }
+
+            @Override
+            public void onError(Throwable e) {
+                consumeActionResult(pageIndex, forward);
+                if (mCurrentPage == pageIndex) {
+                    if (forward) {
+                        mWorkflow.isForwardEnabled = false;
+                    } else {
+                        mWorkflow.isBackEnabled = false;
+                    }
+                    if (mBinding != null) {
+                        mBinding.setWorkflow(mWorkflow);
+                    }
+                }
+            }
+        };
+    }
+
+    // The loaders deliver their last result again when the activity is recreated, which would
+    // navigate once more. Forget the result once it was handled
+    private void consumeActionResult(int pageIndex, boolean forward) {
+        if (mLoaders != null && pageIndex >= 0 && pageIndex < mLoaders.length) {
+            RxLoader<Boolean> loader = forward
+                    ? mLoaders[pageIndex].second : mLoaders[pageIndex].first;
+            if (loader != null) {
+                loader.clear();
+            }
+        }
     }
 
     private void doPerformActionPressed(boolean forward) {

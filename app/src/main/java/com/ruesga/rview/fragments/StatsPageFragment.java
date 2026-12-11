@@ -31,6 +31,10 @@ import com.ruesga.rview.gerrit.model.ChangeOptions;
 import com.ruesga.rview.gerrit.model.ChangeStatus;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.model.Stats;
+import com.ruesga.rview.rx.RxLoader;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -45,11 +49,6 @@ import io.reactivex.ObservableSource;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.functions.Function;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public abstract class StatsPageFragment<T> extends Fragment implements SelectableFragment {
 
@@ -127,7 +126,7 @@ public abstract class StatsPageFragment<T> extends Fragment implements Selectabl
         }
 
         if (mStatsLoader == null) {
-            RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+            RxLoaderManager loaderManager = RxLoaderManager.get(this);
             mStatsLoader = loaderManager.create("stats", internalFetchStats(), mStatsObserver);
             RxLoader<T> loader = loaderManager.create(
                     "details", internalFetchDetails(), mDetailsObserver);

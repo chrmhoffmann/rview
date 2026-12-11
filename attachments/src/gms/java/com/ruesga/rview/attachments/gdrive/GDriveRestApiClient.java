@@ -39,11 +39,11 @@ import com.ruesga.rview.attachments.misc.ExceptionHelper;
 import com.ruesga.rview.attachments.misc.OkHttpHelper;
 import com.ruesga.rview.attachments.preferences.Config;
 import com.ruesga.rview.attachments.preferences.Preferences;
+import com.ruesga.rview.rx.SafeObservable;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import io.reactivex.Observable;
-import me.tatarka.rxloader2.safe.SafeObservable;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;

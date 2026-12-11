@@ -30,9 +30,7 @@ dependencies {
     api "com.squareup.okhttp3:logging-interceptor:${libraries.okhttp3}"
     api "com.squareup.okio:okio:${libraries.okio}"
     api "com.github.jruesga:okhttp-digest:${libraries.okhttp_digest}@aar"
-    api "io.reactivex.rxjava3:rxjava:${libraries.rxjava}"
-    api "io.reactivex.rxjava3:rxandroid:${libraries.rxandroid}"
-    api "com.github.jruesga:rxloader:${libraries.rxloader2}"
+    api project(':rx')
     api "org.antlr:antlr-runtime:${libraries.antlrv3}"
 
     testImplementation "net.iharder:base64:${testLibraries.base64}"

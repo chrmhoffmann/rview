@@ -57,6 +57,11 @@ import com.ruesga.rview.misc.StringHelper;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.RxLoader;
+import com.ruesga.rview.rx.RxLoader2;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 import com.ruesga.rview.tasks.AsyncImageDiffProcessor;
 import com.ruesga.rview.widget.DiffView;
 
@@ -80,12 +85,6 @@ import androidx.fragment.app.Fragment;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader;
-import me.tatarka.rxloader2.RxLoader2;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 import okhttp3.ResponseBody;
 
 public class FileDiffViewerFragment extends Fragment implements EditDialogFragment.OnEditChanged {
@@ -476,7 +475,7 @@ public class FileDiffViewerFragment extends Fragment implements EditDialogFragme
             }
 
             // Fetch or join current loader
-            RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+            RxLoaderManager loaderManager = RxLoaderManager.get(this);
             mLoader = loaderManager.create("file-diff-" + hashCode(), fetchDiffs(), mObserver);
             mActionLoader = loaderManager.create(
                     "file-diff-action" + hashCode(), this::doAction, mActionObserver);

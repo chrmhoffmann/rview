@@ -34,6 +34,10 @@ import com.ruesga.rview.model.CustomFilter;
 import com.ruesga.rview.model.Repository;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.RxLoader;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -49,11 +53,6 @@ import androidx.preference.TwoStatePreference;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_ATTACHMENTS_CATEGORY;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_CI_CATEGORY;
@@ -277,7 +276,7 @@ public class AccountSettingsFragment extends PreferenceFragmentCompat
     private void configureNotifications() {
         // Fetch or join current loader
         if (mNotificationsSupportLoader == null) {
-            RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+            RxLoaderManager loaderManager = RxLoaderManager.get(this);
             mNotificationsSupportLoader = loaderManager.create(
                     checkNotificationsSupport(), mNotificationsSupportObserver);
         }

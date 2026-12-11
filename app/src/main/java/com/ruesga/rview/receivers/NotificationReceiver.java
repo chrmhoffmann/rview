@@ -34,13 +34,13 @@ import com.ruesga.rview.misc.NotificationsHelper;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.providers.NotificationEntity;
+import com.ruesga.rview.rx.SafeObservable;
 
 import androidx.core.app.RemoteInput;
 import io.reactivex.Observer;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public class NotificationReceiver extends BroadcastReceiver {
 

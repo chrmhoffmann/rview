@@ -59,6 +59,10 @@ import com.ruesga.rview.misc.StringHelper;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.RxLoader;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import org.apache.commons.io.FileUtils;
 
@@ -83,11 +87,6 @@ import androidx.fragment.app.Fragment;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
@@ -587,7 +586,7 @@ public class EditorFragment extends Fragment
             activity.getOptionsMenu().addHeaderView(mEditActionsBinding.getRoot());
 
             // Load the files
-            RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+            RxLoaderManager loaderManager = RxLoaderManager.get(this);
             mContentLoader = loaderManager.create("content", fetchContent(), mContentObserver);
             mPublishLoader = loaderManager.create("publish", publishEdit(), mPublishObserver);
             mCancelLoader = loaderManager.create("cancel", cancelEdit(), mCancelObserver);
@@ -621,7 +620,7 @@ public class EditorFragment extends Fragment
             }
         } else {
             // Viewer mode
-            RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+            RxLoaderManager loaderManager = RxLoaderManager.get(this);
             mContentLoader = loaderManager.create(
                     "local_content", fetchLocalContent(), mLocalContentObserver);
 

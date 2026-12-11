@@ -29,13 +29,13 @@ import com.ruesga.rview.misc.ExceptionHelper;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.Empty;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.util.List;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.JobIntentService;
-import me.tatarka.rxloader2.safe.Empty;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public class DeviceRegistrationService extends JobIntentService {
 

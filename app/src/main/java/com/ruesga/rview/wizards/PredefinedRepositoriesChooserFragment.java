@@ -20,6 +20,7 @@ import android.content.Intent;
 import com.ruesga.rview.R;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.model.Repository;
+import com.ruesga.rview.rx.SafeObservable;
 import com.ruesga.rview.wizard.choosers.ListChooserFragment;
 
 import java.util.ArrayList;
@@ -29,7 +30,6 @@ import java.util.Locale;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import io.reactivex.Observable;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public class PredefinedRepositoriesChooserFragment extends ListChooserFragment {
 

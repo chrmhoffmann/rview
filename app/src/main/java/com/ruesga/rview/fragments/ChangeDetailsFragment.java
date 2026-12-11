@@ -123,6 +123,13 @@ import com.ruesga.rview.model.Repository;
 import com.ruesga.rview.model.UnresolvedComment;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.Empty;
+import com.ruesga.rview.rx.RxLoader;
+import com.ruesga.rview.rx.RxLoader1;
+import com.ruesga.rview.rx.RxLoader2;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 import com.ruesga.rview.widget.AccountChipView;
 import com.ruesga.rview.widget.AccountChipView.OnAccountChipClickedListener;
 import com.ruesga.rview.widget.AccountChipView.OnAccountChipRemovedListener;
@@ -164,14 +171,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader;
-import me.tatarka.rxloader2.RxLoader1;
-import me.tatarka.rxloader2.RxLoader2;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.Empty;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 import static com.ruesga.rview.attachments.preferences.Constants.ATTACHMENT_PROVIDER_CHANGED_ACTION;
 import static com.ruesga.rview.misc.ModelHelper.mergeCommentsAndRobotComments;
@@ -1872,7 +1871,7 @@ public class ChangeDetailsFragment extends Fragment implements
             setupSwipeToRefresh();
 
             // Fetch or join current loader
-            RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+            RxLoaderManager loaderManager = RxLoaderManager.get(this);
             mChangeLoader = loaderManager.create("fetch", this::fetchChange, mChangeObserver);
             mStarredLoader = loaderManager.create("starred", this::starChange, mStarredObserver);
             mChangeEditMessageLoader = loaderManager.create(

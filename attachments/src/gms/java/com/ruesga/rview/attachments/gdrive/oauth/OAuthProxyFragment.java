@@ -44,6 +44,10 @@ import com.ruesga.rview.attachments.gdrive.GDriveRestApi;
 import com.ruesga.rview.attachments.gdrive.GDriveRestApiClient;
 import com.ruesga.rview.attachments.preferences.Constants;
 import com.ruesga.rview.attachments.preferences.Preferences;
+import com.ruesga.rview.rx.RxLoader;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -54,11 +58,6 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 @SuppressWarnings("deprecation")
 public class OAuthProxyFragment extends Fragment implements OnConnectionFailedListener {
@@ -188,7 +187,7 @@ public class OAuthProxyFragment extends Fragment implements OnConnectionFailedLi
     }
 
     private void createLoadersWithValidContext() {
-        RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+        RxLoaderManager loaderManager = RxLoaderManager.get(this);
         mOAuthFlowLoader = loaderManager.create(
                 "auth_flow", performOAuthFlow(), mOAuthFlowObserver);
     }

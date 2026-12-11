@@ -55,6 +55,10 @@ import com.ruesga.rview.misc.AndroidHelper;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.SerializationManager;
 import com.ruesga.rview.preferences.Constants;
+import com.ruesga.rview.rx.RxLoader1;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -66,11 +70,6 @@ import java.util.Map;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader1;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public class DownloadDialogFragment extends RevealDialogFragment {
 
@@ -229,7 +228,7 @@ public class DownloadDialogFragment extends RevealDialogFragment {
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+        RxLoaderManager loaderManager = RxLoaderManager.get(this);
         mRequestDownloadLoader = loaderManager.create(
                 "request_download", this::doRequestDownload, mRequestDownloadObserver);
         mDownloadLoader = loaderManager.create("download", this::doDownload, mDownloadObserver);

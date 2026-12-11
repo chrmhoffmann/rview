@@ -36,6 +36,10 @@ import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.SerializationManager;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.RxLoader;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -52,11 +56,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderManagerCompat;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public class ServerInfoDialogFragment extends RevealDialogFragment {
 
@@ -213,7 +212,7 @@ public class ServerInfoDialogFragment extends RevealDialogFragment {
         super.onActivityCreated(savedInstanceState);
         mAccount = Preferences.getAccount(getActivity());
 
-        RxLoaderManager loaderManager = RxLoaderManagerCompat.get(this);
+        RxLoaderManager loaderManager = RxLoaderManager.get(this);
         RxLoader<ServerVersion> requestServerVersionLoader = loaderManager.create(
                 "request_server_version", doRequestServerVersion(), mRequestServerVersionObserver);
         RxLoader<ServerInfo> requestServerInfoLoader = loaderManager.create(

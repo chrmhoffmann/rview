@@ -32,6 +32,10 @@ import com.ruesga.rview.gerrit.model.InitialChangeStatus;
 import com.ruesga.rview.misc.ActivityHelper;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.preferences.Preferences;
+import com.ruesga.rview.rx.RxLoader1;
+import com.ruesga.rview.rx.RxLoaderManager;
+import com.ruesga.rview.rx.RxLoaderObserver;
+import com.ruesga.rview.rx.SafeObservable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,10 +47,6 @@ import androidx.annotation.Nullable;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
-import me.tatarka.rxloader2.RxLoader1;
-import me.tatarka.rxloader2.RxLoaderManager;
-import me.tatarka.rxloader2.RxLoaderObserver;
-import me.tatarka.rxloader2.safe.SafeObservable;
 
 public class ChangeListByFilterFragment extends ChangeListFragment
         implements NewChangeDialogFragment.OnNewChangeRequestedListener {
