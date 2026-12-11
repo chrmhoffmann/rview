@@ -18,7 +18,9 @@ package com.ruesga.rview;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Build;
-import androidx.core.app.ActivityCompat;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
@@ -99,15 +101,22 @@ import static com.ruesga.rview.preferences.Constants.OTHER_ACCOUNTS_GROUP_BASE_I
 
 public class MainActivity extends ChangeListBaseActivity implements Reloadable {
 
-    private static final int REQUEST_NOTIFICATIONS_PERMISSION = 2000;
 
     // Just ask once per process
     private static boolean sNotificationsPermissionRequested = false;
 
+    private final ActivityResultLauncher<Intent> mWizardLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::onWizardResult);
+    private final ActivityResultLauncher<Intent> mAccountSettingsLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+                    this::onAccountSettingsResult);
+    // The notifications are just not shown if the user doesn't grant the permission
+    private final ActivityResultLauncher<String> mNotificationsPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+            });
+
     private static final String TAG = "MainActivity";
 
-    private static final int REQUEST_WIZARD = 1;
-    private static final int REQUEST_ACCOUNT_SETTINGS = 2;
 
     private static final int MESSAGE_NAVIGATE_TO = 0;
     private static final int MESSAGE_DELETE_ACCOUNT = 1;
@@ -368,56 +377,61 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         }
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_WIZARD) {
-            if (resultCode == RESULT_OK) {
-                // Save the account
-                Account newAccount = IntentCompat.getParcelableExtra(data,
-                        SetupAccountActivity.EXTRA_ACCOUNT, Account.class);
-                boolean accountExists = false;
-                for (Account account : mAccounts) {
-                    // Current account
-                    if (account.isSameAs(newAccount)) {
-                        accountExists = true;
-                        break;
-                    }
+    private void onWizardResult(ActivityResult result) {
+        if (result.getResultCode() == RESULT_OK) {
+            final Intent data = result.getData();
+            if (data == null) {
+                return;
+            }
+            // Save the account
+            Account newAccount = IntentCompat.getParcelableExtra(data,
+                    SetupAccountActivity.EXTRA_ACCOUNT, Account.class);
+            if (newAccount == null) {
+                return;
+            }
+            boolean accountExists = false;
+            for (Account account : mAccounts) {
+                // Current account
+                if (account.isSameAs(newAccount)) {
+                    accountExists = true;
+                    break;
                 }
+            }
 
-                if (!accountExists) {
-                    mAccount = newAccount;
-                    setAnalyticsAccount(mAccount);
-                    mAccounts = Preferences.addOrUpdateAccount(this, mAccount);
-                    Preferences.setAccount(this, mAccount);
-                    Formatter.refreshCachedPreferences(this);
-                    CacheHelper.createAccountCacheDir(this, mAccount);
-                    setupAccountUrlHandlingStatus(mAccount, true);
-                    NotificationsHelper.createNotificationChannel(this, mAccount);
-                    AnalyticsManagerImpl.instance().accountEvent(this, mAccount, true);
-                } else {
-                    showWarning(R.string.account_exists);
-                }
-
-                // Switch to the new account
-                performAccountSwitch();
+            if (!accountExists) {
+                mAccount = newAccount;
+                setAnalyticsAccount(mAccount);
+                mAccounts = Preferences.addOrUpdateAccount(this, mAccount);
+                Preferences.setAccount(this, mAccount);
+                Formatter.refreshCachedPreferences(this);
+                CacheHelper.createAccountCacheDir(this, mAccount);
+                setupAccountUrlHandlingStatus(mAccount, true);
+                NotificationsHelper.createNotificationChannel(this, mAccount);
+                AnalyticsManagerImpl.instance().accountEvent(this, mAccount, true);
             } else {
-                // If we don't have account, then close the activity.
-                // Otherwise, do nothing
-                if (Preferences.getAccount(this) == null) {
-                    finish();
-                }
+                showWarning(R.string.account_exists);
             }
-        } else if (requestCode == REQUEST_ACCOUNT_SETTINGS) {
-            // Refresh current view
-            mAccount = Preferences.getAccount(this);
-            setAnalyticsAccount(mAccount);
-            if (mModel.currentNavigationItemId == INVALID_ITEM) {
-                mModel.currentNavigationItemId = Preferences.getAccountHomePageId(this, mAccount);
+
+            // Switch to the new account
+            performAccountSwitch();
+        } else {
+            // If we don't have account, then close the activity.
+            // Otherwise, do nothing
+            if (Preferences.getAccount(this) == null) {
+                finish();
             }
-            Formatter.refreshCachedPreferences(this);
-            performNavigateTo();
         }
+    }
+
+    private void onAccountSettingsResult(ActivityResult result) {
+        // Refresh current view
+        mAccount = Preferences.getAccount(this);
+        setAnalyticsAccount(mAccount);
+        if (mModel.currentNavigationItemId == INVALID_ITEM) {
+            mModel.currentNavigationItemId = Preferences.getAccountHomePageId(this, mAccount);
+        }
+        Formatter.refreshCachedPreferences(this);
+        performNavigateTo();
     }
 
     @Override
@@ -505,9 +519,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                         != PackageManager.PERMISSION_GRANTED) {
             sNotificationsPermissionRequested = true;
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                    REQUEST_NOTIFICATIONS_PERMISSION);
+            mNotificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
     }
 
@@ -616,7 +628,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
             requestAccountDeletion(mAccount);
         } else if (itemId == R.id.menu_add_account) {
             Intent i = new Intent(this, SetupAccountActivity.class);
-            startActivityForResult(i, REQUEST_WIZARD);
+            mWizardLauncher.launch(i);
         } else if (itemId == R.id.menu_share) {
             String action = getString(R.string.action_share);
             String title = getString(R.string.share_app_title);
@@ -921,7 +933,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         mUiHandler.post(() -> {
             if (mAccount != null) {
                 Intent i = new Intent(MainActivity.this, AccountSettingsActivity.class);
-                startActivityForResult(i, REQUEST_ACCOUNT_SETTINGS);
+                mAccountSettingsLauncher.launch(i);
                 internalPerformShowAccount(false);
             }
         });
@@ -1059,7 +1071,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
     private boolean launchAddAccountIfNeeded() {
         if (mAccount == null) {
             Intent i = new Intent(this, SetupAccountActivity.class);
-            startActivityForResult(i, REQUEST_WIZARD);
+            mWizardLauncher.launch(i);
             return true;
         }
         return false;

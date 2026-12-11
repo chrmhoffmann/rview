@@ -71,6 +71,8 @@ import java.util.List;
 import java.util.Locale;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
@@ -223,6 +225,15 @@ public class SearchActivity extends AppCompatDelegateActivity {
 
     private List<String> mSuggestions;
 
+    private final ActivityResultLauncher<Intent> mSearchResultsLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == RESULT_OK) {
+                            // Directly finish this activity. The search data was used
+                            finish();
+                        }
+                    });
+
     private static final ServerVersion MIN_VERSION = new ServerVersion(
             String.valueOf(GerritApi.MIN_API_VERSION));
 
@@ -336,15 +347,6 @@ public class SearchActivity extends AppCompatDelegateActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(EXTRA_REVEALED, true);
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == ActivityHelper.LIST_RESULT_CODE && resultCode == RESULT_OK) {
-            // Directly finish this activity. The search data was used
-            finish();
-        }
     }
 
     private boolean performBackNavigation() {
@@ -557,7 +559,8 @@ public class SearchActivity extends AppCompatDelegateActivity {
         }
 
         // Open the activity
-        ActivityHelper.openChangeListByFilterActivity(this, null, filter, true, false);
+        mSearchResultsLauncher.launch(ActivityHelper.createChangeListByFilterIntent(
+                this, null, filter, true, false));
 
         // Persist history
         String history = mCurrentOption != Constants.SEARCH_MODE_CUSTOM

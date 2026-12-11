@@ -46,6 +46,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -76,6 +78,11 @@ import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_TOGGLE_TAGGED_
 
 public class AccountSettingsFragment extends PreferenceFragmentCompat
         implements OnPreferenceChangeListener, OnPreferenceClickListener {
+
+    // The notifications are just not shown if the user doesn't grant the permission
+    private final ActivityResultLauncher<String> mNotificationsPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+            });
 
     public static AccountSettingsFragment newInstance() {
         return new AccountSettingsFragment();
@@ -122,7 +129,7 @@ public class AccountSettingsFragment extends PreferenceFragmentCompat
                     && ContextCompat.checkSelfPermission(
                             getContext(), Manifest.permission.POST_NOTIFICATIONS)
                             != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 0);
+                mNotificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
             }
         }
         return true;

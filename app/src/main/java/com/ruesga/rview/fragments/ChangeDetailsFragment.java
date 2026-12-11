@@ -154,6 +154,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -217,7 +220,6 @@ public class ChangeDetailsFragment extends Fragment implements
             = Pattern.compile("(^|\\s)(\\(\\d+ (inline )?comment(s)?\\))$", Pattern.MULTILINE);
 
     private static final int DIFF_REQUEST_CODE = 99;
-    private static final int EDIT_REQUEST_CODE = 98;
 
     private static final int REQUEST_CODE_REBASE = 0;
     private static final int REQUEST_CODE_CHERRY_PICK = 1;
@@ -235,8 +237,6 @@ public class ChangeDetailsFragment extends Fragment implements
     private static final int REQUEST_CODE_TAGS = 97;
     private static final int REQUEST_CODE_URL_CHOOSER = 98;
 
-    private static final int REQUEST_ATTACHMENT_CAMERA = 1001;
-    private static final int REQUEST_ATTACHMENT_FILE = 1002;
 
     @Keep
     public static class ListModel {
@@ -1477,6 +1477,16 @@ public class ChangeDetailsFragment extends Fragment implements
         }
     };
 
+    // The results of the activities started by this fragment
+    private final ActivityResultLauncher<Intent> mDiffLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::onDiffResult);
+    private final ActivityResultLauncher<Intent> mEditLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::onEditResult);
+    private final ActivityResultLauncher<Intent> mCameraLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::onCameraResult);
+    private final ActivityResultLauncher<Intent> mFileLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::onFileResult);
+
     private BroadcastReceiver mAttachmentProviderChanged = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -1651,93 +1661,10 @@ public class ChangeDetailsFragment extends Fragment implements
         outState.putBoolean("hideTaggedMessages", mHideTaggedMessages);
         outState.putBoolean("hideCIMessages", mHideCIMessages);
         outState.putParcelableArrayList("attachments", mAttachments);
+        outState.putParcelable("camera_picture_uri", mCameraPictureUri);
         outState.putInt(Constants.EXTRA_EMPTY_STATE, mEmptyState.state);
     }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == DIFF_REQUEST_CODE && resultCode == Activity.RESULT_OK) {
-            if (data != null) {
-                // Current revision
-                String revisionId = data.getStringExtra(Constants.EXTRA_REVISION_ID);
-                if (revisionId != null && !revisionId.equals(mCurrentRevision)) {
-                    // Change to the current revision
-                    mCurrentRevision = revisionId;
-                    //noinspection ConstantConditions
-                    ((BaseActivity) getActivity()).setAnalyticsBase(mCurrentRevision);
-
-                    // Restore diff against to base
-                    mDiffAgainstRevision = null;
-                    forceRefresh();
-                    return;
-                }
-
-                // Diff against revision
-                String diffAgainst = resolveDiffAgainstRevision(
-                        data.getStringExtra(Constants.EXTRA_BASE));
-                boolean changed = (diffAgainst == null && mDiffAgainstRevision != null) ||
-                        (diffAgainst != null && mDiffAgainstRevision == null) ||
-                        (diffAgainst != null && !diffAgainst.equals(mDiffAgainstRevision));
-                if (changed) {
-                    // Change to the diff against revision revision
-                    if (diffAgainst != null && diffAgainst.equals(mCurrentRevision)) {
-                        mDiffAgainstRevision = null;
-                    } else {
-                        mDiffAgainstRevision = diffAgainst;
-                    }
-                    forceRefresh();
-                    return;
-                }
-
-                // Drafts changed
-                boolean dataChanged = data.getBooleanExtra(Constants.EXTRA_DATA_CHANGED, false);
-                if (dataChanged) {
-                    // Refresh drafts comments
-                    performDraftsRefresh();
-                }
-            }
-        } else if (requestCode == EDIT_REQUEST_CODE) {
-            // Remove the cache, in case the user request to enter again in edit mode
-            CacheHelper.removeAccountDiffCacheDir(getContext());
-
-            // If the user publish the edit, then reload the whole change
-            if (resultCode == Activity.RESULT_OK) {
-                mCurrentRevision = mDiffAgainstRevision = null;
-                //noinspection ConstantConditions
-                ((BaseActivity) getActivity()).setAnalyticsBase(mCurrentRevision);
-                forceRefresh();
-            }
-        } else if (requestCode == REQUEST_ATTACHMENT_CAMERA && resultCode == Activity.RESULT_OK) {
-            if (mCameraPictureUri != null) {
-                //noinspection ConstantConditions
-                File imageFile = new File(mCameraPictureUri.getPath());
-                Attachment attachment = new Attachment();
-                attachment.mLocalUri = mCameraPictureUri;
-                attachment.mName = StringHelper.getFileNameWithoutExtension(imageFile);
-                attachment.mSize = imageFile.length();
-                attachment.mMimeType = StringHelper.getMimeType(imageFile);
-                addPendingAttachments(attachment);
-                mCameraPictureUri = null;
-            }
-        } else if (requestCode == REQUEST_ATTACHMENT_FILE && resultCode == Activity.RESULT_OK) {
-            if (data.getData() != null) {
-                ContentResolver cr = getContext().getContentResolver();
-                try (Cursor c = cr.query(data.getData(), null, null, null, null)) {
-                    if (c != null) {
-                        c.moveToFirst();
-                        Attachment attachment = new Attachment();
-                        attachment.mLocalUri = data.getData();
-                        attachment.mName = StringHelper.getFileNameWithoutExtension(
-                                new File(c.getString(
-                                        c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME))));
-                        attachment.mSize = c.getLong(c.getColumnIndexOrThrow(OpenableColumns.SIZE));
-                        attachment.mMimeType = cr.getType(attachment.mLocalUri);
-                        addPendingAttachments(attachment);
-                    }
-                }
-            }
-        }
-    }
 
     private void startLoadersWithValidContext(Bundle savedInstanceState) {
         if (getActivity() == null) {
@@ -1775,6 +1702,8 @@ public class ChangeDetailsFragment extends Fragment implements
                 if (attachments != null) {
                     mAttachments.addAll(attachments);
                 }
+                mCameraPictureUri = BundleCompat.getParcelable(
+                        savedInstanceState, "camera_picture_uri", Uri.class);
             }
 
             Repository repo = null;
@@ -1925,6 +1854,106 @@ public class ChangeDetailsFragment extends Fragment implements
         }
         mDialog = null;
         AndroidHelper.unregisterLocalReceiver(requireContext(), mAttachmentProviderChanged);
+    }
+
+    private void onDiffResult(ActivityResult result) {
+        if (result.getResultCode() != Activity.RESULT_OK) {
+            return;
+        }
+        final Intent data = result.getData();
+        if (data != null) {
+            // Current revision
+            String revisionId = data.getStringExtra(Constants.EXTRA_REVISION_ID);
+            if (revisionId != null && !revisionId.equals(mCurrentRevision)) {
+                // Change to the current revision
+                mCurrentRevision = revisionId;
+                //noinspection ConstantConditions
+                ((BaseActivity) getActivity()).setAnalyticsBase(mCurrentRevision);
+
+                // Restore diff against to base
+                mDiffAgainstRevision = null;
+                forceRefresh();
+                return;
+            }
+
+            // Diff against revision
+            String diffAgainst = resolveDiffAgainstRevision(
+                    data.getStringExtra(Constants.EXTRA_BASE));
+            boolean changed = (diffAgainst == null && mDiffAgainstRevision != null) ||
+                    (diffAgainst != null && mDiffAgainstRevision == null) ||
+                    (diffAgainst != null && !diffAgainst.equals(mDiffAgainstRevision));
+            if (changed) {
+                // Change to the diff against revision revision
+                if (diffAgainst != null && diffAgainst.equals(mCurrentRevision)) {
+                    mDiffAgainstRevision = null;
+                } else {
+                    mDiffAgainstRevision = diffAgainst;
+                }
+                forceRefresh();
+                return;
+            }
+
+            // Drafts changed
+            boolean dataChanged = data.getBooleanExtra(Constants.EXTRA_DATA_CHANGED, false);
+            if (dataChanged) {
+                // Refresh drafts comments
+                performDraftsRefresh();
+            }
+        }
+    }
+
+    private void onEditResult(ActivityResult result) {
+        final int resultCode = result.getResultCode();
+        // Remove the cache, in case the user request to enter again in edit mode
+        CacheHelper.removeAccountDiffCacheDir(getContext());
+
+        // If the user publish the edit, then reload the whole change
+        if (resultCode == Activity.RESULT_OK) {
+            mCurrentRevision = mDiffAgainstRevision = null;
+            //noinspection ConstantConditions
+            ((BaseActivity) getActivity()).setAnalyticsBase(mCurrentRevision);
+            forceRefresh();
+        }
+    }
+
+    private void onCameraResult(ActivityResult result) {
+        if (result.getResultCode() != Activity.RESULT_OK) {
+            return;
+        }
+        if (mCameraPictureUri != null) {
+            //noinspection ConstantConditions
+            File imageFile = new File(mCameraPictureUri.getPath());
+            Attachment attachment = new Attachment();
+            attachment.mLocalUri = mCameraPictureUri;
+            attachment.mName = StringHelper.getFileNameWithoutExtension(imageFile);
+            attachment.mSize = imageFile.length();
+            attachment.mMimeType = StringHelper.getMimeType(imageFile);
+            addPendingAttachments(attachment);
+            mCameraPictureUri = null;
+        }
+    }
+
+    @SuppressWarnings("ConstantConditions")
+    private void onFileResult(ActivityResult result) {
+        final Intent data = result.getData();
+        if (result.getResultCode() != Activity.RESULT_OK || data == null) {
+            return;
+        }
+        if (data.getData() != null) {
+            ContentResolver cr = getContext().getContentResolver();
+            try (Cursor c = cr.query(data.getData(), null, null, null, null)) {
+                if (c != null && c.moveToFirst()) {
+                    Attachment attachment = new Attachment();
+                    attachment.mLocalUri = data.getData();
+                    attachment.mName = StringHelper.getFileNameWithoutExtension(
+                            new File(c.getString(
+                                    c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME))));
+                    attachment.mSize = c.getLong(c.getColumnIndexOrThrow(OpenableColumns.SIZE));
+                    attachment.mMimeType = cr.getType(attachment.mLocalUri);
+                    addPendingAttachments(attachment);
+                }
+            }
+        }
     }
 
     private void updatePatchSetInfo(DataResponse response) {
@@ -2549,8 +2578,9 @@ public class ChangeDetailsFragment extends Fragment implements
         String current = String.valueOf(mResponse.mChange.revisions.get(mCurrentRevision).number);
 
         ArrayList<String> files = new ArrayList<>(mResponse.mFiles.keySet());
-        ActivityHelper.openDiffViewerActivity(this, mResponse.mChange, files, mResponse.mFiles,
-                mCurrentRevision, base, current, file, null, DIFF_REQUEST_CODE);
+        mDiffLauncher.launch(ActivityHelper.getOpenDiffViewerActivityIntent(requireContext(),
+                mResponse.mChange, files, mResponse.mFiles, mCurrentRevision, base, current, file,
+                null, DIFF_REQUEST_CODE));
     }
 
     private void performNavigateToComment(CommentInfo comment) {
@@ -2573,8 +2603,9 @@ public class ChangeDetailsFragment extends Fragment implements
             }
         }
 
-        ActivityHelper.openDiffViewerActivity(this, mResponse.mChange, null, null,
-                revision, base, current, comment.path, comment.id, DIFF_REQUEST_CODE);
+        mDiffLauncher.launch(ActivityHelper.getOpenDiffViewerActivityIntent(requireContext(),
+                mResponse.mChange, null, null, revision, base, current, comment.path, comment.id,
+                DIFF_REQUEST_CODE));
 
     }
 
@@ -2653,9 +2684,9 @@ public class ChangeDetailsFragment extends Fragment implements
 
     private void showEditChangeActivity() {
         if (!isLocked()) {
-            ActivityHelper.editChange(this,
-                    mResponse.mChange.legacyChangeId, mResponse.mChange.changeId, mCurrentRevision,
-                    EDIT_REQUEST_CODE);
+            mEditLauncher.launch(ActivityHelper.createEditChangeIntent(requireContext(),
+                    mResponse.mChange.legacyChangeId, mResponse.mChange.changeId,
+                    mCurrentRevision));
         }
     }
 
@@ -2925,7 +2956,7 @@ public class ChangeDetailsFragment extends Fragment implements
                     return;
                 }
                 mCameraPictureUri = IntentCompat.getParcelableExtra(i, MediaStore.EXTRA_OUTPUT, Uri.class);
-                startActivityForResult(i, REQUEST_ATTACHMENT_CAMERA);
+                mCameraLauncher.launch(i);
                 break;
 
             case "media":
@@ -2953,8 +2984,8 @@ public class ChangeDetailsFragment extends Fragment implements
                     i.addCategory(Intent.CATEGORY_OPENABLE);
                 }
                 i.setType("*/*");
-                startActivityForResult(Intent.createChooser(i,
-                        getString(R.string.file_chooser_dialog_title)), REQUEST_ATTACHMENT_FILE);
+                mFileLauncher.launch(Intent.createChooser(i,
+                        getString(R.string.file_chooser_dialog_title)));
                 break;
 
             case "code":

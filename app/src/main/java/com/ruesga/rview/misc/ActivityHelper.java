@@ -74,8 +74,6 @@ import androidx.fragment.app.Fragment;
 
 public class ActivityHelper {
 
-    public static final int LIST_RESULT_CODE = 100;
-
     public static void openUriInCustomTabs(Activity activity, String uri) {
         openUriInCustomTabs(activity, Uri.parse(uri), false);
     }
@@ -326,14 +324,14 @@ public class ActivityHelper {
         context.startActivity(intent);
     }
 
-    public static void editChange( Fragment fragment, int legacyChangeId,
-            String changeId, String revisionId, int requestCode) {
-        Intent intent = new Intent(fragment.getContext(), EditorActivity.class);
+    public static Intent createEditChangeIntent(Context context, int legacyChangeId,
+            String changeId, String revisionId) {
+        Intent intent = new Intent(context, EditorActivity.class);
         intent.putExtra(Constants.EXTRA_CHANGE_ID, changeId);
         intent.putExtra(Constants.EXTRA_LEGACY_CHANGE_ID, legacyChangeId);
         intent.putExtra(Constants.EXTRA_REVISION_ID, revisionId);
         intent.putExtra(Constants.EXTRA_HAS_PARENT, true);
-        fragment.startActivityForResult(intent, requestCode);
+        return intent;
     }
 
     public static void viewChangeFile(Fragment fragment, int legacyChangeId,
@@ -349,9 +347,9 @@ public class ActivityHelper {
         fragment.startActivity(intent);
     }
 
-    public static void openChangeListByFilterActivity(Activity activity, String title,
+    public static Intent createChangeListByFilterIntent(Context context, String title,
             ChangeQuery filter, boolean dirty, boolean clearStack) {
-        Intent intent = new Intent(activity, ChangeListByFilterActivity.class);
+        Intent intent = new Intent(context, ChangeListByFilterActivity.class);
         if (clearStack) {
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         } else {
@@ -360,7 +358,13 @@ public class ActivityHelper {
         intent.putExtra(Constants.EXTRA_TITLE, title);
         intent.putExtra(Constants.EXTRA_FILTER, filter.toString());
         intent.putExtra(Constants.EXTRA_DIRTY, dirty);
-        activity.startActivityForResult(intent, LIST_RESULT_CODE);
+        return intent;
+    }
+
+    public static void openChangeListByFilterActivity(Activity activity, String title,
+            ChangeQuery filter, boolean dirty, boolean clearStack) {
+        activity.startActivity(
+                createChangeListByFilterIntent(activity, title, filter, dirty, clearStack));
     }
 
     public static void openRelatedChangesActivity(
@@ -401,23 +405,7 @@ public class ActivityHelper {
         ctx.startActivity(intent);
     }
 
-    public static void openDiffViewerActivity(Fragment fragment, ChangeInfo change,
-            ArrayList<String> files, Map<String, FileInfo> info, String revisionId, String base, String current,
-            String file, String comment, int requestCode) {
-        Intent intent = getOpenDiffViewerActivityIntent(fragment.getContext(), change, files, info,
-                revisionId, base, current, file, comment, requestCode);
-        fragment.startActivityForResult(intent, requestCode);
-    }
-
-    public static void openDiffViewerActivity(Activity activity, ChangeInfo change,
-            ArrayList<String> files, Map<String, FileInfo> info, String revisionId, String base, String current,
-            String file, String comment, int requestCode) {
-        Intent intent = getOpenDiffViewerActivityIntent(activity, change, files, info,
-                revisionId, base, current, file, comment, requestCode);
-        activity.startActivityForResult(intent, requestCode);
-    }
-
-    private static Intent getOpenDiffViewerActivityIntent(Context context, ChangeInfo change,
+    public static Intent getOpenDiffViewerActivityIntent(Context context, ChangeInfo change,
             ArrayList<String> files, Map<String, FileInfo> info, String revisionId, String base, String current,
             String file, String comment, int requestCode) {
         Intent intent = new Intent(context, DiffViewerActivity.class);

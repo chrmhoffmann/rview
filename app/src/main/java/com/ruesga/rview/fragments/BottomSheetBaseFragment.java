@@ -42,6 +42,8 @@ import com.ruesga.rview.misc.ViewHelper;
 import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent;
 import net.yslibrary.android.keyboardvisibilityevent.Unregistrar;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -52,12 +54,15 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.databinding.DataBindingUtil;
+import java.util.Map;
 
 public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment {
 
+    private final ActivityResultLauncher<String[]> mPermissionsLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), this::onPermissionsResult);
+
     public static final String TAG = "BottomSheetBaseFragment";
 
-    private static final int REQUEST_PERMISSIONS = 101;
 
     @Keep
     @SuppressWarnings("unused")
@@ -204,7 +209,7 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
                                         - mBinding.toolbar.getHeight());
                         inflateContent(mBinding.content);
                         onContentLayoutChanged(mBinding.content);
-                        requestPermissionsIfNeeded(REQUEST_PERMISSIONS);
+                        requestPermissionsIfNeeded();
                     } else {
                         dismiss();
                     }
@@ -226,13 +231,13 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
     }
 
     void requestPermissions() {
-        requestPermissionsIfNeeded(REQUEST_PERMISSIONS);
+        requestPermissionsIfNeeded();
     }
 
     protected void forceRequestPermissions() {
         String[] permissions = requiredPermissions();
         if (permissions != null && permissions.length > 0) {
-            requestPermissions(permissions, REQUEST_PERMISSIONS);
+            mPermissionsLauncher.launch(permissions);
         }
     }
 
@@ -242,7 +247,7 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
         }
     }
 
-    private void requestPermissionsIfNeeded(int requestCode) {
+    private void requestPermissionsIfNeeded() {
         String[] permissions = requiredPermissions();
         if (permissions != null && permissions.length > 0 && getActivity() != null) {
             int granted = 0;
@@ -254,7 +259,7 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
             }
             if (granted < permissions.length && (granted == 0 || !allowPartialPermissions())) {
                 onLoading();
-                requestPermissions(permissions, requestCode);
+                mPermissionsLauncher.launch(permissions);
                 return;
             }
         }
@@ -263,40 +268,40 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
         onContentReady();
     }
 
-    @Override
-    public final void onRequestPermissionsResult(
-            int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        if (requestCode == REQUEST_PERMISSIONS) {
-            int granted = 0;
-            if (grantResults.length > 0) {
-                for (int permissionGrant : grantResults) {
-                    if (permissionGrant == PackageManager.PERMISSION_GRANTED) {
+    private void onPermissionsResult(Map<String, Boolean> results) {
+        if (getActivity() == null) {
+            return;
+        }
+        int granted = 0;
+        if (!results.isEmpty()) {
+            for (Boolean permissionGranted : results.values()) {
+                if (Boolean.TRUE.equals(permissionGranted)) {
+                    granted++;
+                }
+            }
+            if (granted == 0 || (granted < results.size() && !allowPartialPermissions())) {
+                onPermissionDenied();
+                return;
+            }
+        } else {
+            // The request was cancelled. Check what the user granted before
+            String[] required = requiredPermissions();
+            if (required != null && required.length > 0 && getActivity() != null) {
+                for (String permission : required) {
+                    if (ContextCompat.checkSelfPermission(getActivity(), permission)
+                            == PackageManager.PERMISSION_GRANTED) {
                         granted++;
                     }
                 }
-                if (granted == 0 || (granted < grantResults.length && !allowPartialPermissions())) {
+                if (granted == 0 || (granted < required.length && !allowPartialPermissions())) {
                     onPermissionDenied();
                     return;
                 }
-            } else {
-                String[] required = requiredPermissions();
-                if (required != null && required.length > 0 && getActivity() != null) {
-                    for (String permission : required) {
-                        if (ContextCompat.checkSelfPermission(getActivity(), permission)
-                                == PackageManager.PERMISSION_GRANTED) {
-                            granted++;
-                        }
-                    }
-                    if (granted == 0 || (granted < required.length && !allowPartialPermissions())) {
-                        onPermissionDenied();
-                        return;
-                    }
-                }
             }
-
-            // Permissions granted
-            onContentReady();
         }
+
+        // Permissions granted
+        onContentReady();
     }
 
     private void adjustContentHeight() {

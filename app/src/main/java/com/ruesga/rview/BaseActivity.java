@@ -49,8 +49,6 @@ import com.ruesga.rview.widget.PagerControllerLayout.PagerControllerAdapter;
 import com.ruesga.rview.widget.ScrollAwareFloatingActionButtonBehavior;
 import com.ruesga.rview.wizards.AuthorizationAccountSetupActivity;
 
-import java.util.List;
-
 import javax.net.ssl.SSLException;
 
 import androidx.activity.OnBackPressedCallback;
@@ -674,18 +672,6 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
 
     public DrawerNavigationView getOptionsMenu() {
         return getContentBinding().drawerOptionsView;
-    }
-
-    @Override
-    public void onRequestPermissionsResult(
-            int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        List<Fragment> fragments = getSupportFragmentManager().getFragments();
-        if (fragments != null) {
-            for (Fragment fragment : fragments) {
-                fragment.onRequestPermissionsResult(requestCode, permissions, grantResults);
-            }
-        }
     }
 
     public void setSafeActionBarTitle(String title, String subtitle) {
