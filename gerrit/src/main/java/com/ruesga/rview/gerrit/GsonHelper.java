@@ -16,6 +16,7 @@
 package com.ruesga.rview.gerrit;
 
 import com.google.gson.GsonBuilder;
+import com.google.gson.Strictness;
 import com.ruesga.rview.gerrit.adapters.GerritApprovalInfoAdapter;
 import com.ruesga.rview.gerrit.adapters.GerritBas64Adapter;
 import com.ruesga.rview.gerrit.adapters.GerritChangeMessageInfoAdapter;
@@ -39,7 +40,7 @@ public class GsonHelper {
                 .registerTypeAdapter(ApprovalInfo.class, new GerritApprovalInfoAdapter())
                 .registerTypeAdapterFactory(new GerritChangeMessageInfoAdapter())
                 .registerTypeAdapter(Base64Data.class, new GerritBas64Adapter(abstractionLayer))
-                .setLenient();
+                .setStrictness(Strictness.LENIENT);
         if (nonExecutable) {
             builder.generateNonExecutableJson();
         }
