@@ -60,8 +60,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.MenuProvider;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import io.reactivex.Observable;
@@ -245,15 +247,12 @@ public class NotificationsFragment extends Fragment {
     private Handler mUiHandler;
     private Account mAccount;
 
-    private boolean mMenuInflated = false;
-
     private AlertDialog mDialog;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mUiHandler = new Handler(Looper.getMainLooper());
-        setHasOptionsMenu(true);
     }
 
     @Nullable
@@ -275,6 +274,46 @@ public class NotificationsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                inflater.inflate(R.menu.notification_options, menu);
+            }
+
+            @Override
+            public void onPrepareMenu(@NonNull Menu menu) {
+                MenuItem markAsRead = menu.findItem(R.id.menu_mark_as_read);
+                if (markAsRead != null) {
+                    markAsRead.setVisible(mAdapter != null && mAdapter.hasUnreadNotifications());
+                }
+                MenuItem deleteAll = menu.findItem(R.id.menu_delete_all);
+                if (deleteAll != null) {
+                    deleteAll.setVisible(mAdapter != null && mAdapter.getItemCount() > 0);
+                }
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                final int itemId = item.getItemId();
+                if (itemId == R.id.menu_mark_as_read) {
+                    performMarkAsReadAccountNotifications();
+                    return true;
+                } else if (itemId == R.id.menu_delete_all) {
+                    //noinspection ConstantConditions
+                    mDialog = new AlertDialog.Builder(getActivity())
+                            .setTitle(R.string.account_notifications_delete_title)
+                            .setMessage(R.string.account_notifications_delete_message)
+                            .setPositiveButton(R.string.action_yes,
+                                    (dialog, which) -> performDeleteAccountNotifications())
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .setOnDismissListener(dialogInterface -> mDialog = null)
+                            .create();
+                    mDialog.show();
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
         startLoadersWithValidContext(savedInstanceState);
     }
 
@@ -387,47 +426,6 @@ public class NotificationsFragment extends Fragment {
                 })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread());
-    }
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        if (!mMenuInflated) {
-            inflater.inflate(R.menu.notification_options, menu);
-            mMenuInflated = true;
-        }
-    }
-
-    @Override
-    public void onPrepareOptionsMenu(Menu menu) {
-        menu.findItem(R.id.menu_mark_as_read).setVisible(
-                mAdapter != null && mAdapter.hasUnreadNotifications());
-        menu.findItem(R.id.menu_delete_all).setVisible(
-                mAdapter != null && mAdapter.getItemCount() > 0);
-        super.onPrepareOptionsMenu(menu);
-    }
-
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        final int itemId = item.getItemId();
-        if (itemId == R.id.menu_mark_as_read) {
-            performMarkAsReadAccountNotifications();
-            return true;
-        } else if (itemId == R.id.menu_delete_all) {
-            //noinspection ConstantConditions
-            mDialog = new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.account_notifications_delete_title)
-                    .setMessage(R.string.account_notifications_delete_message)
-                    .setPositiveButton(R.string.action_yes,
-                            (dialog, which) -> performDeleteAccountNotifications())
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setOnDismissListener(dialogInterface -> mDialog = null)
-                    .create();
-            mDialog.show();
-            return true;
-        } else {
-            return super.onOptionsItemSelected(item);
-        }
     }
 
     private void performMarkAsReadAccountNotifications() {

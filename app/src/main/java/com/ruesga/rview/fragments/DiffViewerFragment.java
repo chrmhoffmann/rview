@@ -77,10 +77,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.ListPopupWindow;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.MenuProvider;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.core.os.BundleCompat;
+import androidx.lifecycle.Lifecycle;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -421,8 +423,6 @@ public class DiffViewerFragment extends Fragment
             mShowBlameA = false;
             mShowBlameB = false;
         }
-
-        setHasOptionsMenu(true);
     }
 
     @Nullable
@@ -437,6 +437,23 @@ public class DiffViewerFragment extends Fragment
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                inflater.inflate(R.menu.diff_options, menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                if (item.getItemId() == R.id.menu_diff_options) {
+                    openOptionsMenu();
+                    //noinspection ConstantConditions
+                    AndroidHelper.hideSoftKeyboard(getContext(), getActivity().getWindow());
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
         try {
             // Deserialize the change
@@ -560,22 +577,6 @@ public class DiffViewerFragment extends Fragment
         if (mBinding != null) {
             mBinding.unbind();
         }
-    }
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.diff_options, menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        final int itemId = item.getItemId();
-        if (itemId == R.id.menu_diff_options) {
-            openOptionsMenu();
-            //noinspection ConstantConditions
-            AndroidHelper.hideSoftKeyboard(getContext(), getActivity().getWindow());
-        }
-        return false;
     }
 
     @Override

@@ -83,8 +83,10 @@ import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.ListPopupWindow;
+import androidx.core.view.MenuProvider;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -494,8 +496,6 @@ public class EditorFragment extends Fragment
         mFile = state.getString(Constants.EXTRA_FILE);
         mContentFile = state.getString(Constants.EXTRA_CONTENT_FILE);
         mReadOnly = state.getBoolean(Constants.EXTRA_READ_ONLY, false);
-
-        setHasOptionsMenu(true);
     }
 
     @Nullable
@@ -515,6 +515,23 @@ public class EditorFragment extends Fragment
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                inflater.inflate(R.menu.edit_options, menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                if (item.getItemId() == R.id.menu_edit_options) {
+                    openOptionsMenu();
+                    //noinspection ConstantConditions
+                    AndroidHelper.hideSoftKeyboard(getContext(), getActivity().getWindow());
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
         startLoadersWithValidContext(savedInstanceState);
     }
 
@@ -627,22 +644,6 @@ public class EditorFragment extends Fragment
             updateModel();
             requestFileContent();
         }
-    }
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.edit_options, menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        final int itemId = item.getItemId();
-        if (itemId == R.id.menu_edit_options) {
-            openOptionsMenu();
-            //noinspection ConstantConditions
-            AndroidHelper.hideSoftKeyboard(getContext(), getActivity().getWindow());
-        }
-        return false;
     }
 
     private void openOptionsMenu() {

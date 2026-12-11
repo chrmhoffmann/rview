@@ -35,7 +35,9 @@ import java.util.ArrayList;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 
 public class DashboardFragment extends PageableFragment {
 
@@ -66,27 +68,6 @@ public class DashboardFragment extends PageableFragment {
         arguments.putString(Constants.EXTRA_DASHBOARD, args.get(0));
         fragment.setArguments(arguments);
         return fragment;
-    }
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setHasOptionsMenu(getArguments() == null ||
-                !getArguments().containsKey(Constants.EXTRA_DASHBOARD));
-    }
-
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.dashboard_menu, menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.menu_dashboard) {
-            showDashboardChooserDialog();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     @Override
@@ -141,6 +122,24 @@ public class DashboardFragment extends PageableFragment {
 
         onDashboardSelected(mDashboard);
         super.onViewCreated(view, savedInstanceState);
+
+        if (getArguments() == null || !getArguments().containsKey(Constants.EXTRA_DASHBOARD)) {
+            requireActivity().addMenuProvider(new MenuProvider() {
+                @Override
+                public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                    inflater.inflate(R.menu.dashboard_menu, menu);
+                }
+
+                @Override
+                public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                    if (item.getItemId() == R.id.menu_dashboard) {
+                        showDashboardChooserDialog();
+                        return true;
+                    }
+                    return false;
+                }
+            }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+        }
     }
 
     @Override

@@ -20,6 +20,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.View;
 
 import com.ruesga.rview.BaseActivity;
 import com.ruesga.rview.R;
@@ -43,7 +44,10 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.MenuProvider;
+import androidx.lifecycle.Lifecycle;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -106,25 +110,26 @@ public class ChangeListByFilterFragment extends ChangeListFragment
     }
 
     @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        //noinspection ConstantConditions
-        setHasOptionsMenu(getArguments().getBoolean(EXTRA_HAS_SEARCH, false));
-    }
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        if (getArguments() != null && getArguments().getBoolean(EXTRA_HAS_SEARCH, false)) {
+            requireActivity().addMenuProvider(new MenuProvider() {
+                @Override
+                public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                    inflater.inflate(R.menu.search, menu);
+                }
 
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.search, menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.menu_search) {
-            // Show search fragment
-            ActivityHelper.openSearchActivity(getActivity());
-            return true;
+                @Override
+                public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                    if (item.getItemId() == R.id.menu_search) {
+                        // Show search fragment
+                        ActivityHelper.openSearchActivity(getActivity());
+                        return true;
+                    }
+                    return false;
+                }
+            }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
         }
-        return super.onOptionsItemSelected(item);
     }
 
     void setupLoaders(RxLoaderManager loaderManager) {
