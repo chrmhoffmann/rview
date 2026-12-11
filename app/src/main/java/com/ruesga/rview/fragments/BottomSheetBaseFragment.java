@@ -217,17 +217,33 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
         requestPermissionsIfNeeded(REQUEST_PERMISSIONS);
     }
 
-    private void requestPermissionsIfNeeded(int requestCode) {
+    protected void forceRequestPermissions() {
         String[] permissions = requiredPermissions();
         if (permissions != null && permissions.length > 0) {
+            requestPermissions(permissions, REQUEST_PERMISSIONS);
+        }
+    }
+
+    protected void updateActionDrawable() {
+        if (mBinding != null) {
+            mBinding.setActionDrawable(getActionResId());
+        }
+    }
+
+    private void requestPermissionsIfNeeded(int requestCode) {
+        String[] permissions = requiredPermissions();
+        if (permissions != null && permissions.length > 0 && getActivity() != null) {
+            int granted = 0;
             for (String permission : permissions) {
-                //noinspection ConstantConditions
                 if (ContextCompat.checkSelfPermission(getActivity(), permission)
-                        != PackageManager.PERMISSION_GRANTED) {
-                    onLoading();
-                    requestPermissions(permissions, requestCode);
-                    return;
+                        == PackageManager.PERMISSION_GRANTED) {
+                    granted++;
                 }
+            }
+            if (granted < permissions.length && (granted == 0 || !allowPartialPermissions())) {
+                onLoading();
+                requestPermissions(permissions, requestCode);
+                return;
             }
         }
 
@@ -239,10 +255,30 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
     public final void onRequestPermissionsResult(
             int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == REQUEST_PERMISSIONS) {
-            for (int permissionGrant : grantResults) {
-                if (permissionGrant != PackageManager.PERMISSION_GRANTED) {
+            int granted = 0;
+            if (grantResults.length > 0) {
+                for (int permissionGrant : grantResults) {
+                    if (permissionGrant == PackageManager.PERMISSION_GRANTED) {
+                        granted++;
+                    }
+                }
+                if (granted == 0 || (granted < grantResults.length && !allowPartialPermissions())) {
                     onPermissionDenied();
                     return;
+                }
+            } else {
+                String[] required = requiredPermissions();
+                if (required != null && required.length > 0 && getActivity() != null) {
+                    for (String permission : required) {
+                        if (ContextCompat.checkSelfPermission(getActivity(), permission)
+                                == PackageManager.PERMISSION_GRANTED) {
+                            granted++;
+                        }
+                    }
+                    if (granted == 0 || (granted < required.length && !allowPartialPermissions())) {
+                        onPermissionDenied();
+                        return;
+                    }
                 }
             }
 
@@ -296,6 +332,10 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
 
     public String[] requiredPermissions() {
         return null;
+    }
+
+    public boolean allowPartialPermissions() {
+        return false;
     }
 
     public void onContentLayoutChanged(ViewGroup parent) {

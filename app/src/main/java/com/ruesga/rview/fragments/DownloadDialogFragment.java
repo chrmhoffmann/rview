@@ -15,13 +15,11 @@
  */
 package com.ruesga.rview.fragments;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -33,10 +31,8 @@ import android.widget.ListPopupWindow;
 import android.widget.Toast;
 
 import androidx.annotation.Keep;
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 import androidx.core.net.ConnectivityManagerCompat;
 import androidx.databinding.DataBindingUtil;
 
@@ -75,16 +71,12 @@ public class DownloadDialogFragment extends RevealDialogFragment {
 
     public static final String TAG = "DownloadDialogFragment";
 
-    private static final int REQUEST_DOWNLOAD_PATCH_FILE_BASE64_PERMISSION = 101;
-    private static final int REQUEST_DOWNLOAD_PATCH_FILE_ZIP_PERMISSION = 102;
-    private static final int REQUEST_DOWNLOAD_ARCHIVE_TGZ_PERMISSION = 110;
-    private static final int REQUEST_DOWNLOAD_ARCHIVE_TAR_PERMISSION = 111;
-    private static final int REQUEST_DOWNLOAD_ARCHIVE_TBZ2_PERMISSION = 112;
-    private static final int REQUEST_DOWNLOAD_ARCHIVE_TXZ_PERMISSION = 113;
-    private static final String[] STORAGE_PERMISSIONS  = {
-            "android.permission.READ_EXTERNAL_STORAGE",
-            "android.permission.WRITE_EXTERNAL_STORAGE"
-    };
+    private static final int REQUEST_DOWNLOAD_PATCH_FILE_BASE64 = 101;
+    private static final int REQUEST_DOWNLOAD_PATCH_FILE_ZIP = 102;
+    private static final int REQUEST_DOWNLOAD_ARCHIVE_TGZ = 110;
+    private static final int REQUEST_DOWNLOAD_ARCHIVE_TAR = 111;
+    private static final int REQUEST_DOWNLOAD_ARCHIVE_TBZ2 = 112;
+    private static final int REQUEST_DOWNLOAD_ARCHIVE_TXZ = 113;
 
     private static class Request {
         private int mStatus;
@@ -102,7 +94,7 @@ public class DownloadDialogFragment extends RevealDialogFragment {
         public void onNext(Request request) {
             switch (request.mStatus) {
                 case 0: // Ready
-                    requestPermissionsOrDownload(request.mRequestCode);
+                    performDownload(request.mRequestCode);
                     break;
                 case 1: // No network available
                 case 2: // Metered network
@@ -259,22 +251,22 @@ public class DownloadDialogFragment extends RevealDialogFragment {
     @SuppressWarnings("WeakerAccess")
     public void performDownloadPatchFile(PatchFileFormat format) {
         if (format.equals(PatchFileFormat.BASE64)) {
-            performRequestDownload(REQUEST_DOWNLOAD_PATCH_FILE_BASE64_PERMISSION);
+            performRequestDownload(REQUEST_DOWNLOAD_PATCH_FILE_BASE64);
         } else if (format.equals(PatchFileFormat.ZIP)) {
-            performRequestDownload(REQUEST_DOWNLOAD_PATCH_FILE_ZIP_PERMISSION);
+            performRequestDownload(REQUEST_DOWNLOAD_PATCH_FILE_ZIP);
         }
     }
 
     @SuppressWarnings("WeakerAccess")
     public void performDownloadArchive(DownloadFormat format) {
         if (format.equals(DownloadFormat.TGZ)) {
-            performRequestDownload(REQUEST_DOWNLOAD_ARCHIVE_TGZ_PERMISSION);
+            performRequestDownload(REQUEST_DOWNLOAD_ARCHIVE_TGZ);
         } else if (format.equals(DownloadFormat.TAR)) {
-            performRequestDownload(REQUEST_DOWNLOAD_ARCHIVE_TAR_PERMISSION);
+            performRequestDownload(REQUEST_DOWNLOAD_ARCHIVE_TAR);
         } else if (format.equals(DownloadFormat.TBZ2)) {
-            performRequestDownload(REQUEST_DOWNLOAD_ARCHIVE_TBZ2_PERMISSION);
+            performRequestDownload(REQUEST_DOWNLOAD_ARCHIVE_TBZ2);
         } else if (format.equals(DownloadFormat.TXZ)) {
-            performRequestDownload(REQUEST_DOWNLOAD_ARCHIVE_TXZ_PERMISSION);
+            performRequestDownload(REQUEST_DOWNLOAD_ARCHIVE_TXZ);
         }
     }
 
@@ -324,7 +316,7 @@ public class DownloadDialogFragment extends RevealDialogFragment {
             // Metered or Roaming connection
             builder.setMessage(R.string.download_metered_network_confirm);
             builder.setPositiveButton(R.string.action_continue, (dialog, which) -> {
-                requestPermissionsOrDownload(request.mRequestCode);
+                performDownload(request.mRequestCode);
                 dialog.dismiss();
             });
             builder.setNegativeButton(R.string.action_cancel, null);
@@ -332,45 +324,6 @@ public class DownloadDialogFragment extends RevealDialogFragment {
 
         AlertDialog dialog = builder.create();
         dialog.show();
-    }
-
-    private void requestPermissionsOrDownload(int requestCode) {
-        //noinspection ConstantConditions
-        int readPermissionCheck = ContextCompat.checkSelfPermission(getActivity(),
-                Manifest.permission.READ_EXTERNAL_STORAGE);
-        int writePermissionCheck = ContextCompat.checkSelfPermission(getActivity(),
-                Manifest.permission.WRITE_EXTERNAL_STORAGE);
-        if (readPermissionCheck !=  PackageManager.PERMISSION_GRANTED ||
-                writePermissionCheck !=  PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(STORAGE_PERMISSIONS, requestCode);
-        } else {
-            // Permissions granted
-            performDownload(requestCode);
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(
-            int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        if (requestCode == REQUEST_DOWNLOAD_PATCH_FILE_BASE64_PERMISSION
-                || requestCode == REQUEST_DOWNLOAD_PATCH_FILE_ZIP_PERMISSION
-                || requestCode == REQUEST_DOWNLOAD_ARCHIVE_TGZ_PERMISSION
-                || requestCode == REQUEST_DOWNLOAD_ARCHIVE_TAR_PERMISSION
-                || requestCode == REQUEST_DOWNLOAD_ARCHIVE_TBZ2_PERMISSION
-                || requestCode == REQUEST_DOWNLOAD_ARCHIVE_TXZ_PERMISSION) {
-            boolean granted = true;
-            for (int permissionGrant : grantResults) {
-                if (permissionGrant !=  PackageManager.PERMISSION_GRANTED) {
-                    granted = false;
-                    break;
-                }
-            }
-
-            // Now, download the file
-            if (granted) {
-                performDownload(requestCode);
-            }
-        }
     }
 
     private void performRequestDownload(int requestCode) {
@@ -389,32 +342,32 @@ public class DownloadDialogFragment extends RevealDialogFragment {
         final GerritApi api = ModelHelper.getGerritApi(ctx);
         Download download = new Download();
         switch (requestCode) {
-            case REQUEST_DOWNLOAD_PATCH_FILE_BASE64_PERMISSION:
+            case REQUEST_DOWNLOAD_PATCH_FILE_BASE64:
                 download.mUri = api.getPatchFileRevisionUri(
                         String.valueOf(mLegacyChangeId), mRevisionId, PatchFileFormat.BASE64);
                 download.mFileName = mRevisionId + "." + PatchFileFormat.BASE64.mExtension;
                 return download;
-            case REQUEST_DOWNLOAD_PATCH_FILE_ZIP_PERMISSION:
+            case REQUEST_DOWNLOAD_PATCH_FILE_ZIP:
                 download.mUri = api.getPatchFileRevisionUri(
                         String.valueOf(mLegacyChangeId), mRevisionId, PatchFileFormat.ZIP);
                 download.mFileName = mRevisionId + "." + PatchFileFormat.ZIP.mExtension;
                 return download;
-            case REQUEST_DOWNLOAD_ARCHIVE_TGZ_PERMISSION:
+            case REQUEST_DOWNLOAD_ARCHIVE_TGZ:
                 download.mUri = api.getDownloadRevisionUri(
                         String.valueOf(mLegacyChangeId), mRevisionId, DownloadFormat.TGZ);
                 download.mFileName = mRevisionId + "." + DownloadFormat.TGZ.mExtension;
                 return download;
-            case REQUEST_DOWNLOAD_ARCHIVE_TAR_PERMISSION:
+            case REQUEST_DOWNLOAD_ARCHIVE_TAR:
                 download.mUri = api.getDownloadRevisionUri(
                         String.valueOf(mLegacyChangeId), mRevisionId, DownloadFormat.TAR);
                 download.mFileName = mRevisionId + "." + DownloadFormat.TAR.mExtension;
                 return download;
-            case REQUEST_DOWNLOAD_ARCHIVE_TBZ2_PERMISSION:
+            case REQUEST_DOWNLOAD_ARCHIVE_TBZ2:
                 download.mUri = api.getDownloadRevisionUri(
                         String.valueOf(mLegacyChangeId), mRevisionId, DownloadFormat.TBZ2);
                 download.mFileName = mRevisionId + "." + DownloadFormat.TBZ2.mExtension;
                 return download;
-            case REQUEST_DOWNLOAD_ARCHIVE_TXZ_PERMISSION:
+            case REQUEST_DOWNLOAD_ARCHIVE_TXZ:
                 download.mUri = api.getDownloadRevisionUri(
                         String.valueOf(mLegacyChangeId), mRevisionId, DownloadFormat.TXZ);
                 download.mFileName = mRevisionId + "." + DownloadFormat.TXZ.mExtension;

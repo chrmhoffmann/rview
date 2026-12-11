@@ -20,6 +20,8 @@ import android.app.Activity;
 import android.app.DownloadManager;
 import android.app.DownloadManager.Request;
 import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -28,6 +30,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.Parcelable;
+import android.provider.MediaStore;
 import android.widget.Toast;
 
 import com.ruesga.rview.ChangeDetailsActivity;
@@ -48,10 +51,13 @@ import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
 
-import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.IOUtils;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -221,49 +227,52 @@ public class ActivityHelper {
         }
     }
 
-    @SuppressWarnings("ResultOfMethodCallIgnored")
     public static void downloadUri(Context context, Uri uri, String fileName,
             @Nullable String mimeType) throws IOException {
-        // Create the destination location
-        File destination = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-        if (destination == null) {
-            throw new IOException("Extaernal directory not available");
-        }
-        destination.mkdirs();
-        Uri destinationUri = Uri.fromFile(new File(destination, fileName));
-
         // Use the download manager to perform the download
         DownloadManager downloadManager =
                 (DownloadManager) context.getSystemService(Activity.DOWNLOAD_SERVICE);
         if (downloadManager != null) {
             Request request = new Request(uri)
                     .setNotificationVisibility(Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                    .setDestinationUri(destinationUri);
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
             if (mimeType != null) {
                 request.setMimeType(mimeType);
             }
-            //noinspection deprecation
-            request.allowScanningByMediaScanner();
             downloadManager.enqueue(request);
         }
     }
 
-    @SuppressWarnings("ResultOfMethodCallIgnored")
     public static void downloadLocalFile(Context context, File src, String name) throws IOException {
-        File downloadFolder = context.getExternalFilesDir(
-                Environment.DIRECTORY_DOWNLOADS);
-        if (downloadFolder == null) {
-            throw new IOException("Extaernal directory not available");
+        // The source is a file of the cache, so only the name has the right extension
+        String mimeType = StringHelper.getMimeType(new File(name));
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Downloads.DISPLAY_NAME, name);
+        if (mimeType != null) {
+            values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
         }
-        downloadFolder.mkdirs();
-        File dst = new File(downloadFolder, name);
-        FileUtils.copyFile(src, dst);
-        String mimeType = StringHelper.getMimeType(dst);
+        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        values.put(MediaStore.Downloads.IS_PENDING, 1);
 
-        DownloadManager downloadManager =
-                (DownloadManager) context.getSystemService(Activity.DOWNLOAD_SERVICE);
-        downloadManager.addCompletedDownload(
-                dst.getName(), dst.getName(), true, mimeType, dst.getPath(), dst.length(), true);
+        ContentResolver resolver = context.getContentResolver();
+        Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        if (uri == null) {
+            throw new IOException("Failed to create download entry");
+        }
+        try (InputStream in = new FileInputStream(src);
+             OutputStream out = resolver.openOutputStream(uri)) {
+            if (out == null) {
+                throw new IOException("Failed to open output stream for download");
+            }
+            IOUtils.copy(in, out);
+        } catch (IOException ex) {
+            resolver.delete(uri, null, null);
+            throw ex;
+        }
+
+        values.clear();
+        values.put(MediaStore.Downloads.IS_PENDING, 0);
+        resolver.update(uri, values, null, null);
     }
 
     public static boolean performFinishActivity(Activity activity, boolean forceNavigateUp) {

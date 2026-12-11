@@ -585,6 +585,7 @@
     <string name="project_details_dashboards">Dashboards</string>
 
     <!-- NotificationEntity -->
+    <string name="notification_file_download_text_success">File <xliff:g id="name">%1$s</xliff:g> saved to downloads</string>
     <string name="notification_file_download_text_failure">File <xliff:g id="height">%1$s</xliff:g> download failed</string>
 
     <!-- Empty states -->
@@ -685,7 +686,6 @@
     <string name="snippet_dialog_title">Snippet</string>
     <string name="snippet_dialog_error">Failed to load content</string>
     <string name="snippet_dialog_snippet_file_name">Unnamed</string>
-    <string name="snippet_dialog_snippet_permissions">You must grant permissions to view or write snippets</string>
 
     <!-- Attachment Providers -->
     <string name="attachment_provider_not_supported">Attachment provider is not supported. Attachments will be removed.</string>

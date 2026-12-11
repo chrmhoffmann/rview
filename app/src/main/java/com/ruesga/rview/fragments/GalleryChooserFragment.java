@@ -15,8 +15,11 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.Manifest;
+import android.os.Build;
 import android.app.Activity;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.database.ContentObserver;
 import android.database.Cursor;
 import android.graphics.Rect;
@@ -53,6 +56,7 @@ import java.util.List;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
@@ -64,10 +68,24 @@ public class GalleryChooserFragment extends BottomSheetBaseFragment {
 
     public static final String TAG = "GalleryChooserFragment";
 
-    private static final String[] STORAGE_PERMISSIONS  = {
-            "android.permission.READ_EXTERNAL_STORAGE",
-            "android.permission.WRITE_EXTERNAL_STORAGE"
-    };
+    private static final String[] STORAGE_PERMISSIONS = getStoragePermissions();
+
+    private static String[] getStoragePermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return new String[]{
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VIDEO,
+                    Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+            };
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return new String[]{
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VIDEO
+            };
+        }
+        return new String[]{Manifest.permission.READ_EXTERNAL_STORAGE};
+    }
 
     @SuppressWarnings("WeakerAccess")
     public static class MediaItem implements Parcelable {
@@ -524,8 +542,43 @@ public class GalleryChooserFragment extends BottomSheetBaseFragment {
     }
 
     @Override
+    public int getActionResId() {
+        return !mLoading && !mNeedPermissions && hasPartialMediaAccess()
+                ? R.drawable.ic_add : 0;
+    }
+
+    @Override
+    public void onActionPressed() {
+        if (hasPartialMediaAccess()) {
+            forceRequestPermissions();
+        }
+    }
+
+    private boolean hasPartialMediaAccess() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || getContext() == null) {
+            return false;
+        }
+        boolean partialGranted = ContextCompat.checkSelfPermission(
+                getContext(), Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+                == PackageManager.PERMISSION_GRANTED;
+        boolean fullImages = ContextCompat.checkSelfPermission(
+                getContext(), Manifest.permission.READ_MEDIA_IMAGES)
+                == PackageManager.PERMISSION_GRANTED;
+        boolean fullVideo = ContextCompat.checkSelfPermission(
+                getContext(), Manifest.permission.READ_MEDIA_VIDEO)
+                == PackageManager.PERMISSION_GRANTED;
+        return partialGranted && (!fullImages || !fullVideo);
+    }
+
+    @Override
     public String[] requiredPermissions() {
         return STORAGE_PERMISSIONS;
+    }
+
+    @Override
+    public boolean allowPartialPermissions() {
+        // The user can grant access only to images, only to videos or just to some of them
+        return true;
     }
 
     @Override
@@ -582,6 +635,7 @@ public class GalleryChooserFragment extends BottomSheetBaseFragment {
         mBinding.setError(mError);
         mBinding.setEmpty(mEmpty);
         mBinding.setNeedPermissions(mNeedPermissions);
+        updateActionDrawable();
 
         if (mEmpty) {
             mBinding.setMessage(getString(R.string.gallery_chooser_empty));

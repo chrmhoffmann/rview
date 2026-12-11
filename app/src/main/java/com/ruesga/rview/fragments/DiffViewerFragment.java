@@ -15,11 +15,9 @@
  */
 package com.ruesga.rview.fragments;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -90,13 +88,6 @@ public class DiffViewerFragment extends Fragment
 
     private static final String TAG = "DiffViewerFragment";
 
-    private static final int REQUEST_PERMISSION_LEFT = 100;
-    private static final int REQUEST_PERMISSION_RIGHT = 101;
-    private static final String[] PERMISSIONS  = {
-            "android.permission.READ_EXTERNAL_STORAGE",
-            "android.permission.WRITE_EXTERNAL_STORAGE"
-    };
-
     @Keep
     public static class Model {
         public String file;
@@ -144,7 +135,7 @@ public class DiffViewerFragment extends Fragment
             } else if (viewId == R.id.blame) {
                 mFragment.performShowBlameInfo(isLeft);
             } else if (viewId == R.id.download) {
-                mFragment.requestPermissionsOrDownloadFile(isLeft);
+                mFragment.performFileDownload(isLeft);
             } else if (viewId == R.id.view) {
                 mFragment.performViewFile(isLeft);
             }
@@ -895,44 +886,10 @@ public class DiffViewerFragment extends Fragment
                 mFile, content);
     }
 
-    private void requestPermissionsOrDownloadFile(boolean isLeft) {
+    private void performFileDownload(boolean isLeft) {
         //noinspection ConstantConditions
         ((BaseActivity) getActivity()).closeOptionsDrawer();
 
-        int readPermissionCheck = ContextCompat.checkSelfPermission(getActivity(),
-                Manifest.permission.READ_EXTERNAL_STORAGE);
-        int writePermissionCheck = ContextCompat.checkSelfPermission(getActivity(),
-                Manifest.permission.WRITE_EXTERNAL_STORAGE);
-        if (readPermissionCheck !=  PackageManager.PERMISSION_GRANTED ||
-                writePermissionCheck !=  PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(PERMISSIONS,
-                    isLeft ? REQUEST_PERMISSION_LEFT : REQUEST_PERMISSION_RIGHT);
-        } else {
-            // Permissions granted
-            performFileDownload(isLeft);
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(
-            int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        if (requestCode == REQUEST_PERMISSION_LEFT || requestCode == REQUEST_PERMISSION_RIGHT) {
-            boolean granted = true;
-            for (int permissionGrant : grantResults) {
-                if (permissionGrant !=  PackageManager.PERMISSION_GRANTED) {
-                    granted = false;
-                    break;
-                }
-            }
-
-            // Now, download the file
-            if (granted) {
-                performFileDownload(requestCode == REQUEST_PERMISSION_LEFT);
-            }
-        }
-    }
-
-    private void performFileDownload(boolean isLeft) {
         String revision = String.valueOf(mChange.revisions.get(mRevisionId).number);
         String fileHash = FowlerNollVo.fnv1a_64(mFile.getBytes()).toString();
         String base = isLeft ? mBase == null ? "0" : String.valueOf(mBase) : revision;
@@ -942,6 +899,10 @@ public class DiffViewerFragment extends Fragment
             name = base + "_" + new File(mFile).getName();
             try {
                 ActivityHelper.downloadLocalFile(getContext(), src, name);
+
+                final String msg = getString(
+                        R.string.notification_file_download_text_success, name);
+                Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
             } catch (IOException ex) {
                 Log.e(TAG, "Failed to download " + name, ex);
 

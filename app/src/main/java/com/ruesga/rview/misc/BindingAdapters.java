@@ -172,6 +172,13 @@ public class BindingAdapters {
         v.setImageDrawable(dw);
     }
 
+    // The tint belongs to the drawable, so it must be applied again when the drawable changes
+    @BindingAdapter({"bindResourceDrawable", "bindImageTint"})
+    public static void bindTintedResourceDrawable(ImageView v, Integer resource, int color) {
+        bindResourceDrawable(v, resource);
+        bindImageTint(v, color);
+    }
+
     @BindingAdapter("bindImageTintList")
     public static void bindImageTintList(ImageView v, int colorList) {
         Drawable dw = v.getDrawable();
