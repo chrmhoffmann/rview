@@ -97,7 +97,7 @@ public final class RviewImageHelper extends AppGlideModule {
                 .build();
         OkHttpUrlLoader.Factory okhttp3 = new OkHttpUrlLoader.Factory(client);
 
-        glide.getRegistry().replace(GlideUrl.class, InputStream.class, okhttp3);
+        registry.replace(GlideUrl.class, InputStream.class, okhttp3);
     }
 
 
