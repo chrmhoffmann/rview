@@ -39,18 +39,12 @@ public class ExceptionHelper {
         return isHttpException(cause, 401);
     }
 
-    @SuppressWarnings({"ThrowableResultOfMethodCallIgnored", "ConstantConditions", "deprecation"})
+    @SuppressWarnings({"ThrowableResultOfMethodCallIgnored", "ConstantConditions"})
     private static boolean isHttpException(Throwable cause, int httpCode) {
         if (isException(cause, retrofit2.HttpException.class)) {
             retrofit2.HttpException httpException =
                     (retrofit2.HttpException)
                             getCause(cause, retrofit2.HttpException.class);
-            return httpCode == httpException.code();
-        }
-        if (isException(cause, retrofit2.adapter.rxjava2.HttpException.class)) {
-            retrofit2.adapter.rxjava2.HttpException httpException =
-                    (retrofit2.adapter.rxjava2.HttpException)
-                            getCause(cause, retrofit2.adapter.rxjava2.HttpException.class);
             return httpCode == httpException.code();
         }
         return false;
