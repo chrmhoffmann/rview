@@ -81,13 +81,8 @@ public class AndroidHelper {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
     }
 
-    @TargetApi(Build.VERSION_CODES.N)
-    @SuppressWarnings("deprecation")
     public static Locale getCurrentLocale(Context context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            return context.getResources().getConfiguration().getLocales().get(0);
-        }
-        return context.getResources().getConfiguration().locale;
+        return context.getResources().getConfiguration().getLocales().get(0);
     }
 
     public static void showErrorSnackbar(Context context, @NonNull View parent,

@@ -108,9 +108,7 @@ public class Formatter {
     private static PrettyTime getPrettyTime(Context context) {
         String localeTag = context.getString(R.string.bcp47_locale_tag);
         if (!sPrettyTimeMap.containsKey(localeTag)) {
-            final String[] localeInfo = localeTag.split("-");
-            final Locale locale = new Locale(localeInfo[0], localeInfo[1]);
-            sPrettyTimeMap.put(localeTag, new PrettyTime(locale));
+            sPrettyTimeMap.put(localeTag, new PrettyTime(Locale.forLanguageTag(localeTag)));
         }
         return sPrettyTimeMap.get(localeTag);
     }
