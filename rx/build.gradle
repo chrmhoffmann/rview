@@ -25,5 +25,5 @@ dependencies {
 }
 
 android {
-    namespace 'com.ruesga.rview.rx'
+    namespace = 'com.ruesga.rview.rx'
 }

@@ -26,7 +26,7 @@ dependencies {
 }
 
 android {
-    namespace 'com.ruesga.rview.aceeditor'
+    namespace = 'com.ruesga.rview.aceeditor'
 
     defaultConfig {
         vectorDrawables.useSupportLibrary = true

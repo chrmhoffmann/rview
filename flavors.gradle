@@ -15,14 +15,14 @@
  */
 
 android {
-    flavorDimensions("privacy")
+    flavorDimensions = ["privacy"]
     productFlavors {
         gms {
-            dimension "privacy"
+            dimension = "privacy"
             resValue "bool", "has_notifications_support", "true"
         }
         floss {
-            dimension "privacy"
+            dimension = "privacy"
             resValue "bool", "has_notifications_support", "false"
         }
     }

@@ -26,7 +26,7 @@ dependencies {
 
 
 android {
-    namespace 'com.ruesga.rview.drawer'
+    namespace = 'com.ruesga.rview.drawer'
 
     defaultConfig {
         vectorDrawables.useSupportLibrary = true

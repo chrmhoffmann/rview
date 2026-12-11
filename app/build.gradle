@@ -50,14 +50,14 @@ dependencies {
 }
 
 android {
-    namespace 'com.ruesga.rview'
+    namespace = 'com.ruesga.rview'
 
     defaultConfig {
-        versionCode 69
-        versionName '2.4.2'
+        versionCode = 69
+        versionName = '2.4.2'
         vectorDrawables.useSupportLibrary = true
 
-        applicationId 'com.ruesga.rview'
+        applicationId = 'com.ruesga.rview'
 
         // Firebase Messaging
         resValue "string", "fcm_project_id", "rview-43a4b"
@@ -68,9 +68,9 @@ android {
     }
 
     buildFeatures {
-        dataBinding true
-        buildConfig true
-        resValues true
+        dataBinding = true
+        buildConfig = true
+        resValues = true
     }
 
     signingConfigs {
@@ -79,11 +79,11 @@ android {
                 Properties releaseProps = new Properties()
                 releaseProps.load(new FileInputStream(rootProject.file('release.properties')))
 
-                storeFile file(releaseProps['keystore'])
-                keyAlias releaseProps['alias']
-                storePassword releaseProps['storePass']
-                keyPassword releaseProps['pass']
-                storeType releaseProps['storeType']
+                storeFile = file(releaseProps['keystore'])
+                keyAlias = releaseProps['alias']
+                storePassword = releaseProps['storePass']
+                keyPassword = releaseProps['pass']
+                storeType = releaseProps['storeType']
             }
 
             return void
@@ -92,13 +92,13 @@ android {
 
     buildTypes {
         debug {
-            debuggable true
+            debuggable = true
 
-            applicationIdSuffix ".debug"
+            applicationIdSuffix = ".debug"
 
             ext.enableCrashlytics = false
 
-            minifyEnabled true
+            minifyEnabled = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), file('proguard-project.txt'), file('proguard-project-debug.txt')
 
             // The app id must belong to the same Firebase project as the api key. Add the value
@@ -123,14 +123,14 @@ android {
             return void
         }
         release {
-            debuggable false
+            debuggable = false
 
-            shrinkResources false
-            minifyEnabled true
+            shrinkResources = false
+            minifyEnabled = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), file('proguard-project.txt'), file('proguard-project-release.txt')
 
             //noinspection GroovyAssignabilityCheck
-            signingConfig signingConfigs.release
+            signingConfig = signingConfigs.release
 
             // IMP! Enable your Firebase api key in a file called fabric.properties in the
             // project directory and add the value apiKey=<your key> to that file

@@ -38,10 +38,10 @@ dependencies {
 }
 
 android {
-    namespace 'com.ruesga.rview.gerrit'
+    namespace = 'com.ruesga.rview.gerrit'
 
     buildFeatures {
-        buildConfig true
+        buildConfig = true
     }
 
     defaultConfig {
