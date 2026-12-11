@@ -16,13 +16,13 @@
 package com.ruesga.rview.widget;
 
 import android.content.Context;
-import android.os.AsyncTask;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 
 import com.ruesga.rview.R;
+import com.ruesga.rview.tasks.BackgroundTask;
 import com.ruesga.rview.databinding.Top5ItemBinding;
 import com.ruesga.rview.misc.ValueComparator;
 import com.ruesga.rview.model.Stats;
@@ -85,7 +85,7 @@ public class Top5StatsView extends LinearLayout {
         }
     }
 
-    private static class AggregateStatsTask extends AsyncTask<Void, Void, Map<String, Value>> {
+    private static class AggregateStatsTask extends BackgroundTask<Map<String, Value>> {
         private final List<Stats> mStats;
         private final WeakReference<Top5StatsView> mView;
 
@@ -95,7 +95,7 @@ public class Top5StatsView extends LinearLayout {
         }
 
         @Override
-        protected Map<String, Value> doInBackground(Void... params) {
+        protected Map<String, Value> doInBackground() {
             return aggregateStats(mStats);
         }
 

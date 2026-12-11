@@ -27,7 +27,6 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PointF;
 import android.graphics.RectF;
-import android.os.AsyncTask;
 import android.text.TextPaint;
 import android.util.AttributeSet;
 import android.util.TypedValue;
@@ -35,6 +34,7 @@ import android.view.View;
 import android.view.animation.AccelerateInterpolator;
 
 import com.ruesga.rview.R;
+import com.ruesga.rview.tasks.BackgroundTask;
 import com.ruesga.rview.model.Stats;
 
 import java.lang.ref.WeakReference;
@@ -50,7 +50,7 @@ import java.util.TreeMap;
 
 public class ActivityStatsChart extends View {
 
-    private static class AggregateStatsTask extends AsyncTask<Void, Void, Void> {
+    private static class AggregateStatsTask extends BackgroundTask<Void> {
         private final List<Stats> mStats;
         private final WeakReference<ActivityStatsChart> mView;
 
@@ -60,7 +60,7 @@ public class ActivityStatsChart extends View {
         }
 
         @Override
-        protected Void doInBackground(Void... params) {
+        protected Void doInBackground() {
             updateView(aggregateStats(mStats));
             return null;
         }

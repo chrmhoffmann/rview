@@ -17,7 +17,6 @@ package com.ruesga.rview.tasks;
 
 import android.content.Context;
 import android.graphics.Typeface;
-import android.os.AsyncTask;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -49,7 +48,7 @@ import java.util.regex.Pattern;
 import androidx.core.content.ContextCompat;
 import androidx.core.util.Pair;
 
-public class AsyncTextDiffProcessor extends AsyncTask<Void, Void, List<DiffView.AbstractModel>> {
+public class AsyncTextDiffProcessor extends BackgroundTask<List<DiffView.AbstractModel>> {
 
     public interface OnTextDiffProcessEndedListener {
         void onTextDiffProcessEnded(List<DiffView.AbstractModel> model);
@@ -92,7 +91,7 @@ public class AsyncTextDiffProcessor extends AsyncTask<Void, Void, List<DiffView.
     }
 
     @Override
-    protected List<DiffView.AbstractModel> doInBackground(Void... params) {
+    protected List<DiffView.AbstractModel> doInBackground() {
         return processDrafts(processComments(processDiffs()));
     }
 

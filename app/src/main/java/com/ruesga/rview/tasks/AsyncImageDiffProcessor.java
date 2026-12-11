@@ -20,7 +20,6 @@ import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.PictureDrawable;
-import android.os.AsyncTask;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -46,7 +45,7 @@ import java.io.Reader;
 import java.lang.ref.WeakReference;
 import java.util.Locale;
 
-public class AsyncImageDiffProcessor extends AsyncTask<Void, Void, ImageDiffModel> {
+public class AsyncImageDiffProcessor extends BackgroundTask<ImageDiffModel> {
 
     private static final String TAG = "AsyncImageDiffProcessor";
 
@@ -72,7 +71,7 @@ public class AsyncImageDiffProcessor extends AsyncTask<Void, Void, ImageDiffMode
     }
 
     @Override
-    protected ImageDiffModel doInBackground(Void... params) {
+    protected ImageDiffModel doInBackground() {
         ImageDiffModel model = new ImageDiffModel();
         final Context context = mContext.get();
         if (context == null) {

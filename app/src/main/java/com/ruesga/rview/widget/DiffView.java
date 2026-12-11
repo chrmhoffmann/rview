@@ -19,7 +19,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
-import android.os.AsyncTask;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextPaint;
@@ -947,11 +946,11 @@ public class DiffView extends FrameLayout {
             mTextDiffTask = new AsyncTextDiffProcessor(getContext(), mDiffMode, mDiffInfo, mComments,
                     mDrafts, mBlames, mHighlightTabs, mHighlightTrailingWhitespaces,
                     mHighlightIntralineDiffs, mTextProcessorListener);
-            mTextDiffTask.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+            mTextDiffTask.execute();
         } else {
             mImageDiffTask = new AsyncImageDiffProcessor(getContext(),
                     mLeftContent, mRightContent, mImageProcessorListener);
-            mImageDiffTask.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+            mImageDiffTask.execute();
         }
 
         mBinding.setProcessing(true);
