@@ -35,7 +35,7 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop;
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.bumptech.glide.module.AppGlideModule;
 import com.bumptech.glide.request.RequestOptions;
-import com.bumptech.glide.request.target.SimpleTarget;
+import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.target.Target;
 import com.bumptech.glide.request.transition.Transition;
 import com.ruesga.rview.R;
@@ -141,7 +141,7 @@ public final class RviewImageHelper extends AppGlideModule {
         loadWithFallbackUrls(context, account.accountId, item, placeholder, avatarUrls, size, size, animate);
     }
 
-    @SuppressWarnings({"unchecked", "deprecation"})
+    @SuppressWarnings("unchecked")
     private static void loadWithFallbackUrls(final Context context, int accountId, final Object into,
             final Drawable placeholder, final List<String> urls, int width, int height,
             boolean animate) {
@@ -151,7 +151,7 @@ public final class RviewImageHelper extends AppGlideModule {
         }
         drawInto(into, accountId, placeholder, animate);
         if (nextUrl != null) {
-            final Target target = new SimpleTarget<Drawable>() {
+            final Target<Drawable> target = new CustomTarget<Drawable>() {
                 @Override
                 public void onResourceReady(@NonNull Drawable resource,
                     @Nullable Transition<? super Drawable> transition) {
@@ -160,6 +160,11 @@ public final class RviewImageHelper extends AppGlideModule {
                         urls.add(nextUrl);
                     }
                     drawInto(into, accountId, resource, animate);
+                }
+
+                @Override
+                public void onLoadCleared(@Nullable Drawable placeholder) {
+                    // The drawable was already handed over to the view
                 }
 
                 @Override
@@ -176,7 +181,7 @@ public final class RviewImageHelper extends AppGlideModule {
             GlideRequest request =
                     GlideApp.with(context)
                         .load(nextUrl)
-                        .transforms(new CircleCrop())
+                        .transform(new CircleCrop())
                         .placeholder(placeholder)
                         .transition(new DrawableTransitionOptions().crossFade());
             if (width > 0 && height > 0) {
