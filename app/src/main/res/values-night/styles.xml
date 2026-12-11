@@ -20,6 +20,10 @@
         <item name="colorPrimaryDark">#044c69</item>
         <item name="colorAccent">#f44336</item>
         <item name="android:windowNoTitle">true</item>
+        <!-- The primary color is too dark for the text of the dialog buttons -->
+        <item name="buttonBarPositiveButtonStyle">@style/DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/DialogButton</item>
         <!--
         <item name="android:textColorPrimary">#00ff00</item>
         <item name="android:textColorSecondary">#0000ff</item>
@@ -30,5 +34,8 @@
         <item name="android:textColorSecondaryInverse">#b3ffffff</item>
         <!-- Account name in nav drawer -->
         <item name="android:textColorTertiaryInverse">#b3ffffff</item>
+    </style>
+    <style name="DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/dialog_button_text</item>
     </style>
 </resources>

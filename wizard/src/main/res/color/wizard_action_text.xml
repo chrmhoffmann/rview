@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explicit color: buttons without a solid background can't use the default one (colorOnPrimary) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:alpha="0.38" android:color="?android:attr/colorForeground" />
+    <item android:color="?android:attr/colorForeground" />
+</selector>

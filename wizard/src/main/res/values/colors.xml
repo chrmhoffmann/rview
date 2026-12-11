@@ -15,6 +15,7 @@
      limitations under the License.
  -->
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="wizard_background">#fffafafa</color>
     <color name="wizard_navbar">#e0e0e0</color>
     <color name="wizard_text_secondary" tools:ignore="UnusedAttribute">@android:color/secondary_text_light</color>
 </resources>

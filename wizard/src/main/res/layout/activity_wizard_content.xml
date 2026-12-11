@@ -28,7 +28,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@android:color/background_dark"
+        android:background="@color/wizard_background"
         android:orientation="vertical">
         <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:id="@+id/page_content_root_view"
@@ -86,6 +86,7 @@
                 android:visibility="@{workflow.hasBack ? View.VISIBLE : View.GONE}"
                 android:enabled="@{!workflow.isInProgress &amp;&amp; workflow.isBackEnabled}"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:textColor="@color/wizard_action_text"
                 android:onClick="@{handlers::onActionPressed}"
                 tools:ignore="RtlSymmetry"/>
 
@@ -106,6 +107,7 @@
                 android:visibility="@{workflow.hasCancel ? View.VISIBLE : View.GONE}"
                 android:enabled="@{!workflow.isInProgress}"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:textColor="@color/wizard_action_text"
                 android:onClick="@{handlers::onActionPressed}"
                 tools:ignore="ButtonOrder,RtlSymmetry"/>
 
@@ -122,6 +124,7 @@
                 android:visibility="@{workflow.hasForward ? View.VISIBLE : View.GONE}"
                 android:enabled="@{!workflow.isInProgress &amp;&amp; workflow.isForwardEnabled}"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:textColor="@color/wizard_action_text"
                 android:onClick="@{handlers::onActionPressed}"
                 tools:ignore="RtlSymmetry"/>
         </LinearLayout>
