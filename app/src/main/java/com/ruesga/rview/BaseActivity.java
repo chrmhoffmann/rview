@@ -18,6 +18,7 @@ package com.ruesga.rview;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.view.KeyEvent;
@@ -165,7 +166,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AndroidHelper.configureTaskDescription(this);
-        mUiHandler = new Handler();
+        mUiHandler = new Handler(Looper.getMainLooper());
     }
 
     @Override

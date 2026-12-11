@@ -23,6 +23,7 @@ import android.content.res.Configuration;
 import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -85,7 +86,7 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
     private int mMaxWidth;
 
     public BottomSheetBaseFragment() {
-        mHandler = new Handler();
+        mHandler = new Handler(Looper.getMainLooper());
     }
 
     @Override

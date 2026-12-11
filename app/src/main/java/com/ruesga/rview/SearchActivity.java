@@ -22,6 +22,7 @@ import android.content.res.TypedArray;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.text.Spannable;
 import android.text.Spanned;
@@ -228,7 +229,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mHandler = new Handler(mMessenger);
+        mHandler = new Handler(Looper.getMainLooper(), mMessenger);
         mAccount = Preferences.getAccount(this);
         mCurrentOption = Preferences.getAccountSearchMode(this, mAccount);
 

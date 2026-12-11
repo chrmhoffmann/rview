@@ -17,6 +17,7 @@ package com.ruesga.rview.fragments;
 
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -132,7 +133,7 @@ public abstract class ListDialogFragment<T, S> extends RevealDialogFragment {
     private RxLoader1<T, List<S>> mSecondaryLoader;
 
     public ListDialogFragment() {
-        mHandler = new Handler(msg -> {
+        mHandler = new Handler(Looper.getMainLooper(), msg -> {
             if (msg.what == MESSAGE_FILTER_CHANGED) {
                 fetchData();
             }

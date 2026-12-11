@@ -18,6 +18,7 @@ package com.ruesga.rview.fragments;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -333,7 +334,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mUiHandler = new Handler(mUiMessenger);
+        mUiHandler = new Handler(Looper.getMainLooper(), mUiMessenger);
         mEmptyHandler = new EmptyEventHandlers(this);
     }
 

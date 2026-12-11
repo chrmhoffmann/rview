@@ -18,6 +18,7 @@ package com.ruesga.rview.widget;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.util.AttributeSet;
 
@@ -49,7 +50,7 @@ public class DelayedAutocompleteTextView extends AppCompatAutoCompleteTextView {
     }
 
     private void init(Context context, AttributeSet attrs, int defStyleAttr) {
-        mHandler = new Handler(msg -> {
+        mHandler = new Handler(Looper.getMainLooper(), msg -> {
             switch (msg.what) {
                 case MESSAGE_TEXT_CHANGED:
                     requestFiltering((CharSequence) msg.obj, msg.arg1);

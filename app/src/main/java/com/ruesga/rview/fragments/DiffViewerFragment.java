@@ -21,6 +21,7 @@ import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -394,7 +395,7 @@ public class DiffViewerFragment extends Fragment
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mEventHandlers = new EventHandlers(this);
-        mHandler = new Handler();
+        mHandler = new Handler(Looper.getMainLooper());
 
         Bundle state = (savedInstanceState != null) ? savedInstanceState : getArguments();
         //noinspection ConstantConditions

@@ -27,6 +27,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -243,7 +244,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        mUiHandler = new Handler(mMessenger);
+        mUiHandler = new Handler(Looper.getMainLooper(), mMessenger);
         mIsTwoPane = getResources().getBoolean(R.bool.config_is_two_pane);
 
         super.onCreate(savedInstanceState);

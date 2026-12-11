@@ -19,6 +19,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
@@ -483,7 +484,7 @@ public class EditorFragment extends Fragment
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mEventHandlers = new EventHandlers(this);
-        mUiHandler = new Handler(mOnChangeCallback);
+        mUiHandler = new Handler(Looper.getMainLooper(), mOnChangeCallback);
 
         Bundle state = (savedInstanceState != null) ? savedInstanceState : getArguments();
         //noinspection ConstantConditions

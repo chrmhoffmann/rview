@@ -18,6 +18,7 @@ package com.ruesga.rview.wizard.choosers;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -193,7 +194,7 @@ public abstract class ListChooserFragment extends WizardChooserFragment {
     private RxLoader<List<ItemModel>> mLoader;
 
     public ListChooserFragment() {
-        mHandler = new Handler(msg -> {
+        mHandler = new Handler(Looper.getMainLooper(), msg -> {
             if (msg.what == MESSAGE_FILTER_CHANGED) {
                 if (mBinding != null) {
                     fetchData();

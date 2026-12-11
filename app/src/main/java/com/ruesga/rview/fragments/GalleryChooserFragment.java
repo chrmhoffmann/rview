@@ -26,6 +26,7 @@ import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.provider.MediaStore;
@@ -358,7 +359,7 @@ public class GalleryChooserFragment extends BottomSheetBaseFragment {
     private List<MediaItem> mPrevSelection = new ArrayList<>();
 
     public GalleryChooserFragment() {
-        mHandler = new Handler();
+        mHandler = new Handler(Looper.getMainLooper());
         mContentObserver = new ContentObserver(mHandler) {
             @Override
             public void onChange(boolean selfChange, Uri uri) {

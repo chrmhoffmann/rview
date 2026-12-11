@@ -26,6 +26,7 @@ import android.net.Uri;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -133,7 +134,7 @@ class AceWebView extends WebView implements NestedScrollingChild {
 
         mClipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         mChildHelper = new NestedScrollingChildHelper(this);
-        mHandler = new Handler(msg -> {
+        mHandler = new Handler(Looper.getMainLooper(), msg -> {
             switch (msg.what) {
                 case SELECTION_CHANGED_MESSAGE:
                     if (mSelectionHelper != null) {

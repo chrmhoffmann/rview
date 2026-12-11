@@ -20,6 +20,7 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
@@ -394,7 +395,7 @@ public class FileDiffViewerFragment extends Fragment implements EditDialogFragme
     @SuppressWarnings("ConstantConditions")
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mHandler = new Handler();
+        mHandler = new Handler(Looper.getMainLooper());
 
         mRevisionId = getArguments().getString(Constants.EXTRA_REVISION_ID);
         mFile = getArguments().getString(Constants.EXTRA_FILE);

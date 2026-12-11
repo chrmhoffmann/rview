@@ -30,6 +30,7 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -331,7 +332,7 @@ public class TagEditTextView extends LinearLayout {
     }
 
     private void init(Context ctx, AttributeSet attrs, int defStyleAttr) {
-        mHandler = new Handler(mTagMessenger);
+        mHandler = new Handler(Looper.getMainLooper(), mTagMessenger);
         mTriggerTagCreationThreshold = CREATE_CHIP_DEFAULT_DELAYED_TIMEOUT;
 
         Resources.Theme theme = ctx.getTheme();

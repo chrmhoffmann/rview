@@ -23,6 +23,7 @@ import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Base64;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -78,7 +79,7 @@ public class SnippetFragment extends BottomSheetBaseFragment {
     }
 
     public SnippetFragment() {
-        mUiHandler = new Handler(msg -> {
+        mUiHandler = new Handler(Looper.getMainLooper(), msg -> {
             if (msg.what == READ_CONTENT_MESSAGE) {
                 readFileContent();
             }
