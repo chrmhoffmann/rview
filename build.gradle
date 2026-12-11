@@ -65,7 +65,7 @@ allprojects {
             mavenCentral()
         }
         dependencies {
-            classpath 'com.android.tools.build:gradle:7.4.2'
+            classpath 'com.android.tools.build:gradle:9.5.3'
         }
     }
 
@@ -98,16 +98,16 @@ subprojects {
         if (project.plugins.hasPlugin('android') || project.plugins.hasPlugin('android-library')) {
             android {
                 defaultConfig {
-                    compileSdk 32
+                    compileSdk 37
                     minSdkVersion 30
                     targetSdkVersion 30
 
-                    testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+                    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
                 }
 
                 compileOptions {
-                    sourceCompatibility = JavaVersion.VERSION_1_8
-                    targetCompatibility = JavaVersion.VERSION_1_8
+                    sourceCompatibility = JavaVersion.VERSION_17
+                    targetCompatibility = JavaVersion.VERSION_17
                 }
 
                 packagingOptions {

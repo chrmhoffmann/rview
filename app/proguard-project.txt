@@ -1,3 +1,5 @@
+# The rules of the project weren't tested with optimizations enabled
+-dontoptimize
 -dontwarn com.google.gson.*
 -dontwarn retrofit2.*
 -dontwarn okio.*

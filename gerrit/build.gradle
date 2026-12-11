@@ -39,6 +39,12 @@ dependencies {
 }
 
 android {
+    namespace 'com.ruesga.rview.gerrit'
+
+    buildFeatures {
+        buildConfig true
+    }
+
     defaultConfig {
         consumerProguardFiles file('proguard-consumer.txt')
 

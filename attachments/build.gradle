@@ -37,6 +37,8 @@ dependencies {
 }
 
 android {
+    namespace 'com.ruesga.rview.attachments'
+
     defaultConfig {
         consumerProguardFiles file('proguard-consumer.txt')
         vectorDrawables.useSupportLibrary = true
@@ -65,7 +67,8 @@ android {
         }
     }
 
-    dataBinding {
-        enabled = true
+    buildFeatures {
+        dataBinding true
+        resValues true
     }
 }
