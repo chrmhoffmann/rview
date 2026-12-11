@@ -49,7 +49,7 @@ import static org.junit.Assert.assertNotNull;
  * It requires connectivity.
  */
 @RunWith(ParameterizedRobolectricTestRunner.class)
-@Config(sdk = Build.VERSION_CODES.UPSIDE_DOWN_CAKE, manifest = Config.NONE)
+@Config(sdk = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 public class GerritLiveServersTest {
 
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

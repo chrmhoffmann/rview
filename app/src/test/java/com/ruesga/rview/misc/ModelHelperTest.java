@@ -30,15 +30,10 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.net.URL;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.RawRes;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -47,31 +42,18 @@ import static org.junit.Assert.fail;
 @RunWith(MockitoJUnitRunner.class)
 public class ModelHelperTest {
 
-    private static class MockResources extends Resources {
-        MockResources() {
-            //noinspection deprecation
-            super(null, null, null);
-        }
-
-        @Override
-        @NonNull
-        public InputStream openRawResource(@RawRes int id) throws NotFoundException {
-            File res = new File(TestUtils.getRootDirectory(),
-                    "app/src/main/res/raw/repositories.json");
-            try {
-                return new BufferedInputStream(new FileInputStream(res));
-            } catch (IOException ex) {
-                throw new NotFoundException(res.getAbsolutePath());
-            }
-        }
-    }
-
     @Mock
     private Context mMockContext;
 
     @Test
     public void testGetPredefinedRepositories() {
-        Mockito.when(mMockContext.getResources()).thenReturn(new MockResources());
+        Resources resources = Mockito.mock(Resources.class);
+        Mockito.when(resources.openRawResource(Mockito.anyInt())).thenAnswer(invocation -> {
+            File res = new File(TestUtils.getRootDirectory(),
+                    "app/src/main/res/raw/repositories.json");
+            return new BufferedInputStream(new FileInputStream(res));
+        });
+        Mockito.when(mMockContext.getResources()).thenReturn(resources);
 
         List<Repository> repositories =  ModelHelper.getPredefinedRepositories(mMockContext);
         assertNotNull(repositories);

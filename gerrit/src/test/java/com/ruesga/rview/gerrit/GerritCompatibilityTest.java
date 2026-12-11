@@ -46,7 +46,7 @@ import static org.junit.Assert.assertTrue;
  * Offline checks of the differences between versions of the Gerrit api
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = Build.VERSION_CODES.UPSIDE_DOWN_CAKE, manifest = Config.NONE)
+@Config(sdk = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 public class GerritCompatibilityTest {
 
     private static final Gson GSON = GsonHelper.createGerritGsonBuilder(false, null).create();

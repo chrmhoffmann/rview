@@ -41,7 +41,7 @@ import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 // Newer versions of Android require a newer Java version to run Robolectric
-@Config(sdk=Build.VERSION_CODES.UPSIDE_DOWN_CAKE, manifest = Config.NONE)
+@Config(sdk = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 public class GerritApiClientTest {
 
     private static final String ENDPOINT = "https://gerrit-review.googlesource.com/";

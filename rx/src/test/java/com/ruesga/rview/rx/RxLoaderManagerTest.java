@@ -53,7 +53,7 @@ import static org.junit.Assert.assertSame;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = Build.VERSION_CODES.UPSIDE_DOWN_CAKE, manifest = Config.NONE)
+@Config(sdk = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 public class RxLoaderManagerTest {
 
     private static PublishSubject<String> sSubject;
@@ -132,7 +132,7 @@ public class RxLoaderManagerTest {
 
     @Test
     public void testStartAndRestart() {
-        TestActivity activity = Robolectric.setupActivity(TestActivity.class);
+        TestActivity activity = Robolectric.buildActivity(TestActivity.class).setup().get();
         activity.mObserver.assertEvents();
         activity.mLoader.start("a");
         activity.mLoader.start("b");
@@ -146,7 +146,7 @@ public class RxLoaderManagerTest {
 
     @Test
     public void testClear() {
-        TestActivity activity = Robolectric.setupActivity(TestActivity.class);
+        TestActivity activity = Robolectric.buildActivity(TestActivity.class).setup().get();
         activity.mLoader.start("a");
         activity.mLoader.clear();
         assertFalse(sSubject.hasObservers());
@@ -189,7 +189,7 @@ public class RxLoaderManagerTest {
 
     @Test
     public void testFragmentWithoutView() {
-        FragmentActivity activity = Robolectric.setupActivity(TestActivity.class);
+        FragmentActivity activity = Robolectric.buildActivity(TestActivity.class).setup().get();
         TestFragment fragment = new TestFragment();
         activity.getSupportFragmentManager().beginTransaction()
                 .add(android.R.id.content, fragment, "f").commitNow();
@@ -270,7 +270,7 @@ public class RxLoaderManagerTest {
 
     @Test
     public void testReentrantRestartInOnNext() {
-        TestActivity activity = Robolectric.setupActivity(TestActivity.class);
+        TestActivity activity = Robolectric.buildActivity(TestActivity.class).setup().get();
         Recorder initialRecorder = new Recorder();
         RxLoader1<String, String> loader = RxLoaderManager.get(activity).create(
                 "reentrant", prefix -> sSubject.map(v -> prefix + v), initialRecorder);
@@ -300,7 +300,7 @@ public class RxLoaderManagerTest {
 
     @Test
     public void testStartSkipsFactoryWhenAlreadyStarted() {
-        TestActivity activity = Robolectric.setupActivity(TestActivity.class);
+        TestActivity activity = Robolectric.buildActivity(TestActivity.class).setup().get();
         AtomicInteger calls1 = new AtomicInteger();
         AtomicInteger calls2 = new AtomicInteger();
         RxLoader1<String, String> loader1 = RxLoaderManager.get(activity).create(
