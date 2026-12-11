@@ -23,7 +23,7 @@ import androidx.annotation.Nullable;
 /**
  * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-projects.html#access-check-input"
  */
-@Deprecated
+// Only the POST endpoint is deprecated. The input is also used to build the GET request
 public class AccessCheckInput {
     @NonNull @SerializedName("account") public String account = "";
     @Nullable @SerializedName("ref") public String ref;

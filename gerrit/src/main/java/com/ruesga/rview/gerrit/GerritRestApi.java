@@ -2075,7 +2075,6 @@ interface GerritRestApi {
      * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-projects.html#check-access-post"
      */
     @Deprecated
-    @SuppressWarnings("deprecation")
     @Headers({"Content-Type: application/json; charset=UTF-8"})
     @POST("projects/{project-name}/check.access")
     Observable<AccessCheckInfo> postCheckProjectAccessRights(
