@@ -24,7 +24,6 @@ import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
@@ -33,6 +32,9 @@ import com.mikepenz.aboutlibraries.ui.LibsActivity;
 import com.ruesga.rview.R;
 import com.ruesga.rview.UrlHandlerProxyActivity;
 
+import androidx.activity.ComponentActivity;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -40,7 +42,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 
 /**
  * Starting with SDK 35, the windows of the applications are always laid out edge-to-edge and the
@@ -86,6 +87,7 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
         }
 
         @Override
+        @SuppressWarnings("deprecation") // Abstract in Drawable, so it must be implemented
         public int getOpacity() {
             return PixelFormat.TRANSLUCENT;
         }
@@ -101,7 +103,6 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public void onActivityPostCreated(@NonNull Activity activity, @Nullable Bundle state) {
         if (!isOwnActivity(activity)) {
             return;
@@ -113,20 +114,16 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
             return;
         }
 
-        WindowCompat.setDecorFitsSystemWindows(window, false);
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(Color.TRANSPARENT);
+        // Transparent bars with light icons. The content draws the colors behind them
+        if (activity instanceof ComponentActivity) {
+            final SystemBarStyle style = SystemBarStyle.dark(Color.TRANSPARENT);
+            EdgeToEdge.enable((ComponentActivity) activity, style, style);
+        } else {
+            WindowCompat.setDecorFitsSystemWindows(window, false);
         }
         window.setNavigationBarContrastEnforced(false);
 
         final boolean translucent = isTranslucent(activity);
-        if (!translucent) {
-            WindowInsetsControllerCompat controller =
-                    WindowCompat.getInsetsController(window, window.getDecorView());
-            controller.setAppearanceLightStatusBars(false);
-            controller.setAppearanceLightNavigationBars(false);
-        }
         final int statusBarColor = ContextCompat.getColor(activity, translucent
                 ? R.color.translucentStatusBarColor : R.color.primaryDark);
         final int navBarColor = translucent

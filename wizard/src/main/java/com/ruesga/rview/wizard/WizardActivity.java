@@ -18,19 +18,14 @@ package com.ruesga.rview.wizard;
 import android.animation.Animator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
-import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.WindowManager;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -174,7 +169,6 @@ public abstract class WizardActivity extends AppCompatActivity {
 
 
         // Configure the view
-        setupStatusBar();
         final Resources res = getResources();
         mMinHeaderHeight = (int) res.getDimension(R.dimen.wizard_min_actionbar_size);
         mMaxHeaderHeight = (int) res.getDimension(R.dimen.wizard_max_actionbar_size);
@@ -295,19 +289,6 @@ public abstract class WizardActivity extends AppCompatActivity {
         WizardPageFragment fragment =
                 (WizardPageFragment) mFragmentManager.findFragmentByTag(page.getSimpleName());
         mPages.add(index, fragment != null ? fragment : WizardPageFragment.newInstance(page));
-    }
-
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
-    private void setupStatusBar() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            TypedValue value = new TypedValue();
-            TypedArray a = obtainStyledAttributes(value.data, new int[]{R.attr.colorPrimaryDark});
-            getWindow().setStatusBarColor(a.getColor(0, 0));
-            a.recycle();
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-            getWindow().setFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS,
-                    WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-        }
     }
 
     public void showMessage(String message) {
