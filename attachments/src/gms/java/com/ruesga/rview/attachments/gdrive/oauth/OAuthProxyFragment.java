@@ -27,14 +27,12 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
-import com.google.android.gms.auth.api.Auth;
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder;
-import com.google.android.gms.auth.api.signin.GoogleSignInResult;
-import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.auth.api.identity.AuthorizationRequest;
+import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.common.Scopes;
-import com.google.android.gms.common.api.GoogleApiClient;
-import com.google.android.gms.common.api.GoogleApiClient.OnConnectionFailedListener;
+import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
 import com.ruesga.rview.attachments.AuthenticationException;
 import com.ruesga.rview.attachments.AuthenticationInfo;
@@ -49,6 +47,11 @@ import com.ruesga.rview.rx.RxLoaderManager;
 import com.ruesga.rview.rx.RxLoaderObserver;
 import com.ruesga.rview.rx.SafeObservable;
 
+import java.util.Arrays;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.IntentSenderRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -60,36 +63,28 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
 
 @SuppressWarnings("deprecation")
-public class OAuthProxyFragment extends Fragment implements OnConnectionFailedListener {
+public class OAuthProxyFragment extends Fragment {
 
     public static final String TAG = "OAuthProxyFragment";
 
-    private static final int REQUEST_CODE_OAUTH = 101;
+    private static final String STATE_AUTH_REQUESTED = "auth_requested";
 
     private final RxLoaderObserver<AuthenticationInfo> mOAuthFlowObserver
             = new RxLoaderObserver<AuthenticationInfo>() {
         @Override
         public void onNext(AuthenticationInfo auth) {
             mOAuthFlowLoader.clear();
-            if (mDialog != null) {
-                mDialog.dismiss();
-            }
-            mDialog = null;
 
             Preferences.setAuthenticationInfo(getContext(), Provider.GDRIVE, auth);
             Intent filter = new Intent(Constants.ATTACHMENT_PROVIDER_CHANGED_ACTION);
             //noinspection ConstantConditions
             LocalBroadcastManager.getInstance(getContext()).sendBroadcast(filter);
+            finishFragment();
         }
 
         @Override
         public void onError(Throwable error) {
             mOAuthFlowLoader.clear();
-            if (mDialog != null) {
-                mDialog.dismiss();
-            }
-            mDialog = null;
-
             handleError();
         }
 
@@ -108,7 +103,27 @@ public class OAuthProxyFragment extends Fragment implements OnConnectionFailedLi
 
     private ProgressDialog mDialog;
     private RxLoader<AuthenticationInfo> mOAuthFlowLoader;
-    private GoogleApiClient mGoogleApiClient;
+    private boolean mAuthRequested;
+
+    private final ActivityResultLauncher<IntentSenderRequest> mAuthorizationLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(),
+                    result -> {
+                        if (result.getResultCode() == Activity.RESULT_CANCELED) {
+                            finishFragment();
+                            return;
+                        }
+                        if (result.getResultCode() != Activity.RESULT_OK) {
+                            handleError();
+                            return;
+                        }
+                        try {
+                            handleAuthorization(Identity.getAuthorizationClient(requireActivity())
+                                    .getAuthorizationResultFromIntent(result.getData()));
+                        } catch (ApiException ex) {
+                            Log.w(TAG, "Failed to obtain the authorization", ex);
+                            handleError();
+                        }
+                    });
 
 
     public static OAuthProxyFragment newInstance() {
@@ -122,6 +137,20 @@ public class OAuthProxyFragment extends Fragment implements OnConnectionFailedLi
         FragmentTransaction ft = fragmentManager.beginTransaction();
         ft.add(this, TAG);
         ft.commit();
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            mAuthRequested = savedInstanceState.getBoolean(STATE_AUTH_REQUESTED, false);
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_AUTH_REQUESTED, mAuthRequested);
     }
 
     @Nullable
@@ -150,35 +179,14 @@ public class OAuthProxyFragment extends Fragment implements OnConnectionFailedLi
         super.onActivityCreated(savedInstanceState);
         createLoadersWithValidContext();
 
-        //noinspection ConstantConditions
-        final String clientId = getContext().getString(R.string.gdrive_client_id);
-        GoogleSignInOptions gso = new Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestEmail()
-                .requestServerAuthCode(clientId, true)
-                .requestScopes(new Scope(Scopes.DRIVE_FILE))
-                .build();
+        if (mAuthRequested) {
+            return;
+        }
 
         AuthenticationInfo auth = Preferences.getAuthenticationInfo(getContext(), Provider.GDRIVE);
         if (auth == null || TextUtils.isEmpty(auth.serverAuthCode)) {
             // Request the user to login into its Google account and request permissions
-            mGoogleApiClient = new GoogleApiClient.Builder(getContext())
-                    .addConnectionCallbacks(new GoogleApiClient.ConnectionCallbacks() {
-                        @Override
-                        public void onConnected(@Nullable Bundle bundle) {
-                            Auth.GoogleSignInApi.signOut(mGoogleApiClient);
-
-                            Intent signInIntent =
-                                    Auth.GoogleSignInApi.getSignInIntent(mGoogleApiClient);
-                            startActivityForResult(signInIntent, REQUEST_CODE_OAUTH);
-                        }
-
-                        @Override
-                        public void onConnectionSuspended(int cause) {
-                        }
-                    })
-                    .addApi(Auth.GOOGLE_SIGN_IN_API, gso)
-                    .build();
-            mGoogleApiClient.connect();
+            requestAuthorization();
             return;
         }
 
@@ -192,50 +200,74 @@ public class OAuthProxyFragment extends Fragment implements OnConnectionFailedLi
                 "auth_flow", performOAuthFlow(), mOAuthFlowObserver);
     }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (requestCode == REQUEST_CODE_OAUTH) {
-            if (resultCode == Activity.RESULT_OK && data != null) {
-                // Extract the server auth code and user email
-                GoogleSignInResult result = Auth.GoogleSignInApi.getSignInResultFromIntent(data);
-                if (result.isSuccess() && result.getSignInAccount() != null) {
-                    AuthenticationInfo auth = new AuthenticationInfo();
-                    auth.serverAuthCode = result.getSignInAccount().getServerAuthCode();
-                    auth.accountEmail = result.getSignInAccount().getEmail();
-                    Preferences.setAuthenticationInfo(getContext(), Provider.GDRIVE, auth);
+    private void requestAuthorization() {
+        AuthorizationRequest request = AuthorizationRequest.builder()
+                .setRequestedScopes(Arrays.asList(
+                        new Scope(Scopes.EMAIL), new Scope(Scopes.DRIVE_FILE)))
+                .setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT)
+                .requestOfflineAccess(getString(R.string.gdrive_client_id), true)
+                .build();
+        Identity.getAuthorizationClient(requireActivity())
+                .authorize(request)
+                .addOnSuccessListener(requireActivity(), result -> {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    if (result.hasResolution() && result.getPendingIntent() != null) {
+                        // The user must choose the account and grant the access. From now on, the
+                        // result is delivered even if this fragment is recreated
+                        mAuthRequested = true;
+                        mAuthorizationLauncher.launch(new IntentSenderRequest.Builder(
+                                result.getPendingIntent().getIntentSender()).build());
+                    } else {
+                        handleAuthorization(result);
+                    }
+                })
+                .addOnFailureListener(requireActivity(), ex -> {
+                    Log.w(TAG, "Failed to request the authorization", ex);
+                    handleError();
+                });
+    }
 
-                    requestAccessToken();
-                    return;
-                }
-            }
-
+    private void handleAuthorization(AuthorizationResult result) {
+        if (TextUtils.isEmpty(result.getServerAuthCode())) {
             handleError();
+            return;
         }
-    }
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
+        // Save the server auth code and the user email
+        AuthenticationInfo auth = new AuthenticationInfo();
+        auth.serverAuthCode = result.getServerAuthCode();
+        GoogleSignInAccount account = result.toGoogleSignInAccount();
+        auth.accountEmail = account != null ? account.getEmail() : null;
+        Preferences.setAuthenticationInfo(getContext(), Provider.GDRIVE, auth);
 
-        if (mGoogleApiClient != null) {
-            mGoogleApiClient.disconnect();
-        }
-    }
-
-    @Override
-    public void onConnectionFailed(@NonNull ConnectionResult connectionResult) {
-        handleError();
+        requestAccessToken();
     }
 
     private void handleError() {
-        Toast.makeText(getContext(), R.string.attachment_failed_to_login, Toast.LENGTH_SHORT).show();
+        if (getContext() != null) {
+            Toast.makeText(getContext(), R.string.attachment_failed_to_login,
+                    Toast.LENGTH_SHORT).show();
+        }
+        finishFragment();
+    }
+
+    private void finishFragment() {
         if (mDialog != null) {
             mDialog.dismiss();
+            mDialog = null;
         }
-        mDialog = null;
+        if (isAdded()) {
+            getParentFragmentManager().beginTransaction()
+                    .remove(this)
+                    .commitAllowingStateLoss();
+        }
     }
 
     private void requestAccessToken() {
+        // The loader is retained if this fragment is recreated
+        mAuthRequested = true;
         mOAuthFlowLoader.clear();
         mOAuthFlowLoader.restart();
     }
