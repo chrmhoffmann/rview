@@ -53,6 +53,7 @@ import java.util.List;
 
 import javax.net.ssl.SSLException;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Keep;
 import androidx.annotation.MenuRes;
 import androidx.annotation.NonNull;
@@ -166,6 +167,18 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Handle the back navigation, or let the activity do the default one
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (!performBackNavigation()) {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
         AndroidHelper.configureTaskDescription(this);
         mUiHandler = new Handler(Looper.getMainLooper());
     }
@@ -528,28 +541,25 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         }
     }
 
-    @Override
-    public void onBackPressed() {
+    private boolean performBackNavigation() {
         if (getContentBinding() != null && getContentBinding().drawerLayout != null) {
             final DrawerLayout drawer = getContentBinding().drawerLayout;
             final DrawerNavigationView optionsView = getContentBinding().drawerOptionsView;
             final DrawerNavigationView navigationView = getContentBinding().drawerNavigationView;
             if (optionsView != null && drawer.isDrawerOpen(optionsView)) {
                 closeOptionsDrawer();
-                return;
+                return true;
             }
             if (mMiniDrawerLayout == null && navigationView != null
                     && drawer.isDrawerOpen(navigationView)) {
                 drawer.closeDrawer(navigationView);
-                return;
+                return true;
             } else if (mMiniDrawerLayout != null && mMiniDrawerLayout.isOpen()) {
                 mMiniDrawerLayout.closePane();
-                return;
+                return true;
             }
         }
-        if (!ActivityHelper.performFinishActivity(this, false)) {
-            super.onBackPressed();
-        }
+        return ActivityHelper.performFinishActivity(this, false);
     }
 
     public void showError(@StringRes int message) {

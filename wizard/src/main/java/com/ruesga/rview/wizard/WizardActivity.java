@@ -40,6 +40,7 @@ import com.ruesga.rview.wizard.databinding.ActivityWizardBinding;
 import java.util.ArrayList;
 import java.util.concurrent.Callable;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -147,6 +148,18 @@ public abstract class WizardActivity extends AppCompatActivity {
     @Override
     protected final void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Handle the back navigation, or let the activity do the default one
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (!performBackNavigation()) {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true);
         mFragmentManager = getSupportFragmentManager();
 
@@ -300,22 +313,21 @@ public abstract class WizardActivity extends AppCompatActivity {
         return getClass().getSimpleName();
     }
 
-    @Override
-    public void onBackPressed() {
+    private boolean performBackNavigation() {
         if (mIsHeaderAnimatorRunning) {
-            return;
+            return true;
         }
         if (mCurrentChooserFragmentTag != null) {
             WizardChooserFragment chooser = (WizardChooserFragment)
                     mFragmentManager.findFragmentByTag(mCurrentChooserFragmentTag);
             performChooserClose(chooser, RESULT_CANCELED, null);
-            return;
+            return true;
         }
         if (mCurrentPageFragment != null && mCurrentPageFragment.hasBackAction()) {
             performNavigateToPage(--mCurrentPage);
-            return;
+            return true;
         }
-        super.onBackPressed();
+        return false;
     }
 
     public void onValidationChanged(WizardPageFragment page) {

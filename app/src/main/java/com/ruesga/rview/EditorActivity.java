@@ -25,6 +25,7 @@ import com.ruesga.rview.fragments.EditorFragment;
 import com.ruesga.rview.fragments.KeyEventBindable;
 import com.ruesga.rview.preferences.Constants;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.databinding.DataBindingUtil;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -49,6 +50,18 @@ public class EditorActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Handle the back navigation, or let the activity do the default one
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (!performEditorBackNavigation()) {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
 
         mBinding = DataBindingUtil.setContentView(this, R.layout.content);
 
@@ -139,7 +152,7 @@ public class EditorActivity extends BaseActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch(item.getItemId()) {
             case android.R.id.home:
-                onBackPressed();
+                getOnBackPressedDispatcher().onBackPressed();
                 return true;
             default:
                 return super.onOptionsItemSelected(item);
@@ -170,14 +183,9 @@ public class EditorActivity extends BaseActivity {
         return super.onKeyDown(keycode, e);
     }
 
-    @Override
-    public void onBackPressed() {
+    private boolean performEditorBackNavigation() {
         Fragment fragment = getSupportFragmentManager().findFragmentByTag(FRAGMENT_TAG);
-        if (fragment instanceof KeyEventBindable) {
-            if (((KeyEventBindable) fragment).onKeyDown(KeyEvent.KEYCODE_BACK, null)) {
-                return;
-            }
-        }
-        super.onBackPressed();
+        return fragment instanceof KeyEventBindable
+                && ((KeyEventBindable) fragment).onKeyDown(KeyEvent.KEYCODE_BACK, null);
     }
 }

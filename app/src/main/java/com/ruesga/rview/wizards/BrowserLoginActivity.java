@@ -47,6 +47,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
@@ -146,6 +147,18 @@ public class BrowserLoginActivity extends AppCompatDelegateActivity {
     @SuppressLint("SetJavaScriptEnabled")
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Handle the back navigation, or let the activity do the default one
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (!performBackNavigation()) {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
         final String url = getIntent().getStringExtra(EXTRA_URL);
         if (TextUtils.isEmpty(url)) {
             finish();
@@ -225,13 +238,12 @@ public class BrowserLoginActivity extends AppCompatDelegateActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    @Override
-    public void onBackPressed() {
+    private boolean performBackNavigation() {
         if (mWebView != null && mWebView.canGoBack()) {
             mWebView.goBack();
-            return;
+            return true;
         }
-        super.onBackPressed();
+        return false;
     }
 
     private boolean isAllowed(Uri uri) {

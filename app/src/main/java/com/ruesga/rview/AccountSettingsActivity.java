@@ -27,6 +27,7 @@ import com.ruesga.rview.model.Account;
 import com.ruesga.rview.preferences.Preferences;
 import com.ruesga.rview.services.DeviceRegistrationService;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
@@ -41,6 +42,18 @@ public class AccountSettingsActivity extends AppCompatDelegateActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Handle the back navigation, or let the activity do the default one
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (!performBackNavigation()) {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
         AndroidHelper.configureTaskDescription(this);
 
         // Check we have a valid account
@@ -116,8 +129,8 @@ public class AccountSettingsActivity extends AppCompatDelegateActivity {
         }
     }
 
-    @Override
-    public void onBackPressed() {
+    private boolean performBackNavigation() {
         ActivityHelper.performFinishActivity(this, true);
+        return true;
     }
 }

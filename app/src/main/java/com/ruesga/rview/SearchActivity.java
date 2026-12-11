@@ -70,6 +70,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
@@ -228,6 +229,18 @@ public class SearchActivity extends AppCompatDelegateActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Handle the back navigation, or let the activity do the default one
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (!performBackNavigation()) {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
         mHandler = new Handler(Looper.getMainLooper(), mMessenger);
         mAccount = Preferences.getAccount(this);
         mCurrentOption = Preferences.getAccountSearchMode(this, mAccount);
@@ -334,13 +347,13 @@ public class SearchActivity extends AppCompatDelegateActivity {
         }
     }
 
-    @Override
-    public void onBackPressed() {
+    private boolean performBackNavigation() {
         if (mBinding.searchView.hasSearchFocus()) {
             mBinding.searchView.clearSearchFocus();
-            return;
+            return true;
         }
         exitReveal();
+        return true;
     }
 
     @Override
