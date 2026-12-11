@@ -26,6 +26,7 @@ public class ApprovalInfo {
     @SerializedName("value") public Integer value;
     @SerializedName("date") public Date date;
     @SerializedName("tag") public String tag;
+    @SerializedName("permitted_voting_range") public VotingRangeInfo permittedVotingRange;
     public AccountInfo owner;
 
     private boolean canVote() {

@@ -203,6 +203,8 @@ public class ChangeDetailsFragment extends Fragment implements
         add(ChangeOptions.WEB_LINKS);
         add(ChangeOptions.DOWNLOAD_COMMANDS);
         add(ChangeOptions.REVIEWER_UPDATES);
+        add(ChangeOptions.SUBMITTABLE);
+        add(ChangeOptions.SUBMIT_REQUIREMENTS);
     }};
     private static final List<ChangeOptions> MESSAGES_OPTIONS = new ArrayList<ChangeOptions>() {{
         add(ChangeOptions.DETAILED_ACCOUNTS);
@@ -2538,6 +2540,11 @@ public class ChangeDetailsFragment extends Fragment implements
     }
 
     private void performNavigateToComment(CommentInfo comment) {
+        if (Constants.PATCHSET_LEVEL.equals(comment.path)) {
+            // This is not a real file, so there is nothing to navigate to
+            return;
+        }
+
         // Resolve base diff
         String base = null;
         if (mDiffAgainstRevision != null) {

@@ -133,6 +133,10 @@ subprojects {
                         jvmArgs '--add-opens=java.base/java.lang=ALL-UNNAMED',
                                 '--add-opens=java.base/java.util=ALL-UNNAMED'
 
+                        // Enable the tests against live servers with -Drview.liveTests=true
+                        systemProperty 'rview.liveTests',
+                                System.getProperty('rview.liveTests', 'false')
+
                         testLogging {
                             events "passed", "skipped", "failed", "standardError"
                             outputs.upToDateWhen {false}

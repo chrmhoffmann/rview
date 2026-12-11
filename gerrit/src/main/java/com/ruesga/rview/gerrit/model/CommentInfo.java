@@ -18,6 +18,7 @@ package com.ruesga.rview.gerrit.model;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * @link "https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#comment-info"
@@ -36,6 +37,9 @@ public class CommentInfo {
     @SerializedName("author") public AccountInfo author;
     @SerializedName("tag") public String tag;
     @SerializedName("unresolved") public boolean unresolved;
+    @SerializedName("change_message_id") public String changeMessageId;
+    @SerializedName("commit_id") public String commitId;
+    @SerializedName("fix_suggestions") public List<FixSuggestionInfo> fixSuggestions;
 
     // For internal use only
     @SerializedName("draft") public boolean draft;

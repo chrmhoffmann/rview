@@ -18,10 +18,12 @@ package com.ruesga.rview.gerrit;
 import com.google.gson.GsonBuilder;
 import com.ruesga.rview.gerrit.adapters.GerritApprovalInfoAdapter;
 import com.ruesga.rview.gerrit.adapters.GerritBas64Adapter;
+import com.ruesga.rview.gerrit.adapters.GerritChangeMessageInfoAdapter;
 import com.ruesga.rview.gerrit.adapters.GerritServerVersionAdapter;
 import com.ruesga.rview.gerrit.adapters.GerritUtcDateAdapter;
 import com.ruesga.rview.gerrit.model.ApprovalInfo;
 import com.ruesga.rview.gerrit.model.Base64Data;
+import com.ruesga.rview.gerrit.model.ChangeMessageInfo;
 import com.ruesga.rview.gerrit.model.ServerVersion;
 
 import java.util.Date;
@@ -35,6 +37,7 @@ public class GsonHelper {
                 .registerTypeAdapter(Date.class, new GerritUtcDateAdapter())
                 .registerTypeAdapter(ServerVersion.class, new GerritServerVersionAdapter())
                 .registerTypeAdapter(ApprovalInfo.class, new GerritApprovalInfoAdapter())
+                .registerTypeAdapterFactory(new GerritChangeMessageInfoAdapter())
                 .registerTypeAdapter(Base64Data.class, new GerritBas64Adapter(abstractionLayer))
                 .setLenient();
         if (nonExecutable) {

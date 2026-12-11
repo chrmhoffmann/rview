@@ -711,6 +711,7 @@
     <string name="commit_size_xl">extra-large</string>
 
     <!-- Revision Kind -->
+    <string name="patchset_level_comments">Patchset comments</string>
     <string name="revision_kind_rework">Rework</string>
     <string name="revision_kind_trivial_rebase">Rebase</string>
     <string name="revision_kind_merge_first_parent_update">Merge</string>

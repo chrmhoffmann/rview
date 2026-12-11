@@ -24,5 +24,9 @@ public class CommentLinkInfo {
     @SerializedName("match") public String match;
     @SerializedName("link") public String link;
     @SerializedName("html") public String html;
+    @SerializedName("prefix") public String prefix;
+    @SerializedName("suffix") public String suffix;
+    @SerializedName("text") public String text;
+    @SerializedName("enabled") public Boolean enabled;
 }
 

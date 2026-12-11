@@ -17,7 +17,6 @@ package com.ruesga.rview.gerrit.model;
 
 import com.google.gson.annotations.SerializedName;
 
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -28,5 +27,4 @@ public class RobotCommentInfo extends CommentInfo {
     @SerializedName("robot_run_id") public String robotRunId;
     @SerializedName("url") public String url;
     @SerializedName("properties") public Map<String, String> properties;
-    @SerializedName("fix_suggestions") public List<FixSuggestionInfo> fixSuggestions;
 }

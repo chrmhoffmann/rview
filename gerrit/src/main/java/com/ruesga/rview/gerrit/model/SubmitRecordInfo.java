@@ -28,6 +28,10 @@ public class SubmitRecordInfo {
     @SerializedName("reject") public Map<String, AccountInfo> reject;
     @SerializedName("need") public Map<String, Void> need;
     @SerializedName("may") public Map<String, AccountInfo> may;
+    // Newer servers report a list of labels instead of the ok, reject, need and may maps
+    @SerializedName("rule_name") public String ruleName;
+    @SerializedName("labels") public SubmitRecordLabelInfo[] labels;
+    @SerializedName("requirements") public RequirementInfo[] requirements;
     @SerializedName("error_message") public String errorMessage;
 }
 

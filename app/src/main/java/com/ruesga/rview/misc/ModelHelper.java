@@ -44,6 +44,8 @@ import com.ruesga.rview.gerrit.model.ReviewerStatus;
 import com.ruesga.rview.gerrit.model.ReviewerUpdateInfo;
 import com.ruesga.rview.gerrit.model.RevisionInfo;
 import com.ruesga.rview.gerrit.model.RobotCommentInfo;
+import com.ruesga.rview.gerrit.model.SubmitRequirementResultInfo;
+import com.ruesga.rview.gerrit.model.SubmitRequirementStatusType;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.model.Repository;
 import com.ruesga.rview.preferences.Constants;
@@ -432,6 +434,19 @@ public class ModelHelper {
         return false;
     }
 
+    public static String checkNeedsSubmitRequirement(SubmitRequirementResultInfo[] requirements) {
+        for (SubmitRequirementResultInfo requirement : requirements) {
+            if (SubmitRequirementStatusType.UNSATISFIED.equals(requirement.status)
+                    || SubmitRequirementStatusType.ERROR.equals(requirement.status)
+                    || SubmitRequirementStatusType.TIMEOUT.equals(requirement.status)) {
+                return requirement.name;
+            }
+        }
+
+        // Has all submit requirements satisfied
+        return null;
+    }
+
     public static String checkNeedsLabel(Map<String, LabelInfo> labels) {
         for (String label : sortLabels(labels)) {
             LabelInfo labelInfo = labels.get(label);
@@ -691,12 +706,13 @@ public class ModelHelper {
             int rev = 0;
             for (Map.Entry<String, RevisionInfo> entry : change.revisions.entrySet()) {
                 if (entry.getValue().number > rev) {
+                    rev = entry.getValue().number;
                     revId = entry.getKey();
                 }
             }
         }
         if (TextUtils.isEmpty(revId)) {
-            if (change.revisions.size() > 0) {
+            if (change.revisions != null && !change.revisions.isEmpty()) {
                 // Revisions should be usually sorted, so we can considered the first one
                 // as current revision. This could cause some problems it this is not the real
                 // current revision, but is better than the following fallback.

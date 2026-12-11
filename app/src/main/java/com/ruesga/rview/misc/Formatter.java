@@ -566,6 +566,14 @@ public class Formatter {
 
     @BindingAdapter("file")
     public static void toFile(TextView view, String path) {
+        if (path == null) {
+            view.setText(null);
+            return;
+        }
+        if (Constants.PATCHSET_LEVEL.equals(path)) {
+            view.setText(R.string.patchset_level_comments);
+            return;
+        }
         view.setText(path.startsWith("/") ? path.substring(1) : path);
     }
 
@@ -585,12 +593,16 @@ public class Formatter {
         if (!currentRevision) {
             view.setText(R.string.change_statuses_not_current);
         } else if (ChangeStatus.NEW.equals(change.status)) {
-            if (change.submittable) {
-                view.setText(R.string.change_statuses_ready_to_submit);
-            } else if (!mergeableInfo.mergeable) {
+            if (mergeableInfo != null && !mergeableInfo.mergeable) {
                 view.setText(R.string.change_statuses_not_mergeable);
+            } else if (change.submittable && !change.isWorkInProgress) {
+                view.setText(R.string.change_statuses_ready_to_submit);
             } else {
-                String neededLabel = ModelHelper.checkNeedsLabel(change.labels);
+                // Submit requirements (3.5+) supersede the functions of the labels
+                String neededLabel = change.submitRequirements != null
+                        && change.submitRequirements.length > 0
+                        ? ModelHelper.checkNeedsSubmitRequirement(change.submitRequirements)
+                        : ModelHelper.checkNeedsLabel(change.labels);
                 if (neededLabel != null) {
                     view.setText(view.getContext().getString(
                             R.string.change_statuses_needs_label, neededLabel));
@@ -723,6 +735,7 @@ public class Formatter {
     public static void toCommentLine(TextView v, CommentInfo comment) {
         if (comment == null) {
             v.setText(null);
+            v.setVisibility(View.VISIBLE);
             return;
         }
 
@@ -731,7 +744,10 @@ public class Formatter {
             link = v.getContext().getString(
                     R.string.change_details_comment_patchset, comment.patchSet);
         }
-        if (comment.line == null) {
+        if (Constants.PATCHSET_LEVEL.equals(comment.path)) {
+            // Patchset-level comments have no file or line
+            link = link.trim();
+        } else if (comment.line == null) {
             link += v.getContext().getString(R.string.change_details_comment_file);
         } else if (SideType.PARENT.equals(comment.side)) {
             link += v.getContext().getString(
@@ -740,6 +756,7 @@ public class Formatter {
             link += v.getContext().getString(
                     R.string.change_details_comment_line_number, comment.line);
         }
+        v.setVisibility(TextUtils.isEmpty(link) ? View.GONE : View.VISIBLE);
         v.setText(link);
     }
 
@@ -759,7 +776,8 @@ public class Formatter {
         String text = null;
         if (ChangeKind.REWORK.equals(revision.kind)) {
             text = view.getContext().getString(R.string.revision_kind_rework);
-        } else if (ChangeKind.TRIVIAL_REBASE.equals(revision.kind)) {
+        } else if (ChangeKind.TRIVIAL_REBASE.equals(revision.kind)
+                || ChangeKind.TRIVIAL_REBASE_WITH_MESSAGE_UPDATE.equals(revision.kind)) {
             text = view.getContext().getString(R.string.revision_kind_trivial_rebase);
         } else if (ChangeKind.MERGE_FIRST_PARENT_UPDATE.equals(revision.kind)) {
             text = view.getContext().getString(R.string.revision_kind_merge_first_parent_update);

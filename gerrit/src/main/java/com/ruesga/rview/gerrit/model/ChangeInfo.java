@@ -51,6 +51,9 @@ public class ChangeInfo {
     @SerializedName("owner") public AccountInfo owner;
     @SerializedName("actions") public Map<String, ActionInfo> actions;
     @SerializedName("requirements") public RequirementInfo[] requirements;
+    @SerializedName("submit_records") public SubmitRecordInfo[] submitRecords;
+    @SerializedName("submit_requirements") public SubmitRequirementResultInfo[] submitRequirements;
+    @SerializedName("attention_set") public Map<String, AttentionSetInfo> attentionSet;
     @SerializedName("labels") public Map<String, LabelInfo> labels;
     @SerializedName("permitted_labels") public Map<String, Integer[]> permittedLabels;
     @SerializedName("removable_reviewers") public AccountInfo[] removableReviewers;
@@ -66,6 +69,11 @@ public class ChangeInfo {
     @SerializedName("work_in_progress") public boolean isWorkInProgress;
     @SerializedName("has_review_started") public boolean hasReviewStarted;
     @SerializedName("revert_of") public String revertOf;
+    @SerializedName("submission_id") public String submissionId;
+    @SerializedName("cherry_pick_of_change") public Integer cherryPickOfChange;
+    @SerializedName("cherry_pick_of_patch_set") public Integer cherryPickOfPatchSet;
+    @SerializedName("contains_git_conflicts") public boolean containsGitConflicts;
+    @SerializedName("_more_changes") public boolean moreChanges;
 
 
     // internal usage

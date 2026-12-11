@@ -30,6 +30,7 @@ public class ChangeMessageInfo {
     @SerializedName("date") public Date date;
     @SerializedName("message") public String message;
     @SerializedName("tag") public String tag;
+    @SerializedName("accounts_in_message") public AccountInfo[] accountsInMessage;
     @SerializedName("_revision_number") public int revisionNumber;
 
     // For internal use only

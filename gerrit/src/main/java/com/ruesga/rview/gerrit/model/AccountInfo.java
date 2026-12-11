@@ -30,5 +30,6 @@ public class AccountInfo {
     @SerializedName("avatars") public AvatarInfo[] avatars;
     @SerializedName("status") public String status;
     @SerializedName("inactive") public boolean inactive;
+    @SerializedName("tags") public String[] tags;
 }
 

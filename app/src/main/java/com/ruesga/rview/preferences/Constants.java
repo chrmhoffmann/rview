@@ -71,6 +71,7 @@ public class Constants {
     public static final String ACCOUNT_DISPLAY_FORMAT_DISPLAY_NAME = "displayname";
 
     public static final String COMMIT_MESSAGE = "/COMMIT_MSG";
+    public static final String PATCHSET_LEVEL = "/PATCHSET_LEVEL";
 
     public static final String REF_HEADS = "refs/heads/";
 

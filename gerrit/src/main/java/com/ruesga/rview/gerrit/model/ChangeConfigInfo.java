@@ -30,5 +30,12 @@ public class ChangeConfigInfo {
     @SerializedName("reply_tooltip") public String replyTooltip;
     @SerializedName("update_delay") public int updateDelay;
     @SerializedName("submit_whole_topic") public boolean submit_whole_topic;
+    @SerializedName("enforce_whole_topic_submit") public boolean enforceWholeTopicSubmit;
+    @SerializedName("disable_private_changes") public boolean disablePrivateChanges;
+    // Since 3.2
+    @SerializedName("mergeability_computation_behavior") public String mergeabilityComputationBehavior;
+    // Since 3.6.5, 3.7.3 and 3.8
+    @SerializedName("conflicts_predicate_enabled") public boolean conflictsPredicateEnabled;
+    // Only in 3.1
     @SerializedName("exclude_mergeable_in_change_info") public boolean excludeMergeableInChangeInfo;
 }
