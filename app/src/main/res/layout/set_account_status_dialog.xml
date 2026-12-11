@@ -56,7 +56,7 @@
                     android:layout_height="20dp"
                     android:visibility="@{safeUnbox(model.isSuggestion) ? View.VISIBLE : View.INVISIBLE}"
                     app:bindTextImageText="@{model.status}"
-                    app:bindTextImageColor="@{@android:color/black}"
+                    app:bindTextImageColor="@{@color/statusEmojiTextColor}"
                     app:bindTextImageTextSize="@{@dimen/account_suggestion_text_size}"
                     android:contentDescription="@null"/>
             </FrameLayout>

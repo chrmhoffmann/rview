@@ -18,35 +18,36 @@
 <resources>
     <color name="primary">#05668d</color>
     <color name="primaryDark">#044c69</color>
-    <color name="primaryDarkForeground">#05668d</color>
-    <color name="accent">#f44336</color>
+    <color name="primaryDarkForeground">#4fc3f7</color>
+    <color name="accent">#ef5350</color>
     <color name="alert">#f57f17</color>
-    <!--
-    <color name="secondaryIconColor">#757575</color>
-    <color name="approved">#2e7d32</color>
-    <color name="rejected">#c62828</color>
-    -->
+    <color name="secondaryIconColor">#a0a0a0</color>
+    <!-- The text on these colors is always white -->
+    <color name="approved">#388e3c</color>
+    <color name="rejected">#d32f2f</color>
     <color name="noscore">#ff616161</color>
     <color name="unscored">#ff303030</color>
-    <color name="search_background">#424242</color>
-    <color name="primaryBackgroundColor">#ff000000</color>
-    <color name="selectedItem">#ff000000</color>
-    <!--
-    <color name="translucentStatusBarColor">#50000000</color>
-    -->
+    <color name="search_background">#1e1e1e</color>
+    <color name="primaryBackgroundColor">#2c2c2c</color>
+    <color name="selectedItem">#1e3340</color>
+    <color name="boxBorderColor">#383838</color>
+    <color name="empty_background">#383838</color>
+    <color name="statusEmojiTextColor">#deffffff</color>
 
-    <color name="messageWithPositiveReview">#3000ff00</color>
-    <color name="messageWithNegativeReview">#30ff0000</color>
+    <color name="messageWithPositiveReview">#2e66bb6a</color>
+    <color name="messageWithNegativeReview">#2eef5350</color>
 
-    <color name="diffLineBackgroundColor">#ff000000</color>
-    <color name="diffAddedBackgroundColor">#4c00ff00</color>
-    <color name="diffDeletedBackgroundColor">#4cff0000</color>
-    <color name="diffAddedForegroundColor">#4c00ff00</color>
-    <color name="diffDeletedForegroundColor">#4cff0000</color>
-    <color name="diffSkipBackgroundColor">#ff000000</color>
-    <color name="diffNoDiffBackgroundColor">#ff000000</color>
-    <color name="diffCommentBackgroundColor">#827717</color>
-    <color name="diffHighlightColor">#d32f2f</color>
+    <color name="diffLineBackgroundColor">#1e1e1e</color>
+    <color name="diffAddedBackgroundColor">#3366bb6a</color>
+    <color name="diffAddedDueRebaseBackgroundColor">#264dd0e1</color>
+    <color name="diffDeletedBackgroundColor">#33ef5350</color>
+    <color name="diffDeletedDueRebaseBackgroundColor">#26ffb74d</color>
+    <color name="diffAddedForegroundColor">#6666bb6a</color>
+    <color name="diffDeletedForegroundColor">#66ef5350</color>
+    <color name="diffSkipBackgroundColor">#1c2a36</color>
+    <color name="diffNoDiffBackgroundColor">#3a1e1e</color>
+    <color name="diffCommentBackgroundColor">#3d3816</color>
+    <color name="diffHighlightColor">#ef5350</color>
 
     <color name="stats_open">#05668d</color>
     <color name="stats_merged">#558b2f</color>
@@ -57,12 +58,8 @@
     <color name="tab_selected_text">@android:color/white</color>
     <color name="tab_indicator">@android:color/white</color>
 
-    <color name="starred">#ffeb3b</color>
+    <color name="starred">#ffd54f</color>
 
     <color name="quote">#40ffffff</color>
-    <!--
-
-    <color name="empty_state">#9e9e9e</color>
-    -->
 
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="wizard_background">#ff000000</color>
-    <color name="wizard_navbar">#ff000000</color>
-    <color name="wizard_text_secondary">#ffffffff</color>
+    <color name="wizard_background">#ff121212</color>
+    <color name="wizard_navbar">#ff1e1e1e</color>
+    <color name="wizard_text_secondary">#b3ffffff</color>
 </resources>

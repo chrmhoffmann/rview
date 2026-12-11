@@ -66,6 +66,7 @@
     <color name="toastBackgroundColor">#b24d4c4c</color>
 
     <color name="boxBorderColor">#e6e6e6</color>
+    <color name="statusEmojiTextColor">@android:color/black</color>
 
     <color name="starred">#d9b864</color>
 
