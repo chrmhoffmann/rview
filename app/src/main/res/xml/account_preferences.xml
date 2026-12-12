@@ -71,7 +71,7 @@
             android:title="@string/account_settings_dashboard_outgoing_sort"
             android:summaryOn="@string/account_settings_dashboard_outgoing_sort_on"
             android:summaryOff="@string/account_settings_dashboard_outgoing_sort_off"
-            android:defaultValue="false"
+            android:defaultValue="true"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 

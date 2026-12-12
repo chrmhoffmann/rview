@@ -707,7 +707,7 @@ public class Preferences {
 
     public static boolean isAccountDashboardOngoingSort(Context context, Account account) {
         return account != null && getAccountPreferences(context, account)
-                .getBoolean(PREF_ACCOUNT_DASHBOARD_OUTGOING_SORT, false);
+                .getBoolean(PREF_ACCOUNT_DASHBOARD_OUTGOING_SORT, true);
     }
 
     public static Set<AccountInfo> getAccountFollowingState(Context context, Account account) {
