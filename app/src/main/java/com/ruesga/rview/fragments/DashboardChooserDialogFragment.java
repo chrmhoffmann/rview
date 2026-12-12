@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -179,6 +180,7 @@ public class DashboardChooserDialogFragment
     }
 
     @Override
+    @SuppressLint("NotifyDataSetChanged")
     public RecyclerView.Adapter<RecyclerView.ViewHolder> getAdapter() {
         if (mAdapter == null) {
             mAdapter = new DashboardAdapter(this);
@@ -283,6 +285,7 @@ public class DashboardChooserDialogFragment
     }
 
     @Override
+    @SuppressLint("NotifyDataSetChanged")
     public boolean onDataRefreshed(List<Item> data) {
         mAdapter.addAll(data);
         mAdapter.notifyDataSetChanged();

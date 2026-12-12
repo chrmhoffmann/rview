@@ -29,7 +29,8 @@
     <color name="search_background">#ffffff</color>
     <color name="primaryBackgroundColor">#e0e0e0</color>
     <color name="selectedItem">#e3e8f7</color>
-    <color name="translucentStatusBarColor">@android:color/transparent</color>
+    <color name="translucentStatusBarColor">#50000000</color>
+    <color name="adaptiveIconBackground">#77b3d4</color>
 
     <color name="success">#c88bc34a</color>
     <color name="failure">#c8ed7067</color>

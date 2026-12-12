@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.format.DateUtils;
@@ -98,6 +99,7 @@ public class ServerInfoDialogFragment extends RevealDialogFragment {
     private final RxLoaderObserver<List<PluginInfo>> mRequestPluginsObserver
             = new RxLoaderObserver<List<PluginInfo>>() {
         @Override
+        @SuppressLint("NotifyDataSetChanged")
         public void onNext(List<PluginInfo> plugins) {
             if (mBinding != null) {
                 mBinding.setFetching(false);

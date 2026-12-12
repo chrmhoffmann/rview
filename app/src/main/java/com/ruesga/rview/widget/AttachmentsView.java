@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.widget;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -153,6 +154,7 @@ public class AttachmentsView extends FrameLayout {
         addView(binding.getRoot());
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public AttachmentsView from(List<Attachment> attachments) {
         AttachmentsAdapter adapter = (AttachmentsAdapter) mList.getAdapter();
         adapter.clear();

@@ -89,11 +89,13 @@ public class OkHttpHelper {
     @SuppressLint("TrustAllX509TrustManager")
     private static final X509TrustManager TRUST_ALL_CERTS = new X509TrustManager() {
         @Override
+        @SuppressLint("TrustAllX509TrustManager")
         public void checkClientTrusted(
                 X509Certificate[] x509Certificates, String authType) {
         }
 
         @Override
+        @SuppressLint("TrustAllX509TrustManager")
         public void checkServerTrusted(
                 X509Certificate[] x509Certificates, String authType) {
         }

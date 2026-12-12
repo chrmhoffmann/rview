@@ -109,7 +109,7 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
     }
 
     @Override
-    @SuppressLint("RestrictedApi")
+    @SuppressLint({"RestrictedApi", "SourceLockedOrientationActivity"})
     public void setupDialog(Dialog dialog, int style) {
         super.setupDialog(dialog, style);
 

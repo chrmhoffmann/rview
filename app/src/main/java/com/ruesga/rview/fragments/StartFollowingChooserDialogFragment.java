@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -160,6 +161,7 @@ public class StartFollowingChooserDialogFragment extends ListDialogFragment<Acco
     }
 
     @Override
+    @SuppressLint("NotifyDataSetChanged")
     public boolean onDataRefreshed(List<AccountInfo> data) {
         mAdapter.addAll(data);
         mAdapter.notifyDataSetChanged();

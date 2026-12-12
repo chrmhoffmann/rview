@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.annotation.SuppressLint;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -116,6 +117,7 @@ public abstract class PageableFragment extends Fragment {
     }
 
     @SuppressWarnings("unused")
+    @SuppressLint("NotifyDataSetChanged")
     public void invalidateAdapter() {
         if (mAdapter != null) {
             mAdapter.notifyDataSetChanged();

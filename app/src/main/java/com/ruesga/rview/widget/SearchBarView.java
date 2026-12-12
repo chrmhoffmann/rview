@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.widget;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.text.Editable;
@@ -261,6 +262,7 @@ public class SearchBarView extends FrameLayout {
         return mTextView.getSelectionEnd();
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void swapSuggestions(List<? extends Suggestion> suggestions) {
         mSuggestions.clear();
         mSuggestions.addAll(suggestions);

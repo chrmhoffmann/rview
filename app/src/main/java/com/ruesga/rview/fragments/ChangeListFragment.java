@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
@@ -189,6 +190,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
     private final RxLoaderObserver<List<ChangeInfo>> mLoaderObserver =
             new RxLoaderObserver<List<ChangeInfo>>() {
         @Override
+        @SuppressLint("NotifyDataSetChanged")
         public void onNext(List<ChangeInfo> result) {
             if (result == null || result.isEmpty()) {
                 createNewAdapter();
@@ -464,6 +466,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
         ((BaseActivity) getActivity()).handleException(TAG, error, mEmptyHandler);
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private void onItemClick(ChangeInfo item) {
         if (mIsTwoPanel && mAdapter.mChangeId != item.legacyChangeId) {
             mAdapter.mChangeId = item.legacyChangeId;

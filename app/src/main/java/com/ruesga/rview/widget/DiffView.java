@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.widget;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Resources;
@@ -348,6 +349,7 @@ public class DiffView extends FrameLayout {
             refresh();
         }
 
+        @SuppressLint("NotifyDataSetChanged")
         private void refresh() {
             computeViewChildMeasuresIfNeeded();
             notifyDataSetChanged();

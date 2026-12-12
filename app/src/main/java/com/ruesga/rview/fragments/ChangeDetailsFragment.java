@@ -516,6 +516,7 @@ public class ChangeDetailsFragment extends Fragment implements
             return new ArrayList<>(mAllFiles);
         }
 
+        @SuppressLint("NotifyDataSetChanged")
         void update(ListModel listModel, Map<String, FileInfo> files, Map<String,
                 Integer> inlineComments, Map<String, Integer> draftComments) {
             mFiles.clear();
@@ -694,6 +695,7 @@ public class ChangeDetailsFragment extends Fragment implements
             mRepository = repo;
         }
 
+        @SuppressLint("NotifyDataSetChanged")
         void update(ListModel listModel, ChangeInfo change,
                 Map<String, LinkedHashMap<String, List<CommentInfo>>> messagesWithComments,
                 ReviewerUpdateInfo[] reviewerUpdates) {
@@ -1946,8 +1948,7 @@ public class ChangeDetailsFragment extends Fragment implements
                     Attachment attachment = new Attachment();
                     attachment.mLocalUri = data.getData();
                     attachment.mName = StringHelper.getFileNameWithoutExtension(
-                            new File(c.getString(
-                                    c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME))));
+                            c.getString(c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME)));
                     attachment.mSize = c.getLong(c.getColumnIndexOrThrow(OpenableColumns.SIZE));
                     attachment.mMimeType = cr.getType(attachment.mLocalUri);
                     addPendingAttachments(attachment);

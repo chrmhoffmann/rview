@@ -59,11 +59,6 @@ android {
 
         applicationId = 'com.ruesga.rview'
 
-        // Firebase Messaging
-        resValue "string", "fcm_project_id", "rview-43a4b"
-        resValue "string", "fcm_app_id", "1:577867348267:android:01dee9b4cab97d4a"
-        resValue "string", "fcm_sender_id", "577867348267"
-
         return void
     }
 
@@ -101,24 +96,7 @@ android {
             minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), file('proguard-project.txt'), file('proguard-project-debug.txt')
 
-            // The app id must belong to the same Firebase project as the api key. Add the value
-            // fcmDebugAppId=<app id> to firebase.properties if the project has its own app for
-            // the debug builds. Otherwise, the one of the release builds is used
-            if (project.file('firebase.properties').exists()) {
-                Properties firebaseProps = new Properties()
-                firebaseProps.load(new FileInputStream(project.file('firebase.properties')))
-
-                def fcmAppId = firebaseProps["fcmDebugAppId"] ?: firebaseProps["fcmAppId"]
-                if (fcmAppId) {
-                    resValue "string", "fcm_app_id", fcmAppId
-                }
-                resValue "string", "fcm_api_key", firebaseProps["apiKey"] ?: "<empty>"
-            } else {
-                resValue "string", "fcm_api_key", "<empty>"
-            }
             resValue "bool", "fcm_enable_analytics", "false"
-            resValue "string", "com.crashlytics.android.build_id", "<empty>"
-            resValue "bool", "fcm_enable_crashlytics", "false"
 
             return void
         }
@@ -132,24 +110,8 @@ android {
             //noinspection GroovyAssignabilityCheck
             signingConfig = signingConfigs.release
 
-            // IMP! Enable your Firebase api key in a file called fabric.properties in the
-            // project directory and add the value apiKey=<your key> to that file
-            if (project.file('firebase.properties').exists()) {
-                Properties firebaseProps = new Properties()
-                firebaseProps.load(new FileInputStream(project.file('firebase.properties')))
-
-                resValue "string", "fcm_app_id", firebaseProps["fcmAppId"]
-                resValue "string", "google_app_id", firebaseProps["fcmAppId"]
-                resValue "string", "fcm_api_key", firebaseProps["apiKey"]
-                resValue "bool", "fcm_enable_analytics", "true"
-                resValue "string", "com.crashlytics.android.build_id", firebaseProps["crashlyticsBuildId"]
-                resValue "bool", "fcm_enable_crashlytics", "true"
-            } else {
-                resValue "string", "fcm_api_key", "<empty>"
-                resValue "bool", "fcm_enable_analytics", "false"
-                resValue "string", "com.crashlytics.android.build_id", "<empty>"
-                resValue "bool", "fcm_enable_crashlytics", "false"
-            }
+            resValue "bool", "fcm_enable_analytics",
+                    project.file('firebase.properties').exists() ? "true" : "false"
             return void
         }
     }
@@ -207,6 +169,45 @@ abstract class AddActivityAliasesTask extends DefaultTask {
 }
 
 androidComponents {
+    onVariants(selector().withFlavor(new kotlin.Pair("privacy", "gms"))) { variant ->
+        def putRes = { String type, String name, String value ->
+            variant.resValues.put(
+                    variant.makeResValueKey(type, name),
+                    new com.android.build.api.variant.ResValue(value, null))
+        }
+        putRes("string", "fcm_project_id", "rview-43a4b")
+        putRes("string", "fcm_sender_id", "577867348267")
+        def defaultAppId = "1:577867348267:android:01dee9b4cab97d4a"
+        def firebaseFile = project.file('firebase.properties')
+        if (variant.buildType == 'debug') {
+            if (firebaseFile.exists()) {
+                Properties firebaseProps = new Properties()
+                firebaseProps.load(new FileInputStream(firebaseFile))
+                def fcmAppId = firebaseProps["fcmDebugAppId"] ?: firebaseProps["fcmAppId"] ?: defaultAppId
+                putRes("string", "fcm_app_id", fcmAppId)
+                putRes("string", "fcm_api_key", firebaseProps["apiKey"] ?: "<empty>")
+            } else {
+                putRes("string", "fcm_app_id", defaultAppId)
+                putRes("string", "fcm_api_key", "<empty>")
+            }
+            putRes("string", "com.crashlytics.android.build_id", "<empty>")
+            putRes("bool", "fcm_enable_crashlytics", "false")
+        } else if (firebaseFile.exists()) {
+            Properties firebaseProps = new Properties()
+            firebaseProps.load(new FileInputStream(firebaseFile))
+            putRes("string", "fcm_app_id", firebaseProps["fcmAppId"])
+            putRes("string", "google_app_id", firebaseProps["fcmAppId"])
+            putRes("string", "fcm_api_key", firebaseProps["apiKey"])
+            putRes("string", "com.crashlytics.android.build_id", firebaseProps["crashlyticsBuildId"])
+            putRes("bool", "fcm_enable_crashlytics", "true")
+        } else {
+            putRes("string", "fcm_app_id", defaultAppId)
+            putRes("string", "fcm_api_key", "<empty>")
+            putRes("string", "com.crashlytics.android.build_id", "<empty>")
+            putRes("bool", "fcm_enable_crashlytics", "false")
+        }
+    }
+
     onVariants(selector().all()) { variant ->
         def task = tasks.register(
                 "addActivityAliases${variant.name.capitalize()}", AddActivityAliasesTask) {

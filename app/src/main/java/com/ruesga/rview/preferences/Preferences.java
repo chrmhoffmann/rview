@@ -245,10 +245,41 @@ public class Preferences {
                 getDefaultHomePageForAccount(account));
     }
 
+    public static int getMenuItemIdByName(String name) {
+        if (name == null) {
+            return 0;
+        }
+        switch (name) {
+            case "menu_open":
+                return R.id.menu_open;
+            case "menu_merged":
+                return R.id.menu_merged;
+            case "menu_abandoned":
+                return R.id.menu_abandoned;
+            case "menu_dashboard":
+                return R.id.menu_dashboard;
+            case "menu_drafts":
+                return R.id.menu_drafts;
+            case "menu_draft_comments":
+                return R.id.menu_draft_comments;
+            case "menu_starred":
+                return R.id.menu_starred;
+            case "menu_watched":
+                return R.id.menu_watched;
+            case "menu_edits":
+                return R.id.menu_edits;
+            case "menu_trending":
+                return R.id.menu_trending;
+            case "menu_following":
+                return R.id.menu_following;
+            default:
+                return 0;
+        }
+    }
+
     public static int getAccountHomePageId(Context context, Account account) {
         if (account == null) {
-            return context.getResources().getIdentifier(Constants.DEFAULT_ANONYMOUS_HOME,
-                    "id", context.getPackageName());
+            return getMenuItemIdByName(Constants.DEFAULT_ANONYMOUS_HOME);
         }
 
         String homePage = getAccountHomePage(context, account);
@@ -265,10 +296,9 @@ public class Preferences {
                 }
             }
         }
-        int resId = context.getResources().getIdentifier(homePage, "id", context.getPackageName());
+        int resId = getMenuItemIdByName(homePage);
         if (resId == 0) {
-            return context.getResources().getIdentifier(getDefaultHomePageForAccount(account),
-                    "id", context.getPackageName());
+            return getMenuItemIdByName(getDefaultHomePageForAccount(account));
         }
         return resId;
     }

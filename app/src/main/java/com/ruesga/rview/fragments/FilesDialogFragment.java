@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -169,6 +170,7 @@ public class FilesDialogFragment extends ListDialogFragment<FileItemModel, Void>
     }
 
     @Override
+    @SuppressLint("NotifyDataSetChanged")
     public boolean onDataRefreshed(List<FileItemModel> data) {
         mAdapter.addAll(data);
         mAdapter.notifyDataSetChanged();

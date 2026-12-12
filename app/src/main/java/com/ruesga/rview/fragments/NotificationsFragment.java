@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.database.ContentObserver;
 import android.net.Uri;
@@ -192,6 +193,7 @@ public class NotificationsFragment extends Fragment {
     private final RxLoaderObserver<List<NotificationEntity>> mNotificationsObserver
             = new RxLoaderObserver<List<NotificationEntity>>() {
         @Override
+        @SuppressLint("NotifyDataSetChanged")
         public void onNext(List<NotificationEntity> result) {
             mAdapter.clear();
             mAdapter.addAll(result);

@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.annotation.SuppressLint;
 import android.Manifest;
 import android.os.Build;
 import android.app.Activity;
@@ -311,6 +312,7 @@ public class GalleryChooserFragment extends BottomSheetBaseFragment {
     private final RxLoaderObserver<List<MediaItem>> mMediaObserver
             = new RxLoaderObserver<List<MediaItem>>() {
         @Override
+        @SuppressLint("NotifyDataSetChanged")
         public void onNext(List<MediaItem> images) {
             mMediaLoader.clear();
 

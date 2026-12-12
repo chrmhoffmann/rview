@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.misc;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Color;
@@ -171,6 +172,7 @@ public class VectorDrawableConverter {
         serializer.endTag(SVG_NAMESPACE, "path");
     }
 
+    @SuppressLint("DiscouragedApi")
     private static String toSvgColor(Context ctx, String color) {
         try {
             int c;

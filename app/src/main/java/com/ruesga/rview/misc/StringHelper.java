@@ -417,12 +417,20 @@ public class StringHelper {
         if (file == null) {
             return null;
         }
-        String name = file.getName();
-        String ext = getFileExtension(file);
-        if (ext == null) {
-            return name;
+        return getFileNameWithoutExtension(file.getName());
+    }
+
+    public static String getFileNameWithoutExtension(String fileName) {
+        if (fileName == null) {
+            return null;
         }
-        return name.substring(0, name.length() - ext.length() - 1);
+        int lastSep = Math.max(fileName.lastIndexOf('/'), fileName.lastIndexOf('\\'));
+        String name = lastSep >= 0 ? fileName.substring(lastSep + 1) : fileName;
+        int pos = name.lastIndexOf('.');
+        if (pos != -1 && !name.endsWith(".")) {
+            return name.substring(0, pos);
+        }
+        return name;
     }
 
     public static String getMimeType(File file) {

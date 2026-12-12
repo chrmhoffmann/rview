@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -240,6 +241,7 @@ public abstract class ListDialogFragment<T, S> extends RevealDialogFragment {
         return null;
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private void performSecondaryDataRefresh(
             RecyclerView.Adapter<RecyclerView.ViewHolder> adapter) {
         mBinding.list2.setAdapter(adapter);

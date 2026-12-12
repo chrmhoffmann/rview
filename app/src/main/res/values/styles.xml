@@ -22,9 +22,14 @@
         <item name="colorSecondary">@color/accent</item>
         <item name="android:windowNoTitle">true</item>
     </style>
-    <style name="AppTheme" parent="AppThemeBase" />
+    <style name="AppTheme" parent="AppThemeBase">
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:statusBarColor">?attr/colorPrimaryDark</item>
+    </style>
 
     <style name="AppTheme.NoStatusBarColor" parent="AppTheme">
+        <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
 
     <style name="AppTheme.Translucent" parent="AppTheme">
@@ -32,6 +37,7 @@
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:statusBarColor">@color/translucentStatusBarColor</item>
     </style>
 
     <!-- The search animates itself, so it doesn't use the animations of the window -->

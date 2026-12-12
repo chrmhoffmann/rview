@@ -1095,7 +1095,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         String[] filters = getResources().getStringArray(R.array.query_filters_values);
         int count = names.length;
         for (int i = 0; i < count; i++) {
-            int id = getResources().getIdentifier(names[i], "id", getPackageName());
+            int id = Preferences.getMenuItemIdByName(names[i]);
             if (itemId == id) {
                 return filters[i];
             }
