@@ -2208,6 +2208,7 @@ public class ChangeDetailsFragment extends Fragment implements
                 .observeOn(AndroidSchedulers.mainThread());
     }
 
+    @SuppressLint("CheckResult")
     @SuppressWarnings("ConstantConditions")
     private Observable<Boolean> editRevisionDescription(final DescriptionInput input) {
         final Context ctx = getActivity();

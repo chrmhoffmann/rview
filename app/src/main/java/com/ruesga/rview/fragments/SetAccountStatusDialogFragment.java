@@ -264,6 +264,7 @@ public class SetAccountStatusDialogFragment extends RevealDialogFragment {
         }
     }
 
+    @SuppressLint("CheckResult")
     @SuppressWarnings("ConstantConditions")
     private Observable<String> setAccountState(final String status) {
         final Context ctx = getActivity();

@@ -50,7 +50,7 @@ import java.util.TreeMap;
 
 public class ActivityStatsChart extends View {
 
-    private static class AggregateStatsTask extends BackgroundTask<Void> {
+    private static class AggregateStatsTask extends BackgroundTask<Map<Long, Integer>> {
         private final List<Stats> mStats;
         private final WeakReference<ActivityStatsChart> mView;
 
@@ -60,13 +60,15 @@ public class ActivityStatsChart extends View {
         }
 
         @Override
-        protected Void doInBackground() {
-            updateView(aggregateStats(mStats));
-            return null;
+        protected Map<Long, Integer> doInBackground() {
+            return aggregateStats(mStats);
         }
 
         @Override
-        protected void onPostExecute(Void v) {
+        protected void onPostExecute(Map<Long, Integer> aggregatedStats) {
+            if (aggregatedStats != null) {
+                updateView(aggregatedStats);
+            }
             // Refresh the view
             final ActivityStatsChart view = mView.get();
             if (view != null) {

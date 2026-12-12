@@ -564,26 +564,22 @@ public class Preferences {
             return;
         }
 
-        Set<String> set = getAccountPreferences(context, account)
+        Set<String> existing = getAccountPreferences(context, account)
                 .getStringSet(PREF_ACCOUNT_CUSTOM_FILTERS, null);
-        if (set == null) {
-            set = new HashSet<>();
-        } else {
-            // https://android-review.googlesource.com/#/c/134312/
-            set = new HashSet<>(set);
-        }
-
-        // Remove and readd the custom filter
-        for (String s : set) {
-            CustomFilter cf = SerializationManager.getInstance().fromJson(s, CustomFilter.class);
-            if (cf.equals(filter)) {
-                set.remove(s);
+        // Copy into a new set so we never mutate the SharedPreferences set or remove while iterating
+        Set<String> updated = new HashSet<>();
+        if (existing != null) {
+            for (String s : existing) {
+                CustomFilter cf = SerializationManager.getInstance().fromJson(s, CustomFilter.class);
+                if (!cf.equals(filter)) {
+                    updated.add(s);
+                }
             }
         }
-        set.add(SerializationManager.getInstance().toJson(filter));
+        updated.add(SerializationManager.getInstance().toJson(filter));
 
         Editor editor = getAccountPreferences(context, account).edit();
-        editor.putStringSet(PREF_ACCOUNT_CUSTOM_FILTERS, set);
+        editor.putStringSet(PREF_ACCOUNT_CUSTOM_FILTERS, updated);
         editor.apply();
     }
 
