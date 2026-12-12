@@ -58,6 +58,10 @@ public class ContinuousIntegrationHelperTest {
         } catch (IOException ex) {
             throw new FileNotFoundException(new File("app/src/main/res/raw/repositories.json").getAbsolutePath());
         }
+
+        // These servers no longer exist, but the format of their messages is still tested
+        addRepository("Diamond Light Source", "https://gerrit.diamond.ac.uk/", "^(Jenkins.*)$");
+        addRepository("oVirt", "https://gerrit.ovirt.org/", "^(Jenkins.*|gerrit-hooks)$");
     }
 
     @Test
@@ -172,6 +176,12 @@ public class ContinuousIntegrationHelperTest {
                         repository);
         Collections.sort(cis);
         return cis;
+    }
+
+    private void addRepository(String name, String url, String ciAccounts) {
+        Repository repository = new Repository(name, url, false);
+        repository.mCiAccounts = ciAccounts;
+        repositories.add(repository);
     }
 
     private Repository findRepositoryById(String id) throws IOException {
