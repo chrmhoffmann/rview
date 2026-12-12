@@ -181,8 +181,9 @@ public abstract class ListDialogFragment<T, S> extends RevealDialogFragment {
 
     private void startLoadersWithValidContext() {
         RxLoaderManager loaderManager = RxLoaderManager.get(this);
-        mLoader = loaderManager.create(refreshItems(), mFilterObserver);
-        mSecondaryLoader = loaderManager.create(this::refreshSecondaryItems, mSecondaryObserver);
+        mLoader = loaderManager.create("items", refreshItems(), mFilterObserver);
+        mSecondaryLoader = loaderManager.create(
+                "secondary_items", this::refreshSecondaryItems, mSecondaryObserver);
     }
 
     private void fetchData() {
