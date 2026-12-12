@@ -21,6 +21,7 @@ import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.ConnectivityManager;
@@ -55,6 +56,16 @@ import androidx.core.content.ContextCompat;
 public class AndroidHelper {
 
     private static final String TAG = "AndroidHelper";
+
+    public static Activity getActivity(Context context) {
+        while (context instanceof ContextWrapper) {
+            if (context instanceof Activity) {
+                return (Activity) context;
+            }
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return null;
+    }
 
     public static Locale getCurrentLocale(Context context) {
         return context.getResources().getConfiguration().getLocales().get(0);

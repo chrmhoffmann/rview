@@ -27,7 +27,10 @@ import android.view.SoundEffectConstants;
 import android.view.View;
 
 import com.ruesga.rview.BuildConfig;
+import com.ruesga.rview.R;
+import com.ruesga.rview.gerrit.filter.ChangeQuery;
 import com.ruesga.rview.misc.ActivityHelper;
+import com.ruesga.rview.misc.AndroidHelper;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.StringHelper;
 import com.ruesga.rview.misc.UriHelper;
@@ -222,6 +225,11 @@ public class RegExLinkifyTextView extends StyleableTextView {
                                 // handle a click event. Just perform a click effect.
                                 v.playSoundEffect(SoundEffectConstants.CLICK);
 
+                                if (regEx == GERRIT_CHANGE_ID_REGEX
+                                        && openChangesWithChangeId(link)) {
+                                    return;
+                                }
+
                                 Uri uri = StringHelper.buildUriAndEnsureScheme(link);
                                 boolean isHttpScheme = uri.getScheme().equals("http")
                                         || uri.getScheme().equals("https");
@@ -240,6 +248,20 @@ public class RegExLinkifyTextView extends StyleableTextView {
             return;
         }
         super.setText(text, type);
+    }
+
+    // Several changes can share the same Change-Id (e.g. the cherry-picks in other branches), so
+    // search for all of them instead of opening just one
+    private boolean openChangesWithChangeId(String link) {
+        final Activity activity = AndroidHelper.getActivity(getContext());
+        if (activity == null) {
+            return false;
+        }
+        final String changeId = link.substring(link.lastIndexOf('/') + 1);
+        ActivityHelper.openChangeListByFilterActivity(activity,
+                activity.getString(R.string.change_details_change_id),
+                new ChangeQuery().change(changeId), false, false);
+        return true;
     }
 
     public void addRegEx(RegExLink... regexs) {
