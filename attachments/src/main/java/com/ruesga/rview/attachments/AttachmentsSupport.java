@@ -43,6 +43,6 @@ public class AttachmentsSupport {
     }
 
     public boolean supportsCamera() {
-        return mPackageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA);
+        return mPackageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
     }
 }

@@ -17,21 +17,13 @@
 package com.ruesga.rview.drawer;
 
 import android.content.Context;
-import android.content.res.TypedArray;
+import android.util.TypedValue;
 
 class ThemeUtils {
 
-    private static final int[] APPCOMPAT_CHECK_ATTRS = {
-            androidx.appcompat.R.attr.colorPrimary
-    };
-
     static void checkAppCompatTheme(Context context) {
-        TypedArray a = context.obtainStyledAttributes(APPCOMPAT_CHECK_ATTRS);
-        final boolean failed = a == null || !a.hasValue(0);
-        if (a != null) {
-            a.recycle();
-        }
-        if (failed) {
+        if (!context.getTheme().resolveAttribute(
+                androidx.appcompat.R.attr.colorPrimary, new TypedValue(), true)) {
             throw new IllegalArgumentException("You need to use a Theme.AppCompat theme "
                     + "(or descendant) with the design library.");
         }

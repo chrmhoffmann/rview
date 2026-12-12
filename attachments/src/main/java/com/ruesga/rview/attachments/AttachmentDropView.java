@@ -142,9 +142,10 @@ public class AttachmentDropView extends View implements View.OnDragListener {
         try (Cursor c = cr.query(attachment.mLocalUri, null, null, null, null)) {
             if (c != null) {
                 c.moveToFirst();
-                attachment.mName = new File(
-                        c.getString(
-                                c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME))).getName();
+                // Don't trust the name of other apps. It could contain a path
+                final String name = c.getString(
+                        c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME));
+                attachment.mName = name.substring(name.lastIndexOf('/') + 1);
                 attachment.mSize = c.getLong(c.getColumnIndexOrThrow(OpenableColumns.SIZE));
             }
         }

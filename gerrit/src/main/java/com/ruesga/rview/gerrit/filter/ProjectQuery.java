@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.gerrit.filter;
 
+import java.util.Locale;
 import com.ruesga.rview.gerrit.model.ProjectStatus;
 
 /**
@@ -38,7 +39,7 @@ public class ProjectQuery extends SimpleQuery {
     }
 
     public ProjectQuery state(ProjectStatus state) {
-        add("state:" + String.valueOf(state).toLowerCase());
+        add("state:" + String.valueOf(state).toLowerCase(Locale.US));
         return this;
     }
 
