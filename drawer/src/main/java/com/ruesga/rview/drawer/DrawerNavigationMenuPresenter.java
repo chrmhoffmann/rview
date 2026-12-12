@@ -16,6 +16,7 @@
 
 package com.ruesga.rview.drawer;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
@@ -116,6 +117,7 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
         return mMenuView;
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void notifyMiniDrawerNavigationOpenStatusChanged(float offset) {
         mMiniDrawerOffset = offset;
         if (mAdapter != null) {
@@ -338,6 +340,7 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
             itemView.getViewTreeObserver().addOnGlobalLayoutListener(
                     new ViewTreeObserver.OnGlobalLayoutListener() {
                 @Override
+                @SuppressLint("NotifyDataSetChanged")
                 public void onGlobalLayout() {
                     itemView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                     if (itemView.getMeasuredHeight() != mMeasureHeight) {
@@ -520,6 +523,7 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
             }
         }
 
+        @SuppressLint("NotifyDataSetChanged")
         public void update() {
             prepareMenuItems();
             notifyDataSetChanged();

@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.gerrit;
 
+import android.annotation.SuppressLint;
 import android.os.Build;
 
 import com.ruesga.rview.gerrit.filter.ChangeQuery;
@@ -170,6 +171,7 @@ public class GerritAuthenticationTest {
     }
 
     @Test
+    @SuppressLint("CheckResult")
     public void testCredentialsAreNotLogged() {
         final StringBuilder log = new StringBuilder();
         mIsSessionAlive = true;

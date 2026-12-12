@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.gerrit;
 
+import android.annotation.SuppressLint;
 import android.os.Build;
 
 import com.google.gson.Gson;
@@ -167,6 +168,7 @@ public class GerritCompatibilityTest {
     }
 
     @Test
+    @SuppressLint("CheckResult")
     public void testColdStartCachesFeatures() throws Exception {
         try (MockWebServer server = new MockWebServer()) {
             server.setDispatcher(new Dispatcher() {

@@ -345,6 +345,7 @@ public class DrawerNavigationMenuItemView extends ForegroundLinearLayout
         }
     }
 
+    @SuppressLint("DiscouragedApi") // The name of the icon comes from the menu of the app
     private void setActionIcon(String resourceName) {
         int id = 0;
         final Context ctx = getContext();

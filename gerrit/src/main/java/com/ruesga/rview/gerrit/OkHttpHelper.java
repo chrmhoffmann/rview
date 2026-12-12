@@ -86,7 +86,8 @@ public class OkHttpHelper {
         }
     }
 
-    @SuppressLint("TrustAllX509TrustManager")
+    // Only used if the user chose to trust all the certificates of a server
+    @SuppressLint("CustomX509TrustManager")
     private static final X509TrustManager TRUST_ALL_CERTS = new X509TrustManager() {
         @Override
         @SuppressLint("TrustAllX509TrustManager")

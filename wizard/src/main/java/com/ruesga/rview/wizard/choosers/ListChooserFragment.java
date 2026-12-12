@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.wizard.choosers;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -163,6 +164,7 @@ public abstract class ListChooserFragment extends WizardChooserFragment {
     private final RxLoaderObserver<List<ItemModel>> mDataProducerObserver =
             new RxLoaderObserver<List<ItemModel>>() {
                 @Override
+                @SuppressLint("NotifyDataSetChanged")
                 public void onNext(List<ItemModel> result) {
                     mAdapter.clear();
                     mAdapter.addAll(result);
@@ -172,6 +174,7 @@ public abstract class ListChooserFragment extends WizardChooserFragment {
                 }
 
                 @Override
+                @SuppressLint("NotifyDataSetChanged")
                 public void onError(Throwable error) {
                     mAdapter.clear();
                     mAdapter.notifyDataSetChanged();

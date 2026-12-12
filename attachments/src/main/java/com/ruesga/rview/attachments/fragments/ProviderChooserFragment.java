@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.attachments.fragments;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -151,6 +152,7 @@ public class ProviderChooserFragment extends DialogFragment {
         return builder.create();
     }
 
+    @SuppressLint("UseGetLayoutInflater") // The context of the builder has the theme of the dialog
     public void buildDialog(AlertDialog.Builder builder) {
         LayoutInflater inflater = LayoutInflater.from(builder.getContext());
         mBinding = DataBindingUtil.inflate(
