@@ -282,7 +282,11 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
         return EmptyState.NO_RESULTS_STATE;
     }
 
-    boolean hasMoreItems(int size, int expected) {
+    boolean hasEndlessScroll() {
+        return true;
+    }
+
+    boolean isLastPage(int size, int expected) {
         return size < expected;
     }
 
@@ -308,7 +312,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
     List<ChangeInfo> combineChanges(
             List<ChangeInfo> oldChanges, List<ChangeInfo> newChanges, Integer count) {
         // Check if we end fetching changes
-        if (hasMoreItems(newChanges.size(), count)) {
+        if (isLastPage(newChanges.size(), count)) {
             notifyNoMoreItems();
         }
 
@@ -393,7 +397,9 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
                 }
             };
             mEndlessScroller.setVisibleThreshold(2);
-            mBinding.list.addOnScrollListener(mEndlessScroller);
+            if (hasEndlessScroll()) {
+                mBinding.list.addOnScrollListener(mEndlessScroller);
+            }
 
             // Configure the refresh
             setupSwipeToRefresh();
@@ -440,7 +446,9 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
             // Readd the endless scroll
             mEndlessScroller.loadCompleted();
             mBinding.list.removeOnScrollListener(mEndlessScroller);
-            mBinding.list.addOnScrollListener(mEndlessScroller);
+            if (hasEndlessScroll()) {
+                mBinding.list.addOnScrollListener(mEndlessScroller);
+            }
 
             fetchNewItems();
         });

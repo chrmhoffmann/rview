@@ -100,14 +100,6 @@ public class FollowingChangeListFragment extends ChangeListByFilterFragment {
                 ? EmptyState.NO_RESULTS_STATE : EmptyState.NO_FOLLOWING_STATE;
     }
 
-    boolean hasMoreItems(int size, int expected) {
-        if (hasFollowingAccounts()) {
-            return super.hasMoreItems(size, expected);
-        }
-        showProgress(false);
-        return false;
-    }
-
     private Set<AccountInfo> followingAccounts() {
         Account account = Preferences.getAccount(getContext());
         return Preferences.getAccountFollowingState(getContext(), account);

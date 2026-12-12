@@ -50,6 +50,9 @@ import com.ruesga.rview.widget.PagerControllerLayout.PagerControllerAdapter;
 import com.ruesga.rview.widget.ScrollAwareFloatingActionButtonBehavior;
 import com.ruesga.rview.wizards.AuthorizationAccountSetupActivity;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import javax.net.ssl.SSLException;
 
 import androidx.activity.OnBackPressedCallback;
@@ -65,6 +68,7 @@ import androidx.core.view.GravityCompat;
 import androidx.core.view.ViewCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 import androidx.core.os.BundleCompat;
@@ -155,6 +159,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
     private TabLayout.OnTabSelectedListener mOnTabSelectedListener;
     private boolean mHasStateSaved;
     private OnFabPressedListener mOnFabPressedListener;
+    private final Set<Fragment> mRefreshingFragments = new HashSet<>();
 
     private AlertDialog mDialog;
 
@@ -181,6 +186,26 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         });
         AndroidHelper.configureTaskDescription(this);
         mUiHandler = new Handler(Looper.getMainLooper());
+
+        // Update the progress when the displayed fragment changes
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                updateInProgressStatus();
+            }
+
+            @Override
+            public void onFragmentPaused(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                updateInProgressStatus();
+            }
+
+            @Override
+            public void onFragmentViewDestroyed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                mRefreshingFragments.remove(f);
+                updateInProgressStatus();
+            }
+        }, true);
     }
 
     @Override
@@ -663,19 +688,34 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         }
     }
 
-    private void changeInProgressStatus(boolean status) {
-        mModel.isInProgress = status;
-        getContentBinding().setModel(mModel);
+    // Several fragments (e.g. the pages of a pager) could be loading at the same time, so only
+    // show the progress of the ones that are displayed. The hidden pages aren't resumed.
+    private void updateInProgressStatus() {
+        boolean inProgress = false;
+        for (Fragment fragment : mRefreshingFragments) {
+            if (fragment.isResumed()) {
+                inProgress = true;
+                break;
+            }
+        }
+        if (mModel.isInProgress != inProgress && getContentBinding() != null) {
+            mModel.isInProgress = inProgress;
+            getContentBinding().setModel(mModel);
+        }
     }
 
     @Override
     public void onRefreshStart(Fragment from) {
-        changeInProgressStatus(true);
+        if (from != null) {
+            mRefreshingFragments.add(from);
+            updateInProgressStatus();
+        }
     }
 
     @Override
     public <T> void onRefreshEnd(Fragment from, T result) {
-        changeInProgressStatus(false);
+        mRefreshingFragments.remove(from);
+        updateInProgressStatus();
     }
 
     public void openOptionsDrawer() {

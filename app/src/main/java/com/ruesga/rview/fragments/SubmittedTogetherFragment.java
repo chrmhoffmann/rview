@@ -84,7 +84,8 @@ public class SubmittedTogetherFragment extends ChangeListFragment {
     }
 
     @Override
-    boolean hasMoreItems(int size, int expected) {
+    boolean hasEndlessScroll() {
+        // All the changes are fetched at once
         return false;
     }
 
