@@ -16,7 +16,6 @@
 package com.ruesga.rview.aceeditor;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -24,7 +23,6 @@ import android.graphics.Bitmap;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.net.http.SslError;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
@@ -59,7 +57,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.annotation.Nullable;
-import androidx.annotation.RequiresApi;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.view.NestedScrollingChild;
 import androidx.core.view.NestedScrollingChildHelper;
@@ -162,14 +159,11 @@ class AceWebView extends WebView implements NestedScrollingChild {
         });
 
         setNestedScrollingEnabled(true);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            configureActionMode();
-        }
+        configureActionMode();
         super.setWebChromeClient(mWebChromeClient);
         super.setWebViewClient(mWebViewClient);
     }
 
-    @TargetApi(Build.VERSION_CODES.M)
     private void configureActionMode() {
         setClickable(false);
         setLongClickable(false);
@@ -272,20 +266,13 @@ class AceWebView extends WebView implements NestedScrollingChild {
 
     @Override
     public ActionMode startActionMode(ActionMode.Callback callback) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            return null;
-        }
-        return super.startActionMode(callback);
-
-
+        // The editor has its own menu for the selection
+        return null;
     }
 
     @Override
     public ActionMode startActionMode(ActionMode.Callback callback, int type) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            return null;
-        }
-        return super.startActionMode(callback, type);
+        return null;
     }
 
     private boolean isKeyboardVisible() {
@@ -583,13 +570,11 @@ class AceWebView extends WebView implements NestedScrollingChild {
         }
 
         @Override
-        @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
         public void onPermissionRequest(PermissionRequest request) {
             mWrappedWebChromeClient.onPermissionRequest(request);
         }
 
         @Override
-        @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
         public void onPermissionRequestCanceled(PermissionRequest request) {
             mWrappedWebChromeClient.onPermissionRequestCanceled(request);
         }
@@ -616,7 +601,6 @@ class AceWebView extends WebView implements NestedScrollingChild {
         }
 
         @Override
-        @TargetApi(Build.VERSION_CODES.LOLLIPOP)
         public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback,
                     FileChooserParams fileChooserParams) {
             return mWrappedWebChromeClient.onShowFileChooser(
@@ -627,21 +611,12 @@ class AceWebView extends WebView implements NestedScrollingChild {
     @SuppressWarnings("FieldCanBeLocal")
     private final WebViewClient mWebViewClient = new WebViewClient() {
         @Override
-        @TargetApi(Build.VERSION_CODES.N)
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             return mWrappedWebViewClient.shouldOverrideUrlLoading(view, request);
         }
 
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
-            // Need to proper load the ace editor in version lower than KitKat
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) {
-                try {
-                    Thread.sleep(350L);
-                } catch (InterruptedException e) {
-                    // ignore
-                }
-            }
             mWrappedWebViewClient.onPageStarted(view, url, favicon);
         }
 
@@ -656,27 +631,23 @@ class AceWebView extends WebView implements NestedScrollingChild {
         }
 
         @Override
-        @TargetApi(Build.VERSION_CODES.M)
         public void onPageCommitVisible(WebView view, String url) {
             mWrappedWebViewClient.onPageCommitVisible(view, url);
         }
 
         @Override
-        @TargetApi(Build.VERSION_CODES.LOLLIPOP)
         public WebResourceResponse shouldInterceptRequest(WebView view,
                 WebResourceRequest request) {
             return mWrappedWebViewClient.shouldInterceptRequest(view, request);
         }
 
         @Override
-        @TargetApi(Build.VERSION_CODES.M)
         public void onReceivedError(WebView view, WebResourceRequest request,
                 WebResourceError error) {
             mWrappedWebViewClient.onReceivedError(view, request, error);
         }
 
         @Override
-        @TargetApi(Build.VERSION_CODES.M)
         public void onReceivedHttpError(WebView view, WebResourceRequest request,
                 WebResourceResponse errorResponse) {
             mWrappedWebViewClient.onReceivedHttpError(view, request, errorResponse);
@@ -698,7 +669,6 @@ class AceWebView extends WebView implements NestedScrollingChild {
         }
 
         @Override
-        @TargetApi(Build.VERSION_CODES.LOLLIPOP)
         public void onReceivedClientCertRequest(WebView view, ClientCertRequest request) {
             mWrappedWebViewClient.onReceivedClientCertRequest(view, request);
         }
@@ -731,13 +701,11 @@ class AceWebView extends WebView implements NestedScrollingChild {
         }
 
         @Override
-        @TargetApi(Build.VERSION_CODES.O)
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
             return mWrappedWebViewClient.onRenderProcessGone(view, detail);
         }
 
         @Override
-        @TargetApi(Build.VERSION_CODES.O_MR1)
         public void onSafeBrowsingHit(WebView view, WebResourceRequest request, int threatType,
                 SafeBrowsingResponse callback) {
             mWrappedWebViewClient.onSafeBrowsingHit(view, request, threatType, callback);

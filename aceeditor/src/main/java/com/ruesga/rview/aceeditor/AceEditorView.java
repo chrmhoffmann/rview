@@ -19,7 +19,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
-import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
@@ -226,9 +225,8 @@ public class AceEditorView extends FrameLayout {
         webSettings.setLoadWithOverviewMode(true);
         webSettings.setUseWideViewPort(true);
         String url = String.format(Locale.US,
-                "file:///android_asset/editor/editor.html?cache=%d&enable-selection-handles=%s",
-                System.currentTimeMillis(),
-                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN));
+                "file:///android_asset/editor/editor.html?cache=%d&enable-selection-handles=true",
+                System.currentTimeMillis());
         webview.loadUrl(url);
         return webview;
     }

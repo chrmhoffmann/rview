@@ -23,7 +23,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
-import android.os.Build;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Pair;
@@ -109,19 +108,17 @@ class AceSelectionActionModeHelper {
             mOptions.add(new Pair<>(option, null));
         }
         // Resolve extra intents
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Intent i = new Intent()
+        Intent i = new Intent()
+                .setAction(Intent.ACTION_PROCESS_TEXT)
+                .setType("text/plain");
+        PackageManager pm = context.getPackageManager();
+        for (ResolveInfo ri : pm.queryIntentActivities(i, 0)) {
+            Intent intent = new Intent()
                     .setAction(Intent.ACTION_PROCESS_TEXT)
-                    .setType("text/plain");
-            PackageManager pm = context.getPackageManager();
-            for (ResolveInfo ri : pm.queryIntentActivities(i, 0)) {
-                Intent intent = new Intent()
-                        .setAction(Intent.ACTION_PROCESS_TEXT)
-                        .setType("text/plain")
-                        .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
-                        .setClassName(ri.activityInfo.packageName, ri.activityInfo.name);
-                mOptions.add(new Pair<>(ri.loadLabel(pm).toString(), intent));
-            }
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
+                    .setClassName(ri.activityInfo.packageName, ri.activityInfo.name);
+            mOptions.add(new Pair<>(ri.loadLabel(pm).toString(), intent));
         }
     }
 
@@ -182,11 +179,9 @@ class AceSelectionActionModeHelper {
         }
 
         // ACTION_PROCESS_TEXT activities
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Intent i = mOptions.get(itemId).second;
-            i.putExtra(Intent.EXTRA_PROCESS_TEXT, selection);
-            mContext.startActivity(i);
-        }
+        Intent i = mOptions.get(itemId).second;
+        i.putExtra(Intent.EXTRA_PROCESS_TEXT, selection);
+        mContext.startActivity(i);
     }
 
     @SuppressLint("InflateParams")
