@@ -29,6 +29,7 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewStub;
+import android.view.accessibility.AccessibilityEvent;
 import android.widget.CheckedTextView;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -43,11 +44,10 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.accessibility.AccessibilityEventCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.widget.TextViewCompat;
 
-@SuppressWarnings({"deprecation", "unused", "RestrictedApi"})
+@SuppressWarnings({"unused", "RestrictedApi"})
 public class DrawerNavigationMenuItemView extends ForegroundLinearLayout
         implements MenuView.ItemView, OnMiniDrawerNavigationOpenStatusChangedListener {
 
@@ -241,7 +241,7 @@ public class DrawerNavigationMenuItemView extends ForegroundLinearLayout
         if (mCheckable != checkable) {
             mCheckable = checkable;
             mAccessibilityDelegate.sendAccessibilityEvent(mTextView,
-                    AccessibilityEventCompat.TYPE_WINDOW_CONTENT_CHANGED);
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         }
     }
 
