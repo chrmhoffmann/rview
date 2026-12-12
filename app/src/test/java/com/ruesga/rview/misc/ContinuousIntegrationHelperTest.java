@@ -134,6 +134,22 @@ public class ContinuousIntegrationHelperTest {
                 cis.get(0).mUrl);
         assertEquals(ContinuousIntegrationInfo.BuildStatus.FAILURE, cis.get(0).mStatus);
 
+        // LineageOS (Buildkite). The first build failed and it was run again
+        cis = extractContinuousIntegrationInfo("LineageOS", 1);
+        assertEquals(1, cis.size());
+        assertEquals("wiki-preview", cis.get(0).mName);
+        assertEquals("https://buildkite.com/lineageos/wiki-preview/builds/3541",
+                cis.get(0).mUrl);
+        assertEquals(ContinuousIntegrationInfo.BuildStatus.SUCCESS, cis.get(0).mStatus);
+
+        // LineageOS (GitHub Actions)
+        cis = extractContinuousIntegrationInfo("LineageOS", 2);
+        assertEquals(1, cis.size());
+        assertEquals("GitHub Actions", cis.get(0).mName);
+        assertEquals("https://github.com/LineageOS/hudson/actions/runs/48839271017",
+                cis.get(0).mUrl);
+        assertEquals(ContinuousIntegrationInfo.BuildStatus.FAILURE, cis.get(0).mStatus);
+
         // Intel HPDD
         cis = extractContinuousIntegrationInfo("Intel HPDD", null);
         assertEquals(5, cis.size());

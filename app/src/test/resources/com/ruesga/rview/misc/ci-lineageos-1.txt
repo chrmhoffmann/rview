@@ -1,0 +1,26 @@
+[
+    {
+        "id": "a1",
+        "author": {
+            "_account_id": 1,
+            "name": "buildkite",
+            "username": "buildkite",
+            "avatars": []
+        },
+        "date": "2026-12-11 10:00:00.000000000",
+        "message": "Patch Set 1: CI-1\n\nbuildkite link: https://buildkite.com/lineageos/wiki-preview/builds/3539\nbuild failed",
+        "_revision_number": 1
+    },
+    {
+        "id": "a2",
+        "author": {
+            "_account_id": 1,
+            "name": "buildkite",
+            "username": "buildkite",
+            "avatars": []
+        },
+        "date": "2026-12-11 11:00:00.000000000",
+        "message": "Patch Set 1: CI+1\n\nCopied votes on follow-up patch sets have been updated:\n* CI+1 has been copied to patch set 2 (copy condition: \"changekind:NO_CHANGE OR changekind:NO_CODE_CHANGE\").\n\nbuildkite link: https://buildkite.com/lineageos/wiki-preview/builds/3541\npreview: https://blob.lineageos.org/preview/wiki/519304/",
+        "_revision_number": 1
+    }
+]

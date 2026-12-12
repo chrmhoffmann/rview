@@ -1,0 +1,26 @@
+[
+    {
+        "id": "b1",
+        "author": {
+            "_account_id": 2,
+            "name": "github-actions-no-perms",
+            "username": "github-actions-no-perms",
+            "avatars": []
+        },
+        "date": "2026-12-11 10:00:00.000000000",
+        "message": "Patch Set 1: CI-1\n\nhttps://github.com/LineageOS/hudson/actions/runs/48839271017",
+        "_revision_number": 1
+    },
+    {
+        "id": "b2",
+        "author": {
+            "_account_id": 2,
+            "name": "github-actions-no-perms",
+            "username": "github-actions-no-perms",
+            "avatars": []
+        },
+        "date": "2026-12-11 10:05:00.000000000",
+        "message": "Patch Set 1:\n\nhttps://github.com/LineageOS/hudson/actions/runs/48839271017",
+        "_revision_number": 1
+    }
+]

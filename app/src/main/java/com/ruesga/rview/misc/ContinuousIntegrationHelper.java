@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -47,6 +48,19 @@ public class ContinuousIntegrationHelper {
     private static final String TAG = "ContinuousIntegration";
 
     private static final String CI_REGEXP_1 = "\\* .*::((#)?\\d+::)?((OK, )|(WARN, )|(IGNORE, )|(ERROR, )).*";
+
+    // Some CIs only report the result of the build with a vote, e.g.:
+    //
+    //   Patch Set 1: CI+1
+    //
+    //   buildkite link: https://buildkite.com/lineageos/wiki-preview/builds/3536
+    private static final Pattern VOTE_PATTERN = Pattern.compile(
+            "^Patch Set \\d+:.*\\b(?:CI|Verified)([+-])\\d");
+    private static final Pattern BUILDKITE_PATTERN = Pattern.compile(
+            "https://buildkite\\.com/[^/\\s]+/([^/\\s]+)/builds/\\d+");
+    private static final Pattern GITHUB_ACTIONS_PATTERN = Pattern.compile(
+            "https://github\\.com/[^/\\s]+/[^/\\s]+/actions/runs/\\d+");
+    private static final String GITHUB_ACTIONS_NAME = "GitHub Actions";
 
     public static List<ContinuousIntegrationInfo> getContinuousIntegrationStatus(
             Repository repository, String changeId, int revisionNumber) {
@@ -158,6 +172,13 @@ public class ContinuousIntegrationHelper {
             for (ChangeMessageInfo message : messages) {
                 if (message.revisionNumber == patchSet) {
                     if (ModelHelper.isCIAccount(message.author, repository)) {
+                        if (message.message == null) {
+                            continue;
+                        }
+                        if (extractBuildFromVote(message.message, ci)) {
+                            continue;
+                        }
+
                         final String[] lines = message.message.split("\n");
                         String prevLine = null;
                         for (String line : lines) {
@@ -238,6 +259,41 @@ public class ContinuousIntegrationHelper {
             ci.clear();
         }
         return sort(ci);
+    }
+
+    private static boolean extractBuildFromVote(
+            String message, List<ContinuousIntegrationInfo> ci) {
+        if (message == null) {
+            return false;
+        }
+        final String name;
+        Matcher build = BUILDKITE_PATTERN.matcher(message);
+        if (build.find()) {
+            name = build.group(1);
+        } else {
+            build = GITHUB_ACTIONS_PATTERN.matcher(message);
+            if (!build.find()) {
+                return false;
+            }
+            name = GITHUB_ACTIONS_NAME;
+        }
+
+        Matcher vote = VOTE_PATTERN.matcher(message);
+        if (!vote.find()) {
+            return false;
+        }
+        BuildStatus status = "+".equals(vote.group(1))
+                ? BuildStatus.SUCCESS : BuildStatus.FAILURE;
+
+        // Builds can be run again, so the last result is the valid one
+        ContinuousIntegrationInfo info = findContinuousIntegrationInfo(ci, name);
+        if (info == null) {
+            ci.add(new ContinuousIntegrationInfo(name, build.group(), status));
+        } else {
+            info.mUrl = build.group();
+            info.mStatus = status;
+        }
+        return true;
     }
 
     private static BuildStatus getBuildStatus(String line) {
