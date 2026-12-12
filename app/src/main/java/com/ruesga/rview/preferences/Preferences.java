@@ -459,10 +459,10 @@ public class Preferences {
 
     public static int getAccountSearchMode(Context context, Account account) {
         if (account == null) {
-            return Constants.SEARCH_MODE_CHANGE;
+            return Constants.DEFAULT_SEARCH_MODE;
         }
         return getAccountPreferences(context, account).getInt(
-                PREF_ACCOUNT_SEARCH_MODE, Constants.SEARCH_MODE_CHANGE);
+                PREF_ACCOUNT_SEARCH_MODE, Constants.DEFAULT_SEARCH_MODE);
     }
 
     public static void setAccountSearchMode(Context context, Account account, int mode) {
