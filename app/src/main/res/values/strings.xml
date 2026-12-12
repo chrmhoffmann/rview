@@ -598,6 +598,7 @@
     <string name="project_details_status_active">Active</string>
     <string name="project_details_status_read_only">Read-only</string>
     <string name="project_details_status_hidden">Hidden</string>
+    <string name="project_details_source_code">Source code</string>
     <string name="project_details_dashboards">Dashboards</string>
 
     <!-- NotificationEntity -->

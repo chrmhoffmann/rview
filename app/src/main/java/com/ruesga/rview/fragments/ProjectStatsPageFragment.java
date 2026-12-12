@@ -21,6 +21,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.ProjectDetailsViewBinding;
@@ -31,6 +32,7 @@ import com.ruesga.rview.gerrit.model.AccountInfo;
 import com.ruesga.rview.gerrit.model.ChangeInfo;
 import com.ruesga.rview.gerrit.model.DashboardInfo;
 import com.ruesga.rview.gerrit.model.ProjectInfo;
+import com.ruesga.rview.gerrit.model.WebLinkInfo;
 import com.ruesga.rview.misc.ActivityHelper;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.SerializationManager;
@@ -120,8 +122,33 @@ public class ProjectStatsPageFragment
                 .listenOn(dashboard -> ActivityHelper.openDashboardActivity(
                         getContext(), dashboard, false))
                 .from(result.mProjectInfo, result.mDashboards);
+        bindWebLinks(result.mProjectInfo.webLinks);
         mBinding.executePendingBindings();
 
+    }
+
+    // The places where the server says that the code can be browsed (GitHub, Gitiles, ...)
+    private void bindWebLinks(WebLinkInfo[] links) {
+        mBinding.webLinks.removeAllViews();
+        if (links != null) {
+            for (WebLinkInfo link : links) {
+                if (link == null || TextUtils.isEmpty(link.url)) {
+                    continue;
+                }
+                TextView view = (TextView) getLayoutInflater().inflate(
+                        R.layout.project_web_link_item, mBinding.webLinks, false);
+                view.setText(TextUtils.isEmpty(link.name) ? link.url : link.name);
+                view.setOnClickListener(v -> {
+                    if (getActivity() != null) {
+                        ActivityHelper.openUriInCustomTabs(getActivity(),
+                                ActivityHelper.resolveRepositoryUri(v.getContext(), link.url), true);
+                    }
+                });
+                mBinding.webLinks.addView(view);
+            }
+        }
+        mBinding.webLinksRow.setVisibility(
+                mBinding.webLinks.getChildCount() > 0 ? View.VISIBLE : View.GONE);
     }
 
     @Override
