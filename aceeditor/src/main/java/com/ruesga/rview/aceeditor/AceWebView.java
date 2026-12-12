@@ -55,7 +55,6 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
-import android.webkit.WebStorage;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -503,7 +502,7 @@ class AceWebView extends WebView implements NestedScrollingChild {
     }
 
 
-    @SuppressWarnings({"deprecation", "FieldCanBeLocal"})
+    @SuppressWarnings("FieldCanBeLocal")
     private final WebChromeClient mWebChromeClient = new WebChromeClient() {
         @Override
         public void onProgressChanged(WebView view, int newProgress) {
@@ -528,12 +527,6 @@ class AceWebView extends WebView implements NestedScrollingChild {
         @Override
         public void onShowCustomView(View view, CustomViewCallback callback) {
             mWrappedWebChromeClient.onShowCustomView(view, callback);
-        }
-
-        @Override
-        public void onShowCustomView(View view, int requestedOrientation,
-                CustomViewCallback callback) {
-            mWrappedWebChromeClient.onShowCustomView(view, requestedOrientation, callback);
         }
 
         @Override
@@ -579,13 +572,6 @@ class AceWebView extends WebView implements NestedScrollingChild {
         }
 
         @Override
-        public void onExceededDatabaseQuota(String url, String databaseIdentifier, long quota,
-                long estimatedDatabaseSize, long totalQuota, WebStorage.QuotaUpdater quotaUpdater) {
-            mWrappedWebChromeClient.onExceededDatabaseQuota(url, databaseIdentifier, quota,
-                    estimatedDatabaseSize, totalQuota, quotaUpdater);
-        }
-
-        @Override
         public void onGeolocationPermissionsShowPrompt(String origin,
                 GeolocationPermissions.Callback callback) {
             mWrappedWebChromeClient.onGeolocationPermissionsShowPrompt(origin, callback);
@@ -606,17 +592,6 @@ class AceWebView extends WebView implements NestedScrollingChild {
         @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
         public void onPermissionRequestCanceled(PermissionRequest request) {
             mWrappedWebChromeClient.onPermissionRequestCanceled(request);
-        }
-
-        @Override
-        public boolean onJsTimeout() {
-            return mWrappedWebChromeClient.onJsTimeout();
-        }
-
-        @Override
-        public void onConsoleMessage(String message, int lineNumber, String sourceID) {
-            filterAceMessage(message);
-            mWrappedWebChromeClient.onConsoleMessage(message, lineNumber, sourceID);
         }
 
         @Override
@@ -649,13 +624,8 @@ class AceWebView extends WebView implements NestedScrollingChild {
         }
     };
 
-    @SuppressWarnings({"deprecation", "FieldCanBeLocal"})
+    @SuppressWarnings("FieldCanBeLocal")
     private final WebViewClient mWebViewClient = new WebViewClient() {
-        @Override
-        public boolean shouldOverrideUrlLoading(WebView view, String url) {
-            return mWrappedWebViewClient.shouldOverrideUrlLoading(view, url);
-        }
-
         @Override
         @TargetApi(Build.VERSION_CODES.N)
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -692,26 +662,10 @@ class AceWebView extends WebView implements NestedScrollingChild {
         }
 
         @Override
-        public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
-            return mWrappedWebViewClient.shouldInterceptRequest(view, url);
-        }
-
-        @Override
         @TargetApi(Build.VERSION_CODES.LOLLIPOP)
         public WebResourceResponse shouldInterceptRequest(WebView view,
                 WebResourceRequest request) {
             return mWrappedWebViewClient.shouldInterceptRequest(view, request);
-        }
-
-        @Override
-        public void onTooManyRedirects(WebView view, Message cancelMsg, Message continueMsg) {
-            mWrappedWebViewClient.onTooManyRedirects(view, cancelMsg, continueMsg);
-        }
-
-        @Override
-        public void onReceivedError(WebView view, int errorCode, String description,
-                String failingUrl) {
-            mWrappedWebViewClient.onReceivedError(view, errorCode, description, failingUrl);
         }
 
         @Override
