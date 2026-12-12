@@ -70,7 +70,7 @@ public class ChangeListByFilterFragment extends ChangeListFragment
                 mNewChangeLoader.clear();
                 showProgress(false);
 
-                ActivityHelper.openChangeDetails(getContext(), change, false, false);
+                ActivityHelper.openChangeDetails(getContext(), change, false, true);
             }
 
             @Override

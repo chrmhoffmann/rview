@@ -1405,7 +1405,7 @@ public class ChangeDetailsFragment extends Fragment implements
 
             if (value instanceof ChangeInfo || value instanceof CherryPickChangeInfo) {
                 // Move to the new change
-                ActivityHelper.openChangeDetails(getContext(), (ChangeInfo) value, false, false);
+                ActivityHelper.openChangeDetails(getContext(), (ChangeInfo) value, false, true);
                 return;
             }
 

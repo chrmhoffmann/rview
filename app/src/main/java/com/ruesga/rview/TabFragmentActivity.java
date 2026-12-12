@@ -180,7 +180,7 @@ public class TabFragmentActivity extends ChangeListBaseActivity implements Reloa
 
             List<ChangeInfo> changes = (List<ChangeInfo>) result;
             if (!changes.isEmpty() && mSelectedChangeId == INVALID_ITEM) {
-                onChangeItemPressed(changes.get(0));
+                onChangeItemSelected(changes.get(0).legacyChangeId);
             }
         } else if (result instanceof ChangeInfo) {
             mSelectedChangeId = ((ChangeInfo) result).legacyChangeId;

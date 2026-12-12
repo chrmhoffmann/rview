@@ -1130,7 +1130,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
 
             List<ChangeInfo> changes = (List<ChangeInfo>) result;
             if (!changes.isEmpty() && mModel.selectedChangeId == INVALID_ITEM) {
-                onChangeItemPressed(changes.get(0));
+                onChangeItemSelected(changes.get(0).legacyChangeId);
             }
         } else if (result instanceof ChangeInfo) {
             mModel.selectedChangeId = ((ChangeInfo) result).legacyChangeId;

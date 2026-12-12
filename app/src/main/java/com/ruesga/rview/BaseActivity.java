@@ -351,6 +351,10 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         getContentBinding().setModel(mModel);
     }
 
+    public boolean isUsingTwoPanel() {
+        return mModel.useTowPane;
+    }
+
     public void setForceSinglePanel(boolean singlePanel) {
         mModel.hasForceSinglePanel = singlePanel;
         getContentBinding().setModel(mModel);

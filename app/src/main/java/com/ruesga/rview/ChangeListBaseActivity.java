@@ -42,15 +42,21 @@ public abstract class ChangeListBaseActivity extends BaseActivity implements OnC
         mIsTwoPane = getResources().getBoolean(R.bool.config_is_two_pane);
     }
 
+    // The layout could have a second pane, but some activities (e.g. the results of a search)
+    // hide it
+    private boolean isDetailsPaneVisible() {
+        return mIsTwoPane && isUsingTwoPanel();
+    }
+
     @Override
     public void onChangeItemPressed(ChangeInfo change) {
         if (hasStateSaved()) {
             return;
         }
 
-        if (!mIsTwoPane) {
-            // Open activity
-            ActivityHelper.openChangeDetails(this, change, true, false);
+        if (!isDetailsPaneVisible()) {
+            // Open activity. If the layout has two panes, it must be forced to use only one
+            ActivityHelper.openChangeDetails(this, change, true, mIsTwoPane);
         } else {
             // Open the filter fragment
             loadChangeDetailsFragment(change.legacyChangeId);
@@ -63,7 +69,7 @@ public abstract class ChangeListBaseActivity extends BaseActivity implements OnC
             return;
         }
 
-        if (mIsTwoPane && changeId != getSelectedChangeId()) {
+        if (isDetailsPaneVisible() && changeId != getSelectedChangeId()) {
             loadChangeDetailsFragment(changeId);
         }
     }
@@ -75,7 +81,7 @@ public abstract class ChangeListBaseActivity extends BaseActivity implements OnC
         }
 
         // This event is only interesting for the two pane layout
-        if (mIsTwoPane) {
+        if (isDetailsPaneVisible()) {
             if (changeId == ChangeListFragment.NO_SELECTION) {
                 // Remove the details fragment
                 FragmentTransaction tx = getSupportFragmentManager().beginTransaction()
