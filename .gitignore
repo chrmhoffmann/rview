@@ -30,3 +30,4 @@ attachments/auth.properties
 
 # Keystore
 **.keystore
+**.keystore.b64
