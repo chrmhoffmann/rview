@@ -4,7 +4,6 @@ package com.ruesga.rview.misc;
 import android.content.Context;
 import android.content.res.AssetManager;
 import android.graphics.Typeface;
-import android.os.Build;
 import android.util.SparseArray;
 
 public class TypefaceCache {
@@ -75,8 +74,8 @@ public class TypefaceCache {
 
         Typeface tf = sTypefaces.get(typeface);
         if (tf == null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && typeface < TF_MONOSPACE) {
-                // L has all typefaces we need, use system fonts
+            if (typeface < TF_MONOSPACE) {
+                // Use system fonts
                 tf = Typeface.create(FONT_FAMILIES[typeface], FONT_STYLES[typeface]);
             } else {
                 // use our fonts

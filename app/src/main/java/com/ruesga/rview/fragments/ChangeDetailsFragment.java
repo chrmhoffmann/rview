@@ -2978,12 +2978,7 @@ public class ChangeDetailsFragment extends Fragment implements
                 break;
 
             case "file":
-                if (AndroidHelper.isKitkatOrGreater()) {
-                    i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                } else {
-                    i = new Intent(Intent.ACTION_GET_CONTENT);
-                    i.addCategory(Intent.CATEGORY_OPENABLE);
-                }
+                i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.setType("*/*");
                 mFileLauncher.launch(Intent.createChooser(i,
                         getString(R.string.file_chooser_dialog_title)));

@@ -15,7 +15,6 @@
  */
 package com.ruesga.rview.misc;
 
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.DownloadManager;
 import android.app.DownloadManager.Request;
@@ -27,7 +26,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Environment;
 import android.os.Parcelable;
 import android.provider.MediaStore;
@@ -185,7 +183,6 @@ public class ActivityHelper {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public static void open(Context ctx, String action, Uri uri, String mimeType) {
         try {
             Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -204,7 +201,6 @@ public class ActivityHelper {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public static void share(Context ctx, String action, String title, String text) {
         try {
             Intent intent = new Intent(Intent.ACTION_SEND);
@@ -294,7 +290,6 @@ public class ActivityHelper {
         return true;
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public static void openChangeDetailsByUri(
             Context context, Uri uri, boolean hasParent, boolean hasForceUp) {
         Intent intent = new Intent(context, ChangeDetailsActivity.class);

@@ -56,34 +56,6 @@ public class AndroidHelper {
 
     private static final String TAG = "AndroidHelper";
 
-    public static boolean isJellyBeanOrGreater() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN;
-    }
-
-    public static boolean isKitkatOrGreater() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT;
-    }
-
-    public static boolean isLollipopOrGreater() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP;
-    }
-
-    public static boolean isLollipopMr1OrGreater() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1;
-    }
-
-    public static boolean isNougatOrGreater() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N;
-    }
-
-    public static boolean isOreoOrGreater() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
-    }
-
-    public static boolean isApi28OrGreater() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
-    }
-
     public static Locale getCurrentLocale(Context context) {
         return context.getResources().getConfiguration().getLocales().get(0);
     }

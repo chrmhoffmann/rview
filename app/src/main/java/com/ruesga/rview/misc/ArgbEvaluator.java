@@ -17,7 +17,6 @@
 package com.ruesga.rview.misc;
 
 import android.animation.TypeEvaluator;
-import android.os.Build;
 
 /**
  * This evaluator can be used to perform type interpolation between integer
@@ -74,11 +73,7 @@ public class ArgbEvaluator implements TypeEvaluator {
     }
 
     public static ArgbEvaluator newInstance() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-            return new ArgbEvaluator().withDelegate(new android.animation.ArgbEvaluator());
-        } else {
-            return new ArgbEvaluator();
-        }
+        return new ArgbEvaluator().withDelegate(new android.animation.ArgbEvaluator());
     }
 
     private ArgbEvaluator withDelegate(android.animation.ArgbEvaluator delegate) {

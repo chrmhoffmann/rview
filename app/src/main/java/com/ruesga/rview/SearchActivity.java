@@ -16,10 +16,8 @@
 package com.ruesga.rview;
 
 import android.animation.Animator;
-import android.annotation.TargetApi;
 import android.content.Intent;
 import android.content.res.TypedArray;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -793,22 +791,13 @@ public class SearchActivity extends AppCompatDelegateActivity {
         return query;
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void enterReveal() {
-        if (AndroidHelper.isLollipopOrGreater()) {
-            mBinding.toolbar.postOnAnimation(
-                    new RevealAnimationRunnable(mBinding.toolbar, mBinding.searchView, true));
-        }
+        mBinding.toolbar.postOnAnimation(
+                new RevealAnimationRunnable(mBinding.toolbar, mBinding.searchView, true));
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void exitReveal() {
         mBinding.searchView.clearSearchFocus();
-        if (!AndroidHelper.isLollipopOrGreater()) {
-            finish();
-            return;
-        }
-
         mBinding.toolbar.postOnAnimation(
                 new RevealAnimationRunnable(mBinding.toolbar, mBinding.searchView, false));
     }
@@ -825,7 +814,6 @@ public class SearchActivity extends AppCompatDelegateActivity {
         }
 
         @Override
-        @TargetApi(Build.VERSION_CODES.LOLLIPOP)
         public void run() {
             if (!mTarget.isAttachedToWindow()) {
                 mBinding.searchView.setVisibility(mIn ? View.VISIBLE : View.INVISIBLE);

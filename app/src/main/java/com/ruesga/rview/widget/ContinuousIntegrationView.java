@@ -17,7 +17,6 @@ package com.ruesga.rview.widget;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -25,8 +24,6 @@ import android.view.View;
 import com.google.android.flexbox.FlexboxLayout;
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.CiItemBinding;
-import com.ruesga.rview.misc.AndroidHelper;
-import com.ruesga.rview.misc.BitmapUtils;
 import com.ruesga.rview.model.ContinuousIntegrationInfo;
 
 import java.util.ArrayList;
@@ -140,13 +137,7 @@ public class ContinuousIntegrationView extends FlexboxLayout {
             color = mUnknownColor;
         }
 
-        if (!AndroidHelper.isLollipopMr1OrGreater()) {
-            Drawable dw = ContextCompat.getDrawable(getContext(), R.drawable.bg_tag);
-            binding.ciLayout.setBackground(BitmapUtils.tintDrawable(
-                    getResources(), dw, color.getDefaultColor()));
-        } else {
-            ViewCompat.setBackgroundTintList(binding.ciLayout, color);
-        }
+        ViewCompat.setBackgroundTintList(binding.ciLayout, color);
     }
 
     private void dispatchOnContinuousIntegrationPressed(ContinuousIntegrationInfo ci) {

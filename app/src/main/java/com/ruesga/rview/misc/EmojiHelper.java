@@ -16,7 +16,6 @@
 package com.ruesga.rview.misc;
 
 import android.content.Context;
-import android.os.Build;
 import android.text.TextUtils;
 
 import com.ruesga.rview.R;
@@ -182,15 +181,12 @@ public final class EmojiHelper {
             };
 
     public static String createEmoji(String msg) {
-        // Only KitKat and up have a colorful emoji support
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-            int count = TEXT.length;
-            for (int i = 0; i < count; i++) {
-                if (msg.contains(TEXT[i])) {
-                    String emoji = getEmojiByUnicode(CODES[i]);
-                    msg = REGEXP1[i].matcher(msg).replaceAll(emoji);
-                    msg = REGEXP2[i].matcher(msg).replaceAll(" " + emoji);
-                }
+        int count = TEXT.length;
+        for (int i = 0; i < count; i++) {
+            if (msg.contains(TEXT[i])) {
+                String emoji = getEmojiByUnicode(CODES[i]);
+                msg = REGEXP1[i].matcher(msg).replaceAll(emoji);
+                msg = REGEXP2[i].matcher(msg).replaceAll(" " + emoji);
             }
         }
         return msg;

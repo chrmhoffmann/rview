@@ -16,7 +16,6 @@
 package com.ruesga.rview.misc;
 
 import android.Manifest;
-import android.annotation.TargetApi;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationChannelGroup;
@@ -151,66 +150,31 @@ public class NotificationsHelper {
         }
 
         // Create an account group summary notification
-        if (AndroidHelper.isNougatOrGreater()) {
-            List<NotificationEntity> accountEntities =
-                    NotificationEntity.getAllAccountNotifications(
-                            ctx, account.getAccountHash(), true, true);
-            Set<String> notifications = new LinkedHashSet<>();
-            for (NotificationEntity entity : accountEntities) {
-                notifications.add(entity.mNotification.subject);
-            }
+        List<NotificationEntity> accountEntities =
+                NotificationEntity.getAllAccountNotifications(
+                        ctx, account.getAccountHash(), true, true);
+        Set<String> notifications = new LinkedHashSet<>();
+        for (NotificationEntity entity : accountEntities) {
+            notifications.add(entity.mNotification.subject);
+        }
 
-            if (notifications.size() > 1) {
-                createSummaryGroupNotification(ctx, account, notifications, feedback);
-            }
+        if (notifications.size() > 1) {
+            createSummaryGroupNotification(ctx, account, notifications, feedback);
         }
     }
 
     private static void createSingleNotification(
             Context ctx, Account account, NotificationEntity entity, boolean feedback) {
-        if (AndroidHelper.isNougatOrGreater()) {
-            List<NotificationEntity> entities = new ArrayList<>();
-            entities.add(entity);
-            createBundledNotifications(ctx, account, entities, feedback);
-        } else {
-            NotificationCompat.Builder builder =
-                    createNotificationBuilder(ctx, account, entity, feedback);
-            builder.setStyle(
-                    new NotificationCompat.BigTextStyle()
-                            .bigText(getContentMessage(ctx, entity, false, false)))
-                    .setGroup(NOTIFICATION_KEY_GROUP + account.getAccountHash());
-            publishNotification(ctx, builder.build(), entity.mGroupId);
-        }
+        List<NotificationEntity> entities = new ArrayList<>();
+        entities.add(entity);
+        createBundledNotifications(ctx, account, entities, feedback);
     }
 
     private static void createGroupNotifications(
             Context ctx, Account account, List<NotificationEntity> entities, boolean feedback) {
-        if (AndroidHelper.isNougatOrGreater()) {
-            createBundledNotifications(ctx, account, entities, feedback);
-        } else {
-            createInboxNotification(ctx, account, entities, feedback);
-        }
+        createBundledNotifications(ctx, account, entities, feedback);
     }
 
-    private static void createInboxNotification(
-            Context ctx, Account account, List<NotificationEntity> entities, boolean feedback) {
-        NotificationEntity lastEntity = entities.get(entities.size() - 1);
-        NotificationCompat.Builder builder =
-                createNotificationBuilder(ctx, account, lastEntity, feedback);
-        NotificationCompat.InboxStyle style = new NotificationCompat.InboxStyle()
-                .setBigContentTitle(lastEntity.mNotification.subject)
-                .setSummaryText(getNotificationSubText(account));
-        for (NotificationEntity entity : entities) {
-            style.addLine(getContentMessage(ctx, entity, false, true));
-        }
-        builder.setStyle(style)
-                .setNumber(entities.size())
-                .setGroup(NOTIFICATION_KEY_GROUP  + account.getAccountHash());
-
-        publishNotification(ctx, builder.build(), lastEntity.mGroupId);
-    }
-
-    @TargetApi(Build.VERSION_CODES.N)
     private static void createBundledNotifications(
             Context ctx, Account account, List<NotificationEntity> entities, boolean feedback) {
 
@@ -234,7 +198,6 @@ public class NotificationsHelper {
         publishNotification(ctx, builder.build(), lastEntity.mGroupId);
     }
 
-    @TargetApi(Build.VERSION_CODES.N)
     private static void createSummaryGroupNotification(
             Context ctx, Account account, Set<String> notifications, boolean feedback) {
         int notificationId = FowlerNollVo.fnv1_32(account.getAccountHash().getBytes()).intValue();
@@ -362,7 +325,6 @@ public class NotificationsHelper {
         notificationManager.notify(groupId, notification);
     }
 
-    @TargetApi(Build.VERSION_CODES.N)
     private static void createInlineReply(
             Context ctx, NotificationCompat.Builder builder, NotificationEntity entity) {
         RemoteInput remoteInput = new RemoteInput.Builder(Constants.EXTRA_COMMENT)
@@ -525,35 +487,29 @@ public class NotificationsHelper {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.O)
     public static void createNotificationChannel(Context context, Account account) {
-        if (AndroidHelper.isOreoOrGreater()) {
-            final String defaultChannelName = context.getString(
-                    R.string.notifications_default_channel_name,
-                    account.getRepositoryDisplayName(), account.getAccountDisplayName());
-            final NotificationManager nm =
-                    (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            nm.createNotificationChannelGroup(new NotificationChannelGroup(
-                    account.getAccountHash(), defaultChannelName));
+        final String defaultChannelName = context.getString(
+                R.string.notifications_default_channel_name,
+                account.getRepositoryDisplayName(), account.getAccountDisplayName());
+        final NotificationManager nm =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.createNotificationChannelGroup(new NotificationChannelGroup(
+                account.getAccountHash(), defaultChannelName));
 
-            NotificationChannel channel = new NotificationChannel(account.getAccountHash(),
-                    defaultChannelName, NotificationManager.IMPORTANCE_DEFAULT);
-            channel.setDescription(context.getString(R.string.notifications_default_channel_description));
-            channel.enableVibration(true);
-            channel.enableLights(true);
-            channel.setLightColor(ContextCompat.getColor(context, R.color.primaryDark));
-            channel.setShowBadge(true);
-            channel.setGroup(account.getAccountHash());
-            nm.createNotificationChannel(channel);
-        }
+        NotificationChannel channel = new NotificationChannel(account.getAccountHash(),
+                defaultChannelName, NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription(context.getString(R.string.notifications_default_channel_description));
+        channel.enableVibration(true);
+        channel.enableLights(true);
+        channel.setLightColor(ContextCompat.getColor(context, R.color.primaryDark));
+        channel.setShowBadge(true);
+        channel.setGroup(account.getAccountHash());
+        nm.createNotificationChannel(channel);
     }
 
-    @TargetApi(Build.VERSION_CODES.O)
     public static void deleteNotificationChannel(Context context, Account account) {
-        if (AndroidHelper.isOreoOrGreater()) {
-            final NotificationManager nm =
-                    (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            nm.deleteNotificationChannelGroup(account.getAccountHash());
-        }
+        final NotificationManager nm =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.deleteNotificationChannelGroup(account.getAccountHash());
     }
 }

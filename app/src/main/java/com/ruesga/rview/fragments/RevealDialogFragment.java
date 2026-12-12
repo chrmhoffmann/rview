@@ -16,16 +16,12 @@
 package com.ruesga.rview.fragments;
 
 import android.animation.Animator;
-import android.annotation.TargetApi;
 import android.app.Dialog;
 import android.graphics.Rect;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewAnimationUtils;
 import android.view.animation.AccelerateInterpolator;
-
-import com.ruesga.rview.misc.AndroidHelper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -70,16 +66,13 @@ public abstract class RevealDialogFragment extends DialogFragment {
 
     @NonNull
     @Override
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public final Dialog onCreateDialog(Bundle savedInstanceState) {
         //noinspection ConstantConditions
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         buildDialog(builder, savedInstanceState);
         onDialogCreated(savedInstanceState);
         Dialog dialog = builder.create();
-        if (AndroidHelper.isLollipopOrGreater()) {
-            dialog.setOnShowListener(dialogInterface -> performEnterRevealTransition());
-        }
+        dialog.setOnShowListener(dialogInterface -> performEnterRevealTransition());
         return dialog;
     }
 
@@ -91,7 +84,6 @@ public abstract class RevealDialogFragment extends DialogFragment {
         outState.putBoolean(EXTRA_DO_REVEAL, mDoReveal);
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void performEnterRevealTransition() {
         if (!mDoReveal || getDialog() == null || getDialog().getWindow() == null) {
             mDoReveal = false;
