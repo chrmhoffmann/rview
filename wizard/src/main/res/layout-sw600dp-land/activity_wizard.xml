@@ -67,7 +67,6 @@
                         android:id="@+id/page_options"
                         android:layout_width="34dp"
                         android:layout_height="34dp"
-                        android:layout_marginLeft="16dp"
                         android:layout_marginStart="16dp"
                         android:layout_gravity="bottom"
                         app:srcCompat="@drawable/ic_more_vertical"
@@ -81,7 +80,6 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight=".6"
-                    android:layout_marginRight="96dp"
                     android:layout_marginEnd="96dp"/>
             </LinearLayout>
 
@@ -119,7 +117,6 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight=".6"
-                    android:layout_marginRight="96dp"
                     android:layout_marginEnd="96dp"
                     app:cardElevation="5dp">
 

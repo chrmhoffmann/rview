@@ -33,7 +33,6 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:paddingStart="@dimen/drawer_navigation_icon_padding"
-            android:paddingLeft="@dimen/drawer_navigation_icon_padding"
             android:gravity="center_vertical|start"
             tools:ignore="RtlSymmetry"
             android:orientation="vertical">
