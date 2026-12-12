@@ -1207,7 +1207,6 @@ class GerritApiClient implements GerritApi {
 
     @Override
     @Deprecated
-    @SuppressWarnings("deprecation")
     public Observable<Void> publishDraftChange(@NonNull String changeId) {
         return withVersionRequestCheck(
                 withEmptyObservable(
@@ -1570,7 +1569,6 @@ class GerritApiClient implements GerritApi {
 
     @Override
     @Deprecated
-    @SuppressWarnings("deprecation")
     public Observable<Void> publishChangeDraftRevision(
             @NonNull String changeId, @NonNull String revisionId) {
         return withVersionRequestCheck(
@@ -1580,7 +1578,6 @@ class GerritApiClient implements GerritApi {
 
     @Override
     @Deprecated
-    @SuppressWarnings("deprecation")
     public Observable<SubmitInfo> deleteChangeDraftRevision(
             @NonNull String changeId, @NonNull String revisionId) {
         return withVersionRequestCheck(mService.deleteChangeDraftRevision(changeId, revisionId));
