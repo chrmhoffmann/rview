@@ -50,7 +50,6 @@
                 android:layout_width="3dp"
                 android:layout_height="match_parent"
                 android:background="@color/rejected"
-                android:layout_marginRight="5dp"
                 android:layout_marginEnd="5dp"
                 android:layout_gravity="end"
                 android:visibility="@{model.diff != null &amp;&amp; model.diff.lineNumberA == null ? View.VISIBLE : View.GONE}"/>
@@ -84,7 +83,6 @@
                 android:layout_width="3dp"
                 android:layout_height="match_parent"
                 android:background="@color/rejected"
-                android:layout_marginRight="5dp"
                 android:layout_marginEnd="5dp"
                 android:layout_gravity="end"
                 android:visibility="@{model.diff != null &amp;&amp; model.diff.lineNumberB == null ? View.VISIBLE : View.GONE}"/>
@@ -161,7 +159,6 @@
                             android:gravity="center_vertical"
                             android:visibility="@{safeUnbox(mode) == DiffView.UNIFIED_MODE ? View.VISIBLE : View.GONE}"
                             android:layout_marginEnd="3dp"
-                            android:layout_marginRight="3dp"
                             android:text="@{(model.commentA.side == null || model.commentA.side.equals(SideType.PARENT)) ? @string/options_base_left : @string/options_base_right}"
                             app:allCaps="true"
                             android:background="@drawable/bg_tag"
@@ -187,7 +184,6 @@
                             android:textAppearance="?android:attr/textAppearanceSmall"
                             android:textColor="?android:attr/textColorSecondary"
                             android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
                             android:textSize="@{@dimen/diff_line_text_size * (textSizeFactor == null ? 1f : safeUnbox(textSizeFactor))}"
                             android:ellipsize="end"
                             android:maxLines="1"
@@ -251,7 +247,6 @@
                 android:layout_width="3dp"
                 android:layout_height="match_parent"
                 android:background="@color/rejected"
-                android:layout_marginRight="5dp"
                 android:layout_marginEnd="5dp"
                 android:layout_gravity="end"
                 android:visibility="@{model.diff != null &amp;&amp; model.diff.lineNumberB == null ? View.VISIBLE : View.GONE}"/>
@@ -337,7 +332,6 @@
                             android:textAppearance="?android:attr/textAppearanceSmall"
                             android:textColor="?android:attr/textColorSecondary"
                             android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
                             android:textSize="@{@dimen/diff_line_text_size * (textSizeFactor == null ? 1f : safeUnbox(textSizeFactor))}"
                             android:ellipsize="end"
                             android:maxLines="1"

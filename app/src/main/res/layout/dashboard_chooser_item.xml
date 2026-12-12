@@ -42,7 +42,6 @@
         <com.ruesga.rview.widget.FixedSizeImageView
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:layout_marginRight="8dp"
             android:layout_marginEnd="8dp"
             app:tint="@color/primaryDarkForeground"
             android:src="@{model.id() == -2 ? @drawable/ic_up : (model.isDashboard() ? @drawable/ic_dashboard : @drawable/ic_folder)}"

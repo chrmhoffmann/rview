@@ -42,7 +42,6 @@
             android:onClick="@{handlers::onItemPressed}"
             android:paddingTop="16dp"
             android:paddingBottom="16dp"
-            android:paddingRight="16dp"
             android:paddingEnd="16dp"
             android:orientation="horizontal"
             tools:ignore="RtlSymmetry">
@@ -146,7 +145,6 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:layout_marginStart="8dp"
-                        android:layout_marginLeft="8dp"
                         android:singleLine="true"
                         android:maxLines="1"
                         android:ellipsize="end"
@@ -181,7 +179,6 @@
                         app:srcCompat="@drawable/ic_folder"
                         app:tint="@color/secondaryIconColor"
                         android:layout_marginEnd="4dp"
-                        android:layout_marginRight="4dp"
                         tools:ignore="ContentDescription"/>
                     <com.ruesga.rview.widget.StyleableTextView
                         android:layout_width="wrap_content"
@@ -206,7 +203,6 @@
                         app:srcCompat="@drawable/ic_branch"
                         app:tint="@color/secondaryIconColor"
                         android:layout_marginEnd="4dp"
-                        android:layout_marginRight="4dp"
                         tools:ignore="ContentDescription"/>
                     <com.ruesga.rview.widget.StyleableTextView
                         android:layout_width="wrap_content"
@@ -231,7 +227,6 @@
                         app:srcCompat="@drawable/ic_stats"
                         app:tint="@color/secondaryIconColor"
                         android:layout_marginEnd="4dp"
-                        android:layout_marginRight="4dp"
                         tools:ignore="ContentDescription"/>
                     <com.ruesga.rview.widget.StyleableTextView
                         android:layout_width="wrap_content"
@@ -267,7 +262,6 @@
                         app:srcCompat="@drawable/ic_warning"
                         app:tint="@color/accent"
                         android:layout_marginEnd="4dp"
-                        android:layout_marginRight="4dp"
                         tools:ignore="ContentDescription"/>
                     <com.ruesga.rview.widget.StyleableTextView
                         android:layout_width="wrap_content"

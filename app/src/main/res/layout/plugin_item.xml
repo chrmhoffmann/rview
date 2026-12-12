@@ -38,7 +38,6 @@
             android:minHeight="28dp"
             android:gravity="center_vertical"
             android:layout_weight="1"
-            android:paddingLeft="5dp"
             android:paddingStart="5dp"
             android:orientation="vertical"
             tools:ignore="RtlSymmetry">

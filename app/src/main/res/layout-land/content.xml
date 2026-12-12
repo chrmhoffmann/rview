@@ -55,7 +55,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="?attr/actionBarSize"
                         android:layout_gravity="bottom"
-                        android:layout_marginLeft="32dp"
                         android:layout_marginStart="32dp"
                         android:background="?attr/colorPrimaryDark"
                         android:visibility="@{(model.hasTabs || model.hasPages) ? View.VISIBLE : View.GONE}">

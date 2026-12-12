@@ -98,11 +98,9 @@
                         <com.ruesga.rview.widget.StyleableTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_toRightOf="@id/stats_title"
                             android:layout_toEndOf="@id/stats_title"
                             android:layout_alignBaseline="@id/stats_title"
                             android:text="@string/stats_page_stats_computed_last_30_days"
-                            android:layout_marginLeft="5dp"
                             android:layout_marginStart="5dp"
                             android:textAppearance="?android:attr/textAppearanceSmall"
                             android:textColor="?android:attr/textColorSecondary"

@@ -27,9 +27,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="?attr/listPreferredItemHeightSmall"
-        android:paddingLeft="36dp"
         android:paddingStart="36dp"
-        android:paddingRight="16dp"
         android:paddingEnd="16dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -48,7 +46,6 @@
             android:id="@+id/added_vs_deleted"
             android:layout_width="96dp"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="8dp"
             android:layout_marginStart="8dp"
             app:rightAligned="true"
             android:visibility="@{model.hasGraph ? View.VISIBLE : View.GONE}" />

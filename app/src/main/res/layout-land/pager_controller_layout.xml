@@ -35,7 +35,6 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingLeft="8dp"
             android:paddingStart="8dp"
             android:onClick="@{handlers::onPrevPressed}"
             android:background="?attr/selectableItemBackgroundBorderless"
@@ -68,7 +67,6 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingRight="8dp"
             android:paddingEnd="8dp"
             android:onClick="@{handlers::onNextPressed}"
             android:background="?attr/selectableItemBackgroundBorderless"

@@ -78,7 +78,6 @@
                     android:layout_height="24dp"
                     android:layout_gravity="center"
                     android:layout_marginStart="8dp"
-                    android:layout_marginLeft="8dp"
                     android:visibility="@{safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"
                     app:bindSelected="@{model.starred}"
                     android:background="?attr/selectableItemBackgroundBorderless"
@@ -92,7 +91,6 @@
                     android:layout_height="20dp"
                     android:layout_gravity="center"
                     android:layout_marginStart="8dp"
-                    android:layout_marginLeft="8dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     app:srcCompat="@drawable/ic_share"
                     android:onClick="@{handlers::onSharePressed}"
@@ -118,7 +116,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
                     android:text='@{"#" + model.legacyChangeId}'
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?android:attr/textColorSecondary"
@@ -142,7 +139,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
                     app:changeStatus="@{model}"
                     app:mergeableInfo="@{mergeableInfo}"
                     app:currentRevision="@{safeUnbox(isCurrentRevision)}"
@@ -160,7 +156,6 @@
                 <View
                     android:layout_width="@dimen/label_min_width"
                     android:layout_marginEnd="5dp"
-                    android:layout_marginRight="5dp"
                     android:layout_height="wrap_content" />
                 <include
                     layout="@layout/change_flags"
@@ -183,8 +178,7 @@
                     android:id="@+id/owner"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"/>
+                    android:layout_marginStart="5dp"/>
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -206,14 +200,12 @@
                     android:id="@+id/assignee"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"/>
+                    android:layout_marginStart="5dp"/>
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     app:srcCompat="@drawable/ic_edit"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
                     app:tint="@color/accent"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:onClick="@{handlers::onEditAssigneePressed}"
@@ -241,7 +233,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="5dp"
-                        android:layout_marginLeft="5dp"
                         android:minHeight="16dp">
                         <com.ruesga.rview.widget.ReviewersView
                             android:id="@+id/reviewers"
@@ -310,7 +301,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="5dp"
-                        android:layout_marginLeft="5dp"
                         android:minHeight="16dp">
                         <com.ruesga.rview.widget.ReviewersView
                             android:id="@+id/cc"
@@ -352,7 +342,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
                     android:text="@{model.project}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?attr/colorAccent"
@@ -379,7 +368,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
                     android:text="@{model.branch}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?attr/colorAccent"
@@ -391,7 +379,6 @@
                     android:layout_height="16dp"
                     app:srcCompat="@drawable/ic_edit"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
                     app:tint="@color/accent"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:onClick="@{handlers::onBranchEditPressed}"
@@ -418,8 +405,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
-                    android:layout_marginRight="3dp"
                     android:layout_marginEnd="3dp"
                     android:text="@{model.topic}"
                     android:visibility="@{model.topic == null || model.topic.isEmpty() ? View.GONE : View.VISIBLE}"
@@ -433,7 +418,6 @@
                     android:layout_height="16dp"
                     app:srcCompat="@drawable/ic_edit"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
                     app:tint="@color/accent"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:onClick="@{handlers::onTopicEditPressed}"
@@ -464,9 +448,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="5dp"
-                        android:layout_marginLeft="5dp"
                         android:layout_marginEnd="21dp"
-                        android:layout_marginRight="21dp"
                         android:layout_gravity="center_vertical"
                         android:textAppearance="?android:attr/textAppearanceSmall"
                         android:textColor="?android:attr/textColorSecondary"
@@ -481,9 +463,7 @@
                         android:layout_height="16dp"
                         app:srcCompat="@drawable/ic_edit"
                         android:layout_marginStart="-21dp"
-                        android:layout_marginLeft="-21dp"
                         android:layout_toEndOf="@id/tags_labels"
-                        android:layout_toRightOf="@id/tags_labels"
                         app:tint="@color/accent"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:onClick="@{handlers::onTagsEditPressed}"
@@ -510,7 +490,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
                     app:submitType="@{submitType}"
                     app:allCaps="true"
                     android:textAppearance="?android:attr/textAppearanceSmall"
@@ -534,7 +513,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
                     app:prettyDateTime="@{model.created}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?android:attr/textColorSecondary"
@@ -557,7 +535,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:layout_marginLeft="5dp"
                     app:prettyDateTime="@{model.updated}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?android:attr/textColorSecondary"
@@ -576,7 +553,6 @@
                     app:srcCompat="@drawable/ic_warning"
                     app:tint="@color/accent"
                     android:layout_marginEnd="4dp"
-                    android:layout_marginRight="4dp"
                     tools:ignore="ContentDescription"/>
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="wrap_content"

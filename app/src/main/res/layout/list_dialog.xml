@@ -89,7 +89,6 @@
                 <ProgressBar
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:layout_marginLeft="5dp"
                     android:layout_marginStart="5dp"
                     android:visibility="@{safeUnbox(loading) ? View.VISIBLE : View.GONE}"
                     android:layout_gravity="center"/>

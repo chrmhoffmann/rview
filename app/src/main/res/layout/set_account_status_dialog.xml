@@ -68,7 +68,6 @@
                 android:layout_weight="1"
                 android:background="@android:color/transparent"
                 android:layout_marginStart="8dp"
-                android:layout_marginLeft="8dp"
                 android:text="@={model.description}"
                 android:hint="@string/account_status_dialog_hint"
                 android:importantForAutofill="no"

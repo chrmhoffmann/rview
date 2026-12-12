@@ -96,7 +96,6 @@
                     android:id="@+id/review_block"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:layout_marginLeft="5dp"
                     android:layout_marginStart="5dp"
                     android:layout_gravity="bottom">
                     <ImageButton

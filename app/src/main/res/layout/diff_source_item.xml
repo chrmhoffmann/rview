@@ -53,7 +53,6 @@
                 android:layout_width="3dp"
                 android:layout_height="match_parent"
                 android:background="@color/rejected"
-                android:layout_marginRight="5dp"
                 android:layout_marginEnd="5dp"
                 android:layout_gravity="end"
                 android:visibility="@{model.lineNumberA == null ? View.VISIBLE : View.GONE}"/>
@@ -110,7 +109,6 @@
                 android:layout_width="3dp"
                 android:layout_height="match_parent"
                 android:background="@color/rejected"
-                android:layout_marginRight="5dp"
                 android:layout_marginEnd="5dp"
                 android:layout_gravity="end"
                 android:visibility="@{model.lineNumberB == null ? View.VISIBLE : View.GONE}"/>
@@ -184,7 +182,6 @@
                 app:fontFamilyType="monospace"
                 android:paddingTop="@dimen/diff_line_text_padding"
                 android:paddingBottom="@dimen/diff_line_text_padding"
-                android:paddingLeft="2dp"
                 android:paddingStart="2dp"
                 android:textSize="@{@dimen/diff_line_text_size * (textSizeFactor == null ? 1f : safeUnbox(textSizeFactor))}"
                 android:ellipsize="none"
@@ -214,7 +211,6 @@
                 android:layout_width="3dp"
                 android:layout_height="match_parent"
                 android:background="@color/rejected"
-                android:layout_marginRight="5dp"
                 android:layout_marginEnd="5dp"
                 android:layout_gravity="end"
                 android:visibility="@{model.lineNumberB == null ? View.VISIBLE : View.GONE}"/>
@@ -287,7 +283,6 @@
                 app:fontFamilyType="monospace"
                 android:paddingTop="@dimen/diff_line_text_padding"
                 android:paddingBottom="@dimen/diff_line_text_padding"
-                android:paddingLeft="2dp"
                 android:paddingStart="2dp"
                 android:textSize="@{@dimen/diff_line_text_size * (textSizeFactor == null ? 1f : safeUnbox(textSizeFactor))}"
                 android:ellipsize="none"

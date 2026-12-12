@@ -38,7 +38,6 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:layout_marginRight="16dp"
             android:layout_marginEnd="16dp"
             android:visibility="@{safeUnbox(model instanceof RobotCommentInfo) ? View.VISIBLE : View.GONE}">
             <ImageView
