@@ -90,16 +90,16 @@
             android:exported="false" />
         <activity-alias
             android:name=".InternalUrlHandlerActivity"
-            android:theme="@style/AppTheme.NoStatusBarColor"
             android:targetActivity="com.ruesga.rview.ChangeDetailsActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="${applicationId}" android:host="change" />
-                <data android:scheme="${applicationId}" android:host="commit" />
-                <data android:scheme="${applicationId}" android:host="changeid" />
+                <data android:scheme="${applicationId}" />
+                <data android:host="change" />
+                <data android:host="commit" />
+                <data android:host="changeid" />
             </intent-filter>
         </activity-alias>
 
@@ -110,18 +110,17 @@
             android:taskAffinity=""
             android:exported="false" />
         <activity-alias android:name="com.ruesga.rview.GerritGenericUrlHandlerActivity"
-            android:theme="@style/AppTheme.NoStatusBarColor"
             android:targetActivity="com.ruesga.rview.UrlHandlerProxyActivity"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
             android:exported="true"
             android:enabled="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" android:host="*" android:pathPrefix="/gerrit/" />
-                <data android:scheme="https" android:host="*" android:pathPrefix="/gerrit/" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="*" />
+                <data android:pathPrefix="/gerrit/" />
             </intent-filter>
         </activity-alias>
         <!-- URL-ACTIVITY-HANDLERS -->

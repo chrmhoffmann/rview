@@ -146,7 +146,7 @@
                 android:onClick="@{handlers::onDeletePressed}"
                 android:tag='@{model.patchSet + "/" + model.id}'
                 tools:ignore="ContentDescription"/>
-            <Switch
+            <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/unresolved"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

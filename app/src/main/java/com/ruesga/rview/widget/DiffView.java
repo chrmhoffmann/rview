@@ -26,8 +26,8 @@ import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CompoundButton;
 import android.widget.FrameLayout;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import com.google.gson.annotations.SerializedName;
@@ -142,7 +142,7 @@ public class DiffView extends FrameLayout {
                 String[] s = ((String) v.getTag()).split("/");
                 String msg = (String) v.getTag(R.id.tag_key);
                 Integer line = s[4] == null || s[4].equals("null") ? null : Integer.valueOf(s[4]);
-                boolean unresolved = !((Switch) v).isChecked();
+                boolean unresolved = !((CompoundButton) v).isChecked();
                 mView.mOnCommentListener.onResolvedDraftChanged(
                         v, s[0], s[1], s[3], line, msg, unresolved);
             }

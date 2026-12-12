@@ -184,10 +184,7 @@ abstract class AddActivityAliasesTask extends DefaultTask {
 
             activityAlias +=
                 "<activity-alias android:name=\"${applicationId.get()}.${name}ExternalUrlHandlerActivity\"\n" +
-                "    android:theme=\"@style/AppTheme.NoStatusBarColor\"\n" +
                 "    android:targetActivity=\"com.ruesga.rview.UrlHandlerProxyActivity\"\n" +
-                "    android:excludeFromRecents=\"true\"\n" +
-                "    android:taskAffinity=\"\"\n" +
                 "    android:exported=\"true\"\n" +
                 "    android:enabled=\"false\">\n" +
                 "    <intent-filter>\n" +
