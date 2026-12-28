@@ -73,6 +73,42 @@
         <item name="autoCompleteTextViewStyle">@style/Widget.Material3.AutoCompleteTextView.OutlinedBox</item>
     </style>
 
+    <!-- Round fields without an outline, for the dialogs -->
+    <style name="Widget.Rview.TextInputLayout.Filled" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Rview.TextInputLayout.Filled</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Rview.RoundField</item>
+        <!-- The default one has square corners in the bottom -->
+        <item name="shapeAppearanceOverlay">@null</item>
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainerLowest</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="startIconTint">?attr/colorPrimary</item>
+    </style>
+
+    <style name="ThemeOverlay.Rview.TextInputLayout.Filled" parent="ThemeOverlay.Material3.TextInputEditText.FilledBox">
+        <item name="autoCompleteTextViewStyle">@style/Widget.Rview.AutoCompleteTextView.Filled</item>
+    </style>
+
+    <style name="Widget.Rview.AutoCompleteTextView.Filled" parent="Widget.Material3.AutoCompleteTextView.FilledBox">
+        <item name="android:popupBackground">@drawable/bg_suggestions</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Rview.RoundField" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="Widget.Rview.DialogSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:drawablePadding">16dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="drawableTint">?attr/colorPrimary</item>
+        <item name="thumbIcon">@drawable/switch_thumb_icon</item>
+    </style>
+
     <style name="Widget.Rview.CardView" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
         <item name="shapeAppearance">?attr/shapeAppearanceCornerLarge</item>

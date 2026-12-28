@@ -39,11 +39,45 @@
             android:orientation="vertical"
             tools:ignore="UselessParent">
 
-            <com.google.android.material.textfield.TextInputLayout
+            <!-- The title scrolls with the content, to let room for the keyboard -->
+            <FrameLayout
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:importantForAccessibility="noHideDescendants">
+                <View
+                    android:id="@+id/hero_shape"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"/>
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    app:srcCompat="@drawable/ic_add"
+                    app:tint="?attr/colorOnPrimaryContainer"
+                    tools:ignore="ContentDescription"/>
+            </FrameLayout>
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:gravity="center_horizontal"
+                android:text="@string/create_new_change_title"
+                android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall.Emphasized"
+                android:textColor="?attr/colorOnSurface"
+                android:accessibilityHeading="true"
+                tools:targetApi="p"/>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Rview.TextInputLayout.Filled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:hint="@string/change_details_project"
+                app:startIconDrawable="@drawable/ic_folder"
                 app:errorEnabled="false">
                 <com.ruesga.rview.widget.DelayedAutocompleteTextView
                     android:id="@+id/project"
@@ -51,7 +85,7 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:text="@={model.project}"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:maxLines="1"
                     android:selectAllOnFocus="true"
                     android:completionThreshold="1"
@@ -60,10 +94,12 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Rview.TextInputLayout.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:hint="@string/change_details_branch"
+                app:startIconDrawable="@drawable/ic_branch"
                 app:errorEnabled="false">
                 <com.ruesga.rview.widget.DelayedAutocompleteTextView
                     android:id="@+id/branch"
@@ -71,7 +107,7 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:text="@={model.branch}"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:maxLines="1"
                     android:selectAllOnFocus="true"
                     android:completionThreshold="1"
@@ -80,10 +116,12 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Rview.TextInputLayout.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:hint="@string/change_details_topic"
+                app:startIconDrawable="@drawable/ic_link"
                 app:errorEnabled="false">
                 <com.ruesga.rview.widget.DelayedAutocompleteTextView
                     android:id="@+id/topic"
@@ -91,7 +129,7 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:text="@={model.topic}"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:maxLines="1"
                     android:selectAllOnFocus="true"
                     android:completionThreshold="1"
@@ -100,10 +138,12 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Rview.TextInputLayout.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:hint="@string/change_details_subject"
+                app:startIconDrawable="@drawable/ic_edit"
                 app:errorEnabled="false">
                 <com.ruesga.rview.widget.DelayedAutocompleteTextView
                     android:id="@+id/subject"
@@ -114,7 +154,7 @@
                     android:minLines="1"
                     android:maxLines="6"
                     android:singleLine="false"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:selectAllOnFocus="true"
                     android:completionThreshold="1"
                     app:delay="0"
@@ -123,21 +163,27 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.materialswitch.MaterialSwitch
+                style="@style/Widget.Rview.DialogSwitch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_dialog_group_top"
                 android:checked="@={model.isPrivate}"
                 app:bindToFeature="@{Features.CHANGE_FLAGS}"
                 app:bindToBoolean="@{Boolean.TRUE}"
+                app:drawableStartCompat="@drawable/ic_lock"
                 android:text="@string/create_new_change_is_private" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
+                style="@style/Widget.Rview.DialogSwitch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/bg_dialog_group_bottom"
                 android:checked="@={model.isWorkInProgress}"
                 app:bindToFeature="@{Features.CHANGE_FLAGS}"
                 app:bindToBoolean="@{Boolean.TRUE}"
+                app:drawableStartCompat="@drawable/ic_work"
                 android:text="@string/create_new_change_is_wip" />
         </LinearLayout>
     </ScrollView>

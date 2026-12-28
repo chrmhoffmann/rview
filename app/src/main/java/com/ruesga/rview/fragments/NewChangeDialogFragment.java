@@ -16,13 +16,18 @@
 package com.ruesga.rview.fragments;
 
 import android.app.Activity;
+import android.graphics.drawable.ShapeDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
 
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.shape.MaterialShapes;
 import com.ruesga.rview.R;
 import com.ruesga.rview.adapters.BranchAdapter;
 import com.ruesga.rview.adapters.FilterableAdapter;
@@ -34,6 +39,7 @@ import com.ruesga.rview.widget.DelayedAutocompleteTextView;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.databinding.DataBindingUtil;
 import androidx.databinding.ViewDataBinding;
 import androidx.fragment.app.Fragment;
@@ -146,14 +152,46 @@ public class NewChangeDialogFragment extends FilterableDialogFragment {
         mBinding = DataBindingUtil.inflate(inflater, R.layout.new_change_dialog, container, true);
         mBinding.setModel(mModel);
 
+        final ShapeDrawable hero = MaterialShapes.createShapeDrawable(MaterialShapes.COOKIE_9);
+        hero.getPaint().setColor(MaterialColors.getColor(mBinding.heroShape,
+                com.google.android.material.R.attr.colorPrimaryContainer));
+        mBinding.heroShape.setBackground(hero);
+
         mProjectAdapter = new ProjectAdapter(mBinding.getRoot().getContext());
         mBranchAdapter = new BranchAdapter(mBinding.getRoot().getContext());
         return mBinding;
     }
 
     @Override
+    public void buildDialog(AlertDialog.Builder builder, Bundle savedInstanceState) {
+        super.buildDialog(builder, savedInstanceState);
+
+        // The layout has its own title
+        builder.setTitle(null);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation") // The dialogs don't handle the insets of the keyboard
+    public void onStart() {
+        super.onStart();
+
+        // Keep the buttons above the keyboard
+        if (getDialog() != null && getDialog().getWindow() != null) {
+            getDialog().getWindow().setSoftInputMode(
+                    WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+    }
+
+    @Override
     public void onDialogReveled() {
         super.onDialogReveled();
+
+        // The shape looks the same every 40 degrees, so it ends as it started
+        mBinding.heroShape.animate()
+                .rotation(120f)
+                .setInterpolator(new OvershootInterpolator())
+                .setDuration(700L);
+
         EditText v = mBinding.project;
         v.clearFocus();
         v.requestFocus();
