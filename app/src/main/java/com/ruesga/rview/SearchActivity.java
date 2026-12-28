@@ -18,6 +18,7 @@ package com.ruesga.rview;
 import android.animation.Animator;
 import android.content.Intent;
 import android.content.res.TypedArray;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -27,10 +28,13 @@ import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewAnimationUtils;
+import android.view.ViewGroup;
 import android.view.animation.AccelerateInterpolator;
+import android.widget.FrameLayout;
 
 import com.google.gson.annotations.Since;
 import com.ruesga.rview.adapters.SimpleDropDownAdapter;
@@ -76,7 +80,9 @@ import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.ListPopupWindow;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.IntentCompat;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.databinding.DataBindingUtil;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -90,6 +96,11 @@ public class SearchActivity extends AppCompatDelegateActivity {
     private static final int SHOW_HISTORY_MESSAGE = 2;
 
     private static final String EXTRA_REVEALED = "revealed";
+
+    // The position in the window of the view over which the user types
+    public static final String EXTRA_BOUNDS = "bounds";
+    public static final String EXTRA_WINDOW_WIDTH = "window_width";
+    public static final String EXTRA_SHOW_OPTIONS = "show_options";
 
     @Keep
     @SuppressWarnings({"UnusedParameters", "unused"})
@@ -316,6 +327,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
             imageView.setImageResource(s.mSuggestionIcon);
         });
         mBinding.searchView.setOnOptionsListener(this::performShowOptions);
+        mBinding.searchView.setOnBackListener(this::exitReveal);
         mBinding.searchView.setOnFocusListener(() -> {
             if (TextUtils.isEmpty(mBinding.searchView.getText())) {
                 mHandler.removeMessages(FETCH_SUGGESTIONS_MESSAGE);
@@ -336,7 +348,11 @@ public class SearchActivity extends AppCompatDelegateActivity {
         if (savedInstanceState != null) {
             revealed = savedInstanceState.getBoolean(EXTRA_REVEALED, false);
         }
-        if (!revealed) {
+        if (isInPlace()) {
+            final boolean firstTime = !revealed;
+            mBinding.searchContainer.setBackground(null);
+            OneShotPreDrawListener.add(mBinding.searchContainer, () -> showInPlace(firstTime));
+        } else if (!revealed) {
             enterReveal();
         }
     }
@@ -417,7 +433,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
         String value = values.get(mCurrentOption);
         SimpleDropDownAdapter<Integer> adapter =
                 new SimpleDropDownAdapter<>(this, values, values, mIcons, value);
-        popupWindow.setAnchorView(mBinding.anchor);
+        popupWindow.setAnchorView(mBinding.searchView.getOptionsView());
         popupWindow.setDropDownGravity(GravityCompat.END);
         popupWindow.setAdapter(adapter);
         popupWindow.setContentWidth(adapter.measureContentWidth());
@@ -434,6 +450,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
             Message msg = Message.obtain(mHandler, SHOW_HISTORY_MESSAGE);
             mHandler.sendMessageDelayed(msg, 500L);
         });
+        popupWindow.setOnDismissListener(mBinding.searchView::requestSearchFocus);
         popupWindow.setModal(true);
         popupWindow.show();
     }
@@ -791,6 +808,53 @@ public class SearchActivity extends AppCompatDelegateActivity {
         return query;
     }
 
+    /** Whether the user types over a view of the previous activity, that remains visible */
+    public boolean isInPlace() {
+        return getIntent().hasExtra(EXTRA_BOUNDS);
+    }
+
+    private void showInPlace(boolean firstTime) {
+        final View container = mBinding.searchContainer;
+        final Rect bounds = IntentCompat.getParcelableExtra(
+                getIntent(), EXTRA_BOUNDS, Rect.class);
+        // The view is in other place if the window changed. Then use the whole toolbar
+        if (bounds != null && container.getRootView().getWidth()
+                == getIntent().getIntExtra(EXTRA_WINDOW_WIDTH, 0)) {
+            final int[] location = new int[2];
+            container.getLocationInWindow(location);
+            bounds.offset(-location[0], -location[1]);
+
+            // Grow over the toolbar when there is no room to type
+            final int margin = ((ViewGroup.MarginLayoutParams)
+                    mBinding.searchView.getLayoutParams()).topMargin;
+            final int minWidth = Math.min(container.getWidth() - margin * 2,
+                    getResources().getDimensionPixelSize(R.dimen.search_min_width));
+            if (bounds.width() <= bounds.height()) {
+                bounds.left = Math.max(margin, bounds.right - minWidth);
+                bounds.right = bounds.left + minWidth;
+            }
+
+            final FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                    bounds.width(), ViewGroup.LayoutParams.MATCH_PARENT,
+                    Gravity.TOP | Gravity.LEFT);
+            params.leftMargin = bounds.left;
+            params.topMargin = bounds.top;
+            mBinding.searchView.setLayoutParams(params);
+        }
+        mBinding.searchView.setVisibility(View.VISIBLE);
+
+        if (firstTime) {
+            // The size of the view changed, so wait for the layout
+            mBinding.searchView.post(() -> {
+                if (getIntent().getBooleanExtra(EXTRA_SHOW_OPTIONS, false)) {
+                    performShowOptions();
+                } else {
+                    mBinding.searchView.requestSearchFocus();
+                }
+            });
+        }
+    }
+
     private void enterReveal() {
         mBinding.toolbar.postOnAnimation(
                 new RevealAnimationRunnable(mBinding.toolbar, mBinding.searchView, true));
@@ -798,6 +862,10 @@ public class SearchActivity extends AppCompatDelegateActivity {
 
     private void exitReveal() {
         mBinding.searchView.clearSearchFocus();
+        if (isInPlace()) {
+            finish();
+            return;
+        }
         mBinding.toolbar.postOnAnimation(
                 new RevealAnimationRunnable(mBinding.toolbar, mBinding.searchView, false));
     }
@@ -842,7 +910,10 @@ public class SearchActivity extends AppCompatDelegateActivity {
                 @Override
                 public void onAnimationEnd(Animator animation) {
                     mBinding.searchView.setVisibility(mIn ? View.VISIBLE : View.INVISIBLE);
-                    if (!mIn) {
+                    if (mIn) {
+                        // Let the user type directly
+                        mBinding.searchView.requestSearchFocus();
+                    } else {
                         finish();
                     }
                 }

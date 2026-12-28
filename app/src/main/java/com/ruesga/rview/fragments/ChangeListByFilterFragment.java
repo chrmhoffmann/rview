@@ -112,7 +112,11 @@ public class ChangeListByFilterFragment extends ChangeListFragment
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        if (getArguments() != null && getArguments().getBoolean(EXTRA_HAS_SEARCH, false)) {
+        // The activity could already have a search bar
+        final boolean hasSearchBar = getActivity() instanceof BaseActivity
+                && ((BaseActivity) getActivity()).hasSearchBar();
+        if (!hasSearchBar && getArguments() != null
+                && getArguments().getBoolean(EXTRA_HAS_SEARCH, false)) {
             requireActivity().addMenuProvider(new MenuProvider() {
                 @Override
                 public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
@@ -123,7 +127,7 @@ public class ChangeListByFilterFragment extends ChangeListFragment
                 public boolean onMenuItemSelected(@NonNull MenuItem item) {
                     if (item.getItemId() == R.id.menu_search) {
                         // Show search fragment
-                        ActivityHelper.openSearchActivity(getActivity());
+                        ActivityHelper.openSearchActivity(getActivity(), null, false);
                         return true;
                     }
                     return false;

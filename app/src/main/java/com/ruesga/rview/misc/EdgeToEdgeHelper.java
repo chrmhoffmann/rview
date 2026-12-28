@@ -30,6 +30,7 @@ import android.view.Window;
 
 import com.mikepenz.aboutlibraries.ui.LibsActivity;
 import com.ruesga.rview.R;
+import com.ruesga.rview.SearchActivity;
 import com.ruesga.rview.UrlHandlerProxyActivity;
 
 import androidx.activity.ComponentActivity;
@@ -113,7 +114,9 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
 
         // Transparent bars. The content draws the colors behind them, so the icons are dark
         // only over the surface of the light theme
-        final boolean translucent = isTranslucent(activity);
+        final boolean inPlace = activity instanceof SearchActivity
+                && ((SearchActivity) activity).isInPlace();
+        final boolean translucent = isTranslucent(activity) && !inPlace;
         if (activity instanceof ComponentActivity) {
             final SystemBarStyle style = translucent
                     ? SystemBarStyle.dark(Color.TRANSPARENT)
@@ -124,7 +127,8 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
         }
         window.setNavigationBarContrastEnforced(false);
 
-        final int barsColor = ContextCompat.getColor(activity, translucent
+        // The search shows the bars of the previous activity
+        final int barsColor = inPlace ? Color.TRANSPARENT : ContextCompat.getColor(activity, translucent
                 ? R.color.translucentStatusBarColor : R.color.md_surface);
         final SystemBarsDrawable background = new SystemBarsDrawable(barsColor);
         content.setBackground(background);

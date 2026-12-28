@@ -40,6 +40,8 @@
     <dimen name="account_suggestion_text_size">18sp</dimen>
     <dimen name="bottom_sheet_peek_max_width">650dp</dimen>
     <dimen name="bottom_sheet_peek_height">280dp</dimen>
+    <dimen name="search_suggestions_elevation">6dp</dimen>
+    <dimen name="search_min_width">360dp</dimen>
     <!-- The room for the progress bar, together with the margin of the cards -->
     <dimen name="content_padding_top">6dp</dimen>
 </resources>

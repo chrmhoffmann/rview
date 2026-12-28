@@ -89,6 +89,30 @@
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
+    <!-- The title of the top level screens -->
+    <style name="TextAppearance.Rview.Toolbar.Title.Headline">
+        <item name="android:textSize">28sp</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Looks like a search field, but opens the search -->
+    <style name="Widget.Rview.SearchPill" parent="">
+        <item name="android:background">@drawable/bg_search_pill</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:text">@string/search_pill_hint</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="drawableStartCompat">@drawable/ic_search</item>
+        <item name="drawableTint">?attr/colorOnSurfaceVariant</item>
+    </style>
+
     <!-- Shows the tabs as filter pills -->
     <style name="Widget.Rview.TabLayout" parent="Widget.Material3.TabLayout">
         <item name="android:background">@android:color/transparent</item>

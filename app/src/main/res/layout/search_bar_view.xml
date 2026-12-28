@@ -20,14 +20,14 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/search_bar_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="4dp"
         android:clickable="true"
         android:focusable="true"
         android:focusableInTouchMode="true"
         app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-        app:cardCornerRadius="28dp">
+        app:cardCornerRadius="24dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -36,7 +36,7 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
+                android:layout_height="48dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -54,7 +54,7 @@
                     android:id="@+id/search_bar_text"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:background="@null"
                     android:imeOptions="actionSearch|flagNoExtractUi"
@@ -63,12 +63,12 @@
                     android:maxLines="1"
                     android:textColor="?android:attr/textColorPrimary"
                     android:textColorHint="?android:attr/textColorSecondary"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     tools:ignore="LabelFor" />
 
                 <ImageView
                     android:id="@+id/search_bar_clear"
-                    android:layout_width="48dp"
+                    android:layout_width="40dp"
                     android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/menu_clear"

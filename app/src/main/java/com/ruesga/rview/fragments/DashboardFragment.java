@@ -37,7 +37,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.Lifecycle;
 
 public class DashboardFragment extends PageableFragment {
 
@@ -124,7 +123,7 @@ public class DashboardFragment extends PageableFragment {
         super.onViewCreated(view, savedInstanceState);
 
         if (getArguments() == null || !getArguments().containsKey(Constants.EXTRA_DASHBOARD)) {
-            requireActivity().addMenuProvider(new MenuProvider() {
+            ((BaseActivity) requireActivity()).addSectionMenuProvider(new MenuProvider() {
                 @Override
                 public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
                     inflater.inflate(R.menu.dashboard_menu, menu);
@@ -138,7 +137,7 @@ public class DashboardFragment extends PageableFragment {
                     }
                     return false;
                 }
-            }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+            }, getViewLifecycleOwner());
         }
     }
 

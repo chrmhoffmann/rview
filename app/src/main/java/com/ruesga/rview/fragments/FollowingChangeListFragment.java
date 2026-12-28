@@ -21,6 +21,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 
+import com.ruesga.rview.BaseActivity;
 import com.ruesga.rview.R;
 import com.ruesga.rview.gerrit.model.AccountInfo;
 import com.ruesga.rview.misc.FowlerNollVo;
@@ -36,7 +37,6 @@ import java.util.Set;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
-import androidx.lifecycle.Lifecycle;
 
 public class FollowingChangeListFragment extends ChangeListByFilterFragment {
 
@@ -60,7 +60,7 @@ public class FollowingChangeListFragment extends ChangeListByFilterFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        requireActivity().addMenuProvider(new MenuProvider() {
+        ((BaseActivity) requireActivity()).addSectionMenuProvider(new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
                 inflater.inflate(R.menu.following_menu, menu);
@@ -78,7 +78,7 @@ public class FollowingChangeListFragment extends ChangeListByFilterFragment {
                 }
                 return false;
             }
-        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+        }, getViewLifecycleOwner());
     }
 
     protected String getFilter() {

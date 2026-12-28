@@ -21,6 +21,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Parcel;
 import android.os.Parcelable;
+import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.MenuItem;
 import android.view.View;
@@ -64,12 +65,17 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.ActionMenuView;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.MenuProvider;
 import androidx.core.view.ViewCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 import androidx.core.os.BundleCompat;
@@ -97,6 +103,14 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
                 mActivity.mOnFabPressedListener.onFabPressed((FloatingActionButton) view);
             }
         }
+
+        public void onSearchPressed(View view) {
+            ActivityHelper.openSearchActivity(mActivity, view, false);
+        }
+
+        public void onSearchOptionsPressed(View view) {
+            ActivityHelper.openSearchActivity(mActivity, (View) view.getParent(), true);
+        }
     }
 
     @Keep
@@ -108,6 +122,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         public boolean hasMiniDrawer = true;
         public boolean hasForceSinglePanel = false;
         public boolean hasFab = false;
+        public boolean hasSearchBar = false;
 
         public Model() {
         }
@@ -120,6 +135,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
             hasMiniDrawer = in.readByte() != 0;
             hasForceSinglePanel = in.readByte() != 0;
             hasFab = in.readByte() != 0;
+            hasSearchBar = in.readByte() != 0;
         }
 
         @Override
@@ -131,6 +147,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
             dest.writeByte((byte) (hasMiniDrawer ? 1 : 0));
             dest.writeByte((byte) (hasForceSinglePanel ? 1 : 0));
             dest.writeByte((byte) (hasFab ? 1 : 0));
+            dest.writeByte((byte) (hasSearchBar ? 1 : 0));
         }
 
         @Override
@@ -161,6 +178,8 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
     private boolean mHasStateSaved;
     private OnFabPressedListener mOnFabPressedListener;
     private final Set<Fragment> mRefreshingFragments = new HashSet<>();
+
+    private MenuProvider mSectionMenuProvider;
 
     private AlertDialog mDialog;
 
@@ -237,6 +256,47 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         }
 
         getContentBinding().setHandlers(mHandlers);
+    }
+
+    /** Shows the search pill in the toolbar. The title could be moved below the toolbar */
+    protected void setupSearchBar() {
+        mModel.hasSearchBar = true;
+        getContentBinding().setModel(mModel);
+        if (getContentBinding().sectionHeader != null) {
+            getContentBinding().toolbar.setContentInsetStartWithNavigation(0);
+            if (getSupportActionBar() != null) {
+                getSupportActionBar().setDisplayShowTitleEnabled(false);
+            }
+        }
+    }
+
+    /** Adds the actions of a page next to its title, or to the toolbar if it has the title */
+    public void addSectionMenuProvider(MenuProvider provider, LifecycleOwner owner) {
+        final ActionMenuView actions = getContentBinding().sectionActions;
+        if (!mModel.hasSearchBar || actions == null) {
+            // The search only pauses the activity, and the actions must not move meanwhile
+            addMenuProvider(provider, owner, Lifecycle.State.STARTED);
+            return;
+        }
+
+        actions.getMenu().clear();
+        provider.onCreateMenu(actions.getMenu(), getMenuInflater());
+        actions.setOnMenuItemClickListener(provider::onMenuItemSelected);
+        mSectionMenuProvider = provider;
+        owner.getLifecycle().addObserver(new DefaultLifecycleObserver() {
+            @Override
+            public void onDestroy(@NonNull LifecycleOwner lifecycleOwner) {
+                // Other page could already have added its actions
+                if (mSectionMenuProvider == provider) {
+                    actions.getMenu().clear();
+                    mSectionMenuProvider = null;
+                }
+            }
+        });
+    }
+
+    public boolean hasSearchBar() {
+        return mModel.hasSearchBar;
     }
 
     private void setupDrawer() {
@@ -470,7 +530,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         getContentBinding().pagerController
                 .listenOn((position, fromUser) -> {
                     if (getSupportActionBar() != null) {
-                        getSupportActionBar().setSubtitle(
+                        setSafeActionBarSubtitle(
                                 position == PagerControllerLayout.INVALID_PAGE
                                         ? null : adapter.getPageTitle(position));
 
@@ -741,10 +801,24 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         return getContentBinding().drawerOptionsView;
     }
 
-    public void setSafeActionBarTitle(String title, String subtitle) {
+    public void setSafeActionBarTitle(CharSequence title, CharSequence subtitle) {
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle(title);
+        }
+        if (getContentBinding().sectionTitle != null) {
+            getContentBinding().sectionTitle.setText(title);
+        }
+        setSafeActionBarSubtitle(subtitle);
+    }
+
+    private void setSafeActionBarSubtitle(CharSequence subtitle) {
+        if (getSupportActionBar() != null) {
             getSupportActionBar().setSubtitle(subtitle);
+        }
+        if (getContentBinding().sectionSubtitle != null) {
+            getContentBinding().sectionSubtitle.setText(subtitle);
+            getContentBinding().sectionSubtitle.setVisibility(
+                    TextUtils.isEmpty(subtitle) ? View.GONE : View.VISIBLE);
         }
     }
 }

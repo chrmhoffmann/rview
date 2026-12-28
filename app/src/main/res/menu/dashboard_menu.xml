@@ -19,7 +19,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <item
         android:id="@+id/menu_dashboard"
-        android:icon="@drawable/ic_dashboard"
+        android:orderInCategory="2"
+        android:icon="@drawable/ic_view_module"
         android:title="@string/menu_dashboard"
         app:showAsAction="always"
         app:iconTint="?attr/colorControlNormal"

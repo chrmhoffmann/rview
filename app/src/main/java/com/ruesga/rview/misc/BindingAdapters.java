@@ -38,7 +38,6 @@ import java.util.Collection;
 import java.util.Map;
 
 import androidx.annotation.Keep;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.databinding.BindingAdapter;
@@ -49,8 +48,8 @@ import androidx.core.text.HtmlCompat;
 public class BindingAdapters {
 
     @BindingAdapter("toolbarScrollFlags")
-    public static void toolbarScrollFlags(Toolbar toolbar, boolean hasTabs) {
-        AppBarLayout.LayoutParams params = ((AppBarLayout.LayoutParams) toolbar.getLayoutParams());
+    public static void toolbarScrollFlags(View view, boolean hasTabs) {
+        AppBarLayout.LayoutParams params = ((AppBarLayout.LayoutParams) view.getLayoutParams());
         params.setScrollFlags(hasTabs ? AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
                 | AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS : 0);
     }

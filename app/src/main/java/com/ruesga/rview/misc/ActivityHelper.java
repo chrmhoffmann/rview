@@ -25,10 +25,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Environment;
 import android.os.Parcelable;
 import android.provider.MediaStore;
+import android.view.View;
 import android.widget.Toast;
 
 import com.ruesga.rview.ChangeDetailsActivity;
@@ -432,8 +434,18 @@ public class ActivityHelper {
         return intent;
     }
 
-    public static void openSearchActivity(Activity activity) {
+    /** The user types over the source view, or in the whole toolbar without a view */
+    public static void openSearchActivity(
+            Activity activity, @Nullable View source, boolean showOptions) {
         Intent intent = new Intent(activity, SearchActivity.class);
+        intent.putExtra(SearchActivity.EXTRA_SHOW_OPTIONS, showOptions);
+        if (source != null) {
+            int[] location = new int[2];
+            source.getLocationInWindow(location);
+            intent.putExtra(SearchActivity.EXTRA_BOUNDS, new Rect(location[0], location[1],
+                    location[0] + source.getWidth(), location[1] + source.getHeight()));
+            intent.putExtra(SearchActivity.EXTRA_WINDOW_WIDTH, source.getRootView().getWidth());
+        }
         activity.startActivity(intent);
     }
 

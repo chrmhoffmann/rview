@@ -32,6 +32,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.google.android.material.card.MaterialCardView;
 import com.ruesga.rview.R;
 
 import java.util.ArrayList;
@@ -120,6 +121,7 @@ public class SearchBarView extends FrameLayout {
         }
     }
 
+    private final MaterialCardView mCardView;
     private final ImageView mIconView;
     private final SearchEditText mTextView;
     private final ImageView mClearView;
@@ -135,10 +137,12 @@ public class SearchBarView extends FrameLayout {
     private OnBindSuggestionCallback mOnBindSuggestionCallback;
     private Runnable mOnFocusListener;
     private Runnable mOnOptionsListener;
+    private Runnable mOnBackListener;
 
     public SearchBarView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         LayoutInflater.from(context).inflate(R.layout.search_bar_view, this, true);
+        mCardView = findViewById(R.id.search_bar_card);
         mIconView = findViewById(R.id.search_bar_icon);
         mTextView = findViewById(R.id.search_bar_text);
         mClearView = findViewById(R.id.search_bar_clear);
@@ -189,7 +193,11 @@ public class SearchBarView extends FrameLayout {
         });
         mIconView.setOnClickListener(v -> {
             if (mTextView.hasFocus()) {
-                mTextView.clearFocus();
+                if (mOnBackListener != null) {
+                    mOnBackListener.run();
+                } else {
+                    mTextView.clearFocus();
+                }
             } else {
                 requestSearchFocus();
             }
@@ -224,6 +232,15 @@ public class SearchBarView extends FrameLayout {
 
     public void setOnOptionsListener(Runnable listener) {
         mOnOptionsListener = listener;
+    }
+
+    /** The back arrow, that is displayed while the user is typing */
+    public void setOnBackListener(Runnable listener) {
+        mOnBackListener = listener;
+    }
+
+    public View getOptionsView() {
+        return mOptionsView;
     }
 
     public void setCustomIcon(Drawable icon) {
@@ -280,7 +297,7 @@ public class SearchBarView extends FrameLayout {
         }
     }
 
-    private void requestSearchFocus() {
+    public void requestSearchFocus() {
         mTextView.requestFocus();
         InputMethodManager imm = getContext().getSystemService(InputMethodManager.class);
         if (imm != null) {
@@ -312,5 +329,9 @@ public class SearchBarView extends FrameLayout {
         final int visibility = hasFocus && !mSuggestions.isEmpty() ? View.VISIBLE : View.GONE;
         mDividerView.setVisibility(visibility);
         mSuggestionsView.setVisibility(visibility);
+
+        // The suggestions are displayed over the content
+        mCardView.setCardElevation(visibility == View.VISIBLE
+                ? getResources().getDimension(R.dimen.search_suggestions_elevation) : 0f);
     }
 }

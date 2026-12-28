@@ -253,6 +253,9 @@ public class MainActivity extends ChangeListBaseActivity
         }
 
         setupActivity();
+        mBinding.toolbar.setTitleTextAppearance(
+                this, R.style.TextAppearance_Rview_Toolbar_Title_Headline);
+        setupSearchBar();
         loadAccounts();
         if (savedInstanceState == null) {
             launchAddAccountIfNeeded();
@@ -271,13 +274,8 @@ public class MainActivity extends ChangeListBaseActivity
 
         mHeaderDrawerBinding.setModel(mModel);
 
-        if (getSupportActionBar() != null) {
-            if (mModel.filterName != null) {
-                getSupportActionBar().setTitle(mModel.filterName);
-                if (mModel.filterQuery != null) {
-                    getSupportActionBar().setSubtitle(mModel.filterQuery);
-                }
-            }
+        if (mModel.filterName != null) {
+            setSafeActionBarTitle(mModel.filterName, mModel.filterQuery);
         }
 
         int defaultMenu = Preferences.getAccountHomePageId(this, mAccount);
@@ -930,10 +928,7 @@ public class MainActivity extends ChangeListBaseActivity
     private void openFragment(int id, CharSequence title, String filter, Fragment fragment) {
         // Setup the title and tabs
         invalidateTabs();
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(title);
-            getSupportActionBar().setSubtitle(filter);
-        }
+        setSafeActionBarTitle(title, filter);
 
         // Open the filter fragment
         mModel.selectedChangeId = INVALID_ITEM;

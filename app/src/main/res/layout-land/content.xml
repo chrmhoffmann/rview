@@ -49,6 +49,21 @@
                     android:layout_height="?attr/actionBarSize"
                     android:minHeight="?attr/actionBarSize">
 
+                    <!-- There is no room for the pill, so it grows from here to type -->
+                    <TextView
+                        style="@style/Widget.Rview.SearchPill"
+                        android:id="@+id/search_button"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="center_vertical|end"
+                        android:layout_marginEnd="8dp"
+                        android:contentDescription="@string/search_pill_hint"
+                        android:onClick="@{handlers::onSearchPressed}"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="@null"
+                        android:visibility="@{model.hasSearchBar ? View.VISIBLE : View.GONE}" />
+
                     <FrameLayout
                         android:layout_width="wrap_content"
                         android:layout_height="?attr/actionBarSize"

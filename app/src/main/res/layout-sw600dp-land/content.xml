@@ -49,6 +49,16 @@
                     android:layout_height="?attr/actionBarSize"
                     android:minHeight="?attr/actionBarSize">
 
+                    <include
+                        android:id="@+id/search_pill"
+                        layout="@layout/search_pill"
+                        android:layout_width="320dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="center_vertical|end"
+                        android:layout_marginEnd="8dp"
+                        android:visibility="@{model.hasSearchBar ? View.VISIBLE : View.GONE}"
+                        app:handlers="@{handlers}" />
+
                     <FrameLayout
                         android:layout_width="wrap_content"
                         android:layout_height="?attr/actionBarSize"
