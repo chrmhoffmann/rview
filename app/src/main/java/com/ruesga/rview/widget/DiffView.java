@@ -572,7 +572,8 @@ public class DiffView extends FrameLayout {
                 TextPaint paint = new TextPaint();
                 paint.setTextSize(res.getDimension(R.dimen.diff_line_text_size) * mTextSizeFactor);
                 paint.setTypeface(TypefaceCache.getTypeface(getContext(), TypefaceCache.TF_MONOSPACE));
-                float padding = res.getDimension(R.dimen.diff_line_text_padding);
+                // The views round the paddings to whole pixels
+                float padding = res.getDimensionPixelSize(R.dimen.diff_line_text_padding);
                 float margin = res.getDimension(R.dimen.diff_line_separator_width) * 2;
                 float blameWidth = res.getDimension(R.dimen.diff_line_blame_width);
                 mDiffViewMeasurement.clear();
@@ -592,7 +593,8 @@ public class DiffView extends FrameLayout {
                 float blame = (mShowBlameA ? blameWidth : 0) + (mShowBlameB ? blameWidth : 0);
 
                 // Adjust padding
-                mDiffViewMeasurement.lineNumWidth += (padding * 2f);
+                mDiffViewMeasurement.lineNumWidth =
+                        (float) Math.ceil(mDiffViewMeasurement.lineNumWidth) + (padding * 2f);
                 float diffIndicatorWidth = mMode == UNIFIED_MODE
                         ? res.getDimension(R.dimen.diff_line_indicator_width) : 0;
                 float separatorWidth = (mMode == UNIFIED_MODE ? 2 : 3) *
