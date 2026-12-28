@@ -32,11 +32,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:maxWidth="@dimen/wizard_max_content_width"
-            android:layout_marginLeft="48dp"
-            android:layout_marginStart="48dp"
-            android:layout_marginRight="48dp"
-            android:layout_marginEnd="48dp"
-            android:paddingTop="32dp"
+            android:layout_marginStart="@dimen/wizard_horizontal_margin"
+            android:layout_marginEnd="@dimen/wizard_horizontal_margin"
+            android:paddingTop="16dp"
             android:paddingBottom="16dp">
 
             <LinearLayout
@@ -49,13 +47,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@{model.message}"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
                     android:textColor="?attr/colorOnSurfaceVariant"/>
                 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="32dp"
+                    android:layout_marginTop="24dp"
                     android:orientation="vertical">
 
                     <LinearLayout
@@ -63,15 +61,18 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:paddingTop="8dp"
-                        android:paddingBottom="8dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:minHeight="64dp"
+                        android:gravity="center_vertical"
+                        android:paddingStart="20dp"
+                        android:paddingEnd="16dp"
+                        android:background="@drawable/bg_wizard_group"
+                        android:foreground="?attr/selectableItemBackground"
                         android:onClick="@{handlers::onClickPressed}">
                         <com.ruesga.rview.widget.SelectableCompatTextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
                             android:textColor="?attr/colorOnSurfaceVariant"
                             android:text="@string/account_wizard_account_page_authenticated_access"/>
 
@@ -83,17 +84,21 @@
                     </LinearLayout>
 
                     <Button
+                        style="@style/Widget.Wizard.Button.Tonal"
                         android:id="@+id/account_browser_login"
+                        app:icon="@drawable/ic_open_in_new"
+                        app:iconGravity="textStart"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:layout_marginBottom="8dp"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="16dp"
                         android:text="@string/account_wizard_account_page_browser_login"
                         android:enabled="@{!model.signingIn}"
                         android:onClick="@{handlers::onBrowserLoginPressed}"
                         android:visibility="@{model.authenticatedAccess &amp;&amp; model.browserSupported &amp;&amp; !model.hasSession() ? View.VISIBLE : View.GONE}"/>
 
                     <com.google.android.material.loadingindicator.LoadingIndicator
+                        style="@style/Widget.Material3.LoadingIndicator.Contained"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_horizontal"
@@ -104,8 +109,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
                         android:textColor="?attr/colorOnSurfaceVariant"
+                        android:padding="20dp"
+                        android:background="@drawable/bg_wizard_group"
                         android:text="@{model.sessionMessage}"
                         android:visibility="@{model.authenticatedAccess &amp;&amp; model.hasSession() ? View.VISIBLE : View.GONE}"/>
 
@@ -124,7 +131,7 @@
                         android:id="@+id/account_authentication_hint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:visibility="@{model.authenticatedAccess &amp;&amp; !model.hasSession() ? View.VISIBLE : View.GONE}"
                         android:text="@string/account_wizard_account_page_authenticated_access_hint"/>
                 </LinearLayout>

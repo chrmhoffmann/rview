@@ -44,6 +44,11 @@ public class PredefinedRepositoriesChooserFragment extends ListChooserFragment {
         return R.string.account_wizard_repositories_chooser_title;
     }
 
+    @Override
+    public int getIcon() {
+        return R.drawable.ic_search;
+    }
+
     @NonNull
     public Observable<List<ItemModel>> getDataProducer() {
         return SafeObservable.fromNullCallable(this::getRepositoriesAsModel);

@@ -20,13 +20,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.Spannable;
-import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.style.ClickableSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.SoundEffectConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -61,7 +57,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.databinding.DataBindingUtil;
 import androidx.core.content.IntentCompat;
-import me.saket.bettermovementmethod.BetterLinkMovementMethod;
 
 import static com.ruesga.rview.misc.ExceptionHelper.isException;
 import static com.ruesga.rview.misc.ExceptionHelper.isSSLException;
@@ -136,7 +131,7 @@ public class RepositoryPageFragment extends WizardPageFragment {
                 new NonEmptyTextValidator(context));
         setValidatorsForView(mBinding.repositoryUrlEdit, new TextInputValidatorObserver(this),
                 new NonEmptyTextValidator(context), new RepositoryUrlValidator(context));
-        bindPredefinedRepositoriesLink();
+        mBinding.repositoryPredefined.setOnClickListener(v -> performOpenPredefinedRepositories());
         mBinding.setModel(mModel);
         mBinding.repositoryUrlEdit.addTextChangedListener(new TextChangedWatcher() {
             @Override
@@ -197,6 +192,11 @@ public class RepositoryPageFragment extends WizardPageFragment {
     @Override
     public int getPageTitle() {
         return R.string.account_wizard_repository_page_title;
+    }
+
+    @Override
+    public int getPageIcon() {
+        return R.drawable.ic_work;
     }
 
     @Override
@@ -344,29 +344,7 @@ public class RepositoryPageFragment extends WizardPageFragment {
         }
     }
 
-    private void bindPredefinedRepositoriesLink() {
-        mBinding.repositoryPredefined.setMovementMethod(BetterLinkMovementMethod.getInstance());
-        String msg = getString(R.string.account_wizard_repository_page_message2);
-        String link = getString(R.string.account_wizard_repository_page_message2_predefined);
-        String text = String.format(Locale.getDefault(), msg, link);
-        int pos = msg.indexOf("%1$s");
-
-        // Create a clickable span
-        Spannable span = Spannable.Factory.getInstance().newSpannable(text);
-        if (pos >= 0) {
-            span.setSpan(new ClickableSpan() {
-                @Override
-                public void onClick(@NonNull View v) {
-                    // Click on span doesn't provide sound feedback it the text view doesn't
-                    // handle a click event. Just perform a click effect.
-                    v.playSoundEffect(SoundEffectConstants.CLICK);
-                    performOpenPredefinedRepositories();
-                }
-            }, pos, pos + link.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        mBinding.repositoryPredefined.setText(span);
-    }
-
+    @Override
     public void onChooserResult(int resultCode, Intent data) {
         if (resultCode == Activity.RESULT_OK && data != null) {
             Repository repository = IntentCompat.getParcelableExtra(data,

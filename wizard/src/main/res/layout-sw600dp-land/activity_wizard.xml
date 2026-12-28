@@ -25,108 +25,36 @@
         <variable name="handlers" type="com.ruesga.rview.wizard.WizardActivity.WorkFlowHandlers"/>
     </data>
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:baselineAligned="false"
+        android:padding="24dp"
+        android:orientation="horizontal"
+        tools:context=".WizardActivity">
 
-        <LinearLayout
-            android:id="@+id/page_header"
-            android:layout_width="match_parent"
+        <FrameLayout
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:layout_weight=".4">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight=".3"
-                android:orientation="horizontal"
-                android:background="?attr/colorSurface">
+            <include layout="@layout/activity_wizard_header"
+                android:id="@+id/page_header_layout"
+                app:workflow="@{workflow}"
+                app:handlers="@{handlers}"/>
+        </FrameLayout>
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight=".4"
-                    android:padding="24dp"
-                    android:layout_gravity="bottom"
-                    android:orientation="horizontal"
-                    tools:ignore="NestedWeights,UseCompoundDrawables">
-
-                    <TextView
-                        android:id="@+id/page_title"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:maxLines="1"
-                        android:ellipsize="end"
-                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                        android:textSize="28sp"
-                        android:text="@{workflow.title}"
-                        tools:ignore="NestedWeights"/>
-
-                    <ImageView
-                        android:id="@+id/page_options"
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
-                        android:layout_marginStart="16dp"
-                        android:layout_gravity="bottom"
-                        app:srcCompat="@drawable/ic_more_vertical"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:visibility="@{!workflow.isInProgress &amp;&amp; workflow.hasPageOptionsMenu ? View.VISIBLE : View.GONE}"
-                        android:onClick="@{handlers::onPageOptionsMenuPressed}"
-                        android:contentDescription="@null"
-                        app:tint="?attr/colorOnSurfaceVariant"/>
-                </LinearLayout>
-
-                <androidx.legacy.widget.Space
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight=".6"
-                    android:layout_marginEnd="96dp"/>
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight=".7"
-                android:background="?attr/colorSurface"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Wizard.Pane"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:baselineAligned="false">
+            android:layout_weight=".6">
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight=".2"/>
+            <include layout="@layout/activity_wizard_content"
+                android:id="@+id/page_content_layout"
+                app:workflow="@{workflow}"
+                app:handlers="@{handlers}"/>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight=".8"
-                android:orientation="horizontal">
-
-                <androidx.legacy.widget.Space
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight=".4"
-                    tools:ignore="NestedWeights"/>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight=".6"
-                    android:layout_marginEnd="96dp">
-
-                    <include layout="@layout/activity_wizard_content"
-                             android:id="@+id/page_content_layout"
-                             app:workflow="@{workflow}"
-                             app:handlers="@{handlers}"/>
-
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-        </LinearLayout>
-    </FrameLayout>
 </layout>

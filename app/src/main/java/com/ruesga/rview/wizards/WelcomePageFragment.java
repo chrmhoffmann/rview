@@ -25,6 +25,11 @@ public class WelcomePageFragment extends WizardPageFragment {
     }
 
     @Override
+    public int getPageIcon() {
+        return R.drawable.ic_gerrit;
+    }
+
+    @Override
     public int getPageLayout() {
         return R.layout.wizard_welcome_page_fragment;
     }

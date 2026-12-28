@@ -28,17 +28,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:maxWidth="@dimen/wizard_max_content_width"
-            android:layout_marginLeft="48dp"
-            android:layout_marginStart="48dp"
-            android:layout_marginRight="48dp"
-            android:layout_marginEnd="48dp"
-            android:paddingTop="32dp"
+            android:layout_marginStart="@dimen/wizard_horizontal_margin"
+            android:layout_marginEnd="@dimen/wizard_horizontal_margin"
+            android:paddingTop="16dp"
             android:paddingBottom="16dp">
             <com.ruesga.rview.widget.SelectableCompatTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@{model.message}"
-                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textColor="?attr/colorOnSurfaceVariant"/>
         </com.ruesga.rview.widget.FixedSizeLayout>
     </ScrollView>

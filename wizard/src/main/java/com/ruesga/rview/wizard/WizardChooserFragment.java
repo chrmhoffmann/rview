@@ -18,6 +18,7 @@ package com.ruesga.rview.wizard;
 import android.app.Activity;
 import android.content.Intent;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 
@@ -35,6 +36,11 @@ public abstract class WizardChooserFragment extends Fragment {
     private int mParentPage;
 
     public abstract @StringRes int getTitle();
+
+    /** The icon of the header of the chooser */
+    public @DrawableRes int getIcon() {
+        return 0;
+    }
 
     public abstract Intent getResult();
 

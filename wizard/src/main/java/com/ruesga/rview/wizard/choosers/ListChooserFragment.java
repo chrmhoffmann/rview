@@ -17,6 +17,13 @@ package com.ruesga.rview.wizard.choosers;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import java.util.Locale;
+import com.google.android.material.shape.ShapeAppearanceModel;
+import com.google.android.material.shape.MaterialShapes;
+import com.google.android.material.color.MaterialColors;
+import android.text.TextUtils;
+import android.graphics.drawable.ShapeDrawable;
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -75,6 +82,10 @@ public abstract class ListChooserFragment extends WizardChooserFragment {
         public ListChooserItemViewHolder(ListChooserItemBinding binding) {
             super(binding.getRoot());
             mBinding = binding;
+            ShapeDrawable shape = MaterialShapes.createShapeDrawable(MaterialShapes.COOKIE_9);
+            shape.getPaint().setColor(MaterialColors.getColor(binding.initial,
+                    com.google.android.material.R.attr.colorSecondaryContainer));
+            binding.initial.setBackground(shape);
             binding.executePendingBindings();
         }
     }
@@ -153,6 +164,22 @@ public abstract class ListChooserFragment extends WizardChooserFragment {
             holder.mBinding.item.setTag(item);
             holder.mBinding.setHandlers(mHandlers);
             holder.mBinding.setModel(item);
+            holder.mBinding.initial.setText(TextUtils.isEmpty(item.title) ? null
+                    : item.title.substring(0, item.title.offsetByCodePoints(0, 1))
+                            .toUpperCase(Locale.getDefault()));
+
+            // The items are the segments of a group, so only its edges are fully rounded
+            Resources res = holder.itemView.getResources();
+            float outer = res.getDimension(R.dimen.chooser_group_corner);
+            float inner = res.getDimension(R.dimen.chooser_item_corner);
+            float top = position == 0 ? outer : inner;
+            float bottom = position == getItemCount() - 1 ? outer : inner;
+            holder.mBinding.item.setShapeAppearanceModel(ShapeAppearanceModel.builder()
+                    .setTopLeftCornerSize(top)
+                    .setTopRightCornerSize(top)
+                    .setBottomLeftCornerSize(bottom)
+                    .setBottomRightCornerSize(bottom)
+                    .build());
         }
 
         @Override

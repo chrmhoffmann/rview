@@ -14,8 +14,12 @@
      See the License for the specific language governing permissions and
      limitations under the License.
  -->
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <dimen name="wizard_min_actionbar_size">64dp</dimen>
-    <dimen name="wizard_max_actionbar_size">240dp</dimen>
-    <dimen name="wizard_actionbar_size">@dimen/wizard_min_actionbar_size</dimen>
+<resources>
+    <dimen name="wizard_horizontal_margin">24dp</dimen>
+    <dimen name="wizard_min_hero_size">64dp</dimen>
+    <dimen name="wizard_max_hero_size">176dp</dimen>
+    <dimen name="wizard_step_size">8dp</dimen>
+    <dimen name="wizard_current_step_width">32dp</dimen>
+    <dimen name="chooser_group_corner">24dp</dimen>
+    <dimen name="chooser_item_corner">4dp</dimen>
 </resources>

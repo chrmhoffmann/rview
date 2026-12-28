@@ -446,12 +446,13 @@ public class AccountPageFragment extends WizardPageFragment {
     }
 
     @Override
-    public int getPageLayout() {
-        return R.layout.wizard_account_page_fragment;
+    public int getPageIcon() {
+        return R.drawable.ic_person;
     }
 
-    public boolean canRequireKeyboard() {
-        return !mModel.singlePage;
+    @Override
+    public int getPageLayout() {
+        return R.layout.wizard_account_page_fragment;
     }
 
     @Override

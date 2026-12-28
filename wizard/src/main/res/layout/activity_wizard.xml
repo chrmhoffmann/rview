@@ -31,41 +31,10 @@
         android:orientation="vertical"
         tools:context=".WizardActivity">
 
-        <LinearLayout
-            android:id="@+id/page_header"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/wizard_actionbar_size"
-            android:background="?attr/colorSurface"
-            android:gravity="bottom"
-            android:orientation="horizontal"
-            tools:ignore="UnusedAttribute">
-
-            <TextView
-                android:id="@+id/page_title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:text="@{workflow.title}"
-                android:layout_marginStart="48dp"
-                android:layout_marginEnd="8dp"
-                android:layout_marginBottom="8dp"/>
-
-            <ImageView
-                android:id="@+id/page_options"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginBottom="16dp"
-                app:srcCompat="@drawable/ic_more_vertical"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:visibility="@{!workflow.isInProgress &amp;&amp; workflow.hasPageOptionsMenu ? View.VISIBLE : View.GONE}"
-                android:onClick="@{handlers::onPageOptionsMenuPressed}"
-                android:contentDescription="@null"
-                app:tint="?attr/colorOnSurfaceVariant"/>
-        </LinearLayout>
+        <include layout="@layout/activity_wizard_header"
+            android:id="@+id/page_header_layout"
+            app:workflow="@{workflow}"
+            app:handlers="@{handlers}"/>
 
         <include layout="@layout/activity_wizard_content"
             android:id="@+id/page_content_layout"

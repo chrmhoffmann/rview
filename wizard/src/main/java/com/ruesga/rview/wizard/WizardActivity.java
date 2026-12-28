@@ -16,31 +16,41 @@
 package com.ruesga.rview.wizard;
 
 import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.ShapeDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
-import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.LinearLayout;
 
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.shape.MaterialShapes;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.transition.MaterialSharedAxis;
 import com.ruesga.rview.rx.RxLoader;
 import com.ruesga.rview.rx.RxLoaderManager;
 import com.ruesga.rview.rx.RxLoaderObserver;
 import com.ruesga.rview.rx.SafeObservable;
 import com.ruesga.rview.wizard.databinding.ActivityWizardBinding;
+import com.ruesga.rview.wizard.databinding.ActivityWizardHeaderBinding;
 
 import java.util.ArrayList;
 import java.util.concurrent.Callable;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -49,12 +59,14 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import androidx.core.util.Pair;
-import androidx.core.widget.TextViewCompat;
 import androidx.databinding.BindingAdapter;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
+import androidx.graphics.shapes.RoundedPolygon;
+import androidx.transition.ChangeBounds;
+import androidx.transition.TransitionManager;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -86,12 +98,11 @@ public abstract class WizardActivity extends AppCompatActivity {
             if (resource != 0) {
                 drawable = ContextCompat.getDrawable(ctx, resource);
             }
-            button.setCompoundDrawablesWithIntrinsicBounds(
-                    button.getId() == R.id.page_action_back ? drawable : null,
-                    null,
-                    button.getId() == R.id.page_action_forward ? drawable : null,
-                    null);
-            TextViewCompat.setCompoundDrawableTintList(button, button.getTextColors());
+            final MaterialButton materialButton = (MaterialButton) button;
+            materialButton.setIcon(drawable);
+            materialButton.setIconGravity(button.getId() == R.id.page_action_forward
+                    ? MaterialButton.ICON_GRAVITY_TEXT_END
+                    : MaterialButton.ICON_GRAVITY_TEXT_START);
         }
     }
 
@@ -119,6 +130,10 @@ public abstract class WizardActivity extends AppCompatActivity {
     private static final String STATE_CURRENT_CHOOSER = "current_chooser";
     private static final String STATE_IS_IN_PROGRESS = "is_in_progress";
 
+    private static final RoundedPolygon[] PAGE_SHAPES = {
+            MaterialShapes.COOKIE_9, MaterialShapes.CLOVER_4,
+            MaterialShapes.COOKIE_7, MaterialShapes.SUNNY};
+
     private final ArrayList<WizardPageFragment> mPages = new ArrayList<>();
     private boolean mArePagesConfigured;
     private boolean mIsActivityConfigured;
@@ -129,14 +144,16 @@ public abstract class WizardActivity extends AppCompatActivity {
     private WizardPageFragment mCurrentPageFragment;
     private String mCurrentChooserFragmentTag;
     private int mCurrentPage = 0;
+    private int mShownPage = 0;
     private boolean mHasStateSaved;
     private boolean mHasStateRestored;
 
     private Animator mHeaderAnimator;
     private boolean mIsHeaderAnimatorRunning;
 
-    private int mMinHeaderHeight;
-    private int mMaxHeaderHeight;
+    private int mMinHeroSize;
+    private int mMaxHeroSize;
+    private boolean mIsHeroSupported;
     private boolean mIsExtendedHeaderLayoutSupported;
 
     private final Bundle mData = new Bundle();
@@ -185,20 +202,17 @@ public abstract class WizardActivity extends AppCompatActivity {
 
         // Configure the view
         final Resources res = getResources();
-        mMinHeaderHeight = (int) res.getDimension(R.dimen.wizard_min_actionbar_size);
-        mMaxHeaderHeight = (int) res.getDimension(R.dimen.wizard_max_actionbar_size);
+        mMinHeroSize = res.getDimensionPixelSize(R.dimen.wizard_min_hero_size);
+        mMaxHeroSize = res.getDimensionPixelSize(R.dimen.wizard_max_hero_size);
 
         // Bind the views
         boolean isTablet = res.getBoolean(R.bool.config_isTablet);
         mIsExtendedHeaderLayoutSupported = !isTablet &&
                 res.getConfiguration().orientation == ORIENTATION_PORTRAIT;
+        // There isn't enough height for it in the landscape phones
+        mIsHeroSupported = isTablet || mIsExtendedHeaderLayoutSupported;
         mBinding = DataBindingUtil.setContentView(this, R.layout.activity_wizard);
         mBinding.setHandlers(new WorkFlowHandlers(this));
-        if (mIsExtendedHeaderLayoutSupported) {
-            mBinding.pageHeader.getLayoutParams().height =
-                    mIsExtendedHeaderLayoutSupported && mPages.get(mCurrentPage).hasExtendedHeader()
-                            ? mMaxHeaderHeight : mMinHeaderHeight;
-        }
 
         // Prepared the back and forward loaders
         mLoaders = new Pair[mPages.size()];
@@ -333,6 +347,10 @@ public abstract class WizardActivity extends AppCompatActivity {
     }
 
     public void onValidationChanged(WizardPageFragment page) {
+        if (page != mCurrentPageFragment) {
+            // The page is still leaving the screen
+            return;
+        }
         mWorkflow.isBackEnabled = page.canPerformBackAction();
         mWorkflow.isForwardEnabled = page.canPerformForwardAction();
         mBinding.setWorkflow(mWorkflow);
@@ -355,21 +373,16 @@ public abstract class WizardActivity extends AppCompatActivity {
 
         // Navigate to chooser
         mCurrentChooserFragmentTag = chooser.getClass().getSimpleName();
+        setTransitions(mCurrentPageFragment, chooser, true);
         FragmentTransaction transaction = mFragmentManager.beginTransaction()
                 .setReorderingAllowed(false);
         if (mCurrentPageFragment != null) {
             transaction.remove(mCurrentPageFragment);
         }
         transaction.replace(R.id.page_content, chooser, mCurrentChooserFragmentTag);
-        transaction.setCustomAnimations(android.R.anim.fade_out, android.R.anim.fade_in);
         transaction.commit();
 
-        // Animate the header if needed
-        if (mIsExtendedHeaderLayoutSupported) {
-            mHeaderAnimator = createHeaderAnimation(
-                    mBinding.pageHeader.getLayoutParams().height, mMinHeaderHeight);
-            mHeaderAnimator.start();
-        }
+        updateHeader(chooser.getIcon(), MaterialShapes.COOKIE_6, false, chooser.getParentPage());
 
         // Bind the workflow
         bindChooserWorkflow(chooser);
@@ -418,7 +431,10 @@ public abstract class WizardActivity extends AppCompatActivity {
             closeKeyboardIfNeeded();
         }
 
-        // Navigate to page
+        // Navigate to page. The choosers go back to the page that opened them
+        setTransitions(oldFragment, mCurrentPageFragment,
+                !(oldFragment instanceof WizardChooserFragment) && page >= mShownPage);
+        mShownPage = page;
         FragmentTransaction transaction = mFragmentManager.beginTransaction()
                 .setReorderingAllowed(false);
         if (oldFragment != null) {
@@ -426,17 +442,10 @@ public abstract class WizardActivity extends AppCompatActivity {
         }
         transaction.replace(R.id.page_content, mCurrentPageFragment,
                 mCurrentPageFragment.getClass().getSimpleName());
-        transaction.setCustomAnimations(android.R.anim.fade_out, android.R.anim.fade_in);
         transaction.commit();
 
-        // Animate the header if needed
-        if (mIsExtendedHeaderLayoutSupported) {
-            int nextHeaderHeight = mCurrentPageFragment.hasExtendedHeader()
-                    ? mMaxHeaderHeight : mMinHeaderHeight;
-            int currentHeaderHeight = mBinding.pageHeader.getLayoutParams().height;
-            mHeaderAnimator = createHeaderAnimation(currentHeaderHeight, nextHeaderHeight);
-            mHeaderAnimator.start();
-        }
+        updateHeader(mCurrentPageFragment.getPageIcon(), PAGE_SHAPES[page % PAGE_SHAPES.length],
+                mCurrentPageFragment.hasExtendedHeader(), page);
 
         // Configure the workflow
         bindPageWorkflow(mCurrentPageFragment);
@@ -495,42 +504,112 @@ public abstract class WizardActivity extends AppCompatActivity {
         }
     }
 
+    /** Shows the icon and the step of a page (or of its chooser) */
+    private void updateHeader(@DrawableRes int icon, RoundedPolygon shape,
+            boolean extended, int page) {
+        final ActivityWizardHeaderBinding header = mBinding.pageHeaderLayout;
+        header.pageHero.setVisibility(
+                icon == 0 || !mIsHeroSupported ? View.GONE : View.VISIBLE);
+        if (icon != 0) {
+            final ShapeDrawable background = MaterialShapes.createShapeDrawable(shape);
+            background.getPaint().setColor(MaterialColors.getColor(header.pageHeroShape,
+                    com.google.android.material.R.attr.colorPrimaryContainer));
+            header.pageHeroShape.setBackground(background);
+            header.pageHeroIcon.setImageResource(icon);
+        }
+        updateSteps(page);
+
+        final int size = mIsExtendedHeaderLayoutSupported && extended
+                ? mMaxHeroSize : mMinHeroSize;
+        if (!mIsActivityConfigured) {
+            // Nothing to animate from
+            setHeroSize(size);
+        } else if (mIsExtendedHeaderLayoutSupported) {
+            mHeaderAnimator = createHeaderAnimation(
+                    header.pageHero.getLayoutParams().height, size);
+            mHeaderAnimator.start();
+        }
+    }
+
+    private void setHeroSize(int size) {
+        final ActivityWizardHeaderBinding header = mBinding.pageHeaderLayout;
+        header.pageHero.getLayoutParams().width = size;
+        header.pageHero.getLayoutParams().height = size;
+        final int padding = Math.round(size * .27f);
+        header.pageHeroIcon.setPadding(padding, padding, padding, padding);
+        header.pageHero.requestLayout();
+    }
+
+    private void updateSteps(int page) {
+        final LinearLayout steps = mBinding.pageHeaderLayout.pageSteps;
+        final int count = mPages.size();
+        if (count < 2) {
+            steps.setVisibility(View.INVISIBLE);
+            return;
+        }
+
+        final int size = getResources().getDimensionPixelSize(R.dimen.wizard_step_size);
+        final int currentWidth = getResources().getDimensionPixelSize(
+                R.dimen.wizard_current_step_width);
+        final int done = MaterialColors.getColor(steps, androidx.appcompat.R.attr.colorPrimary);
+        final int pending = MaterialColors.getColor(
+                steps, com.google.android.material.R.attr.colorSurfaceContainerHighest);
+        if (steps.getChildCount() == 0) {
+            for (int i = 0; i < count; i++) {
+                final GradientDrawable dot = new GradientDrawable();
+                dot.setCornerRadius(size / 2f);
+                final View step = new View(this);
+                step.setBackground(dot);
+                final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+                params.setMarginEnd(size);
+                steps.addView(step, params);
+            }
+        } else {
+            TransitionManager.beginDelayedTransition(steps, new ChangeBounds());
+        }
+        for (int i = 0; i < count; i++) {
+            final View step = steps.getChildAt(i);
+            ((GradientDrawable) step.getBackground()).setColor(i <= page ? done : pending);
+            step.getLayoutParams().width = i == page ? currentWidth : size;
+            step.requestLayout();
+        }
+        steps.setContentDescription(getString(R.string.wizard_step, page + 1, count));
+    }
+
     private Animator createHeaderAnimation(int from, int to) {
-        final ValueAnimator animator = ValueAnimator.ofInt(from, to);
-        animator.setInterpolator(new AccelerateDecelerateInterpolator());
-        animator.setDuration(250L);
+        final View shape = mBinding.pageHeaderLayout.pageHeroShape;
+        final ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setInterpolator(new OvershootInterpolator(1.2f));
+        animator.setDuration(400L);
         animator.addUpdateListener(animation -> {
-            final View v = mBinding.pageHeader;
-            v.getLayoutParams().height = (Integer) animation.getAnimatedValue();
-            v.requestLayout();
+            final float value = (Float) animation.getAnimatedValue();
+            setHeroSize(Math.round(from + (to - from) * value));
+            shape.setRotation(90f * (value - 1f));
         });
-        animator.addListener(new Animator.AnimatorListener() {
+        animator.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationStart(Animator animator) {
-                mWorkflow.isBackEnabled = false;
-                mWorkflow.isForwardEnabled = false;
-                mBinding.setWorkflow(mWorkflow);
                 mIsHeaderAnimatorRunning = true;
             }
 
             @Override
             public void onAnimationEnd(Animator animator) {
+                mIsHeaderAnimatorRunning = false;
                 if (mCurrentPageFragment != null) {
                     onValidationChanged(mCurrentPageFragment);
                 }
-                mBinding.setWorkflow(mWorkflow);
-                mIsHeaderAnimatorRunning = false;
-            }
-
-            @Override
-            public void onAnimationCancel(Animator animator) {
-            }
-
-            @Override
-            public void onAnimationRepeat(Animator animator) {
             }
         });
         return animator;
+    }
+
+    /** Slides the pages in the direction of the navigation */
+    private void setTransitions(@Nullable Fragment from, Fragment to, boolean forward) {
+        if (from != null) {
+            from.setExitTransition(new MaterialSharedAxis(MaterialSharedAxis.X, forward));
+        }
+        to.setEnterTransition(mIsActivityConfigured
+                ? new MaterialSharedAxis(MaterialSharedAxis.X, forward) : null);
     }
 
     public void closeKeyboardIfNeeded() {
@@ -539,10 +618,18 @@ public abstract class WizardActivity extends AppCompatActivity {
             InputMethodManager inputMethodManager =
                     (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
             inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
+
+            // Otherwise the keyboard remains attached to a field that is leaving the screen, and
+            // consumes the back events
+            mBinding.pageContentLayout.pageContentRootView.requestFocus();
         }
     }
 
     private void performActionPressed(View v) {
+        if (mIsHeaderAnimatorRunning) {
+            return;
+        }
+
         final boolean forward = v.getId() == R.id.page_action_forward;
         final boolean cancel = v.getId() == R.id.page_action_cancel;
 

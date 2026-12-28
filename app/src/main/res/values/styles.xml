@@ -192,8 +192,7 @@
         <item name="preferenceTheme">@style/AppThemePreferences</item>
     </style>
 
-    <style name="AppTheme.WizardErrorTextAppearance" parent="@android:style/TextAppearance">
-        <item name="android:textSize">10sp</item>
+    <style name="AppTheme.WizardErrorTextAppearance" parent="TextAppearance.Material3.BodySmall">
         <item name="android:textColor">?attr/colorError</item>
     </style>
 

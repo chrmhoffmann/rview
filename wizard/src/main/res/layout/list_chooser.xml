@@ -33,51 +33,50 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="48dp"
-            android:paddingEnd="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
+            android:layout_height="56dp"
+            android:layout_marginStart="@dimen/wizard_horizontal_margin"
+            android:layout_marginEnd="@dimen/wizard_horizontal_margin"
+            android:layout_marginBottom="16dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="4dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
+            android:background="@drawable/bg_wizard_search"
             android:visibility="@{model.hasFilter ? View.VISIBLE : View.GONE}">
 
             <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_gravity="center"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 app:srcCompat="@drawable/ic_filter"
-                app:wizardBindImageTintAttr="@{android.R.attr.textColorSecondary}"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                app:tint="?attr/colorOnSurfaceVariant"
                 tools:ignore="ContentDescription" />
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/search"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="16dp"
                 android:layout_marginEnd="8dp"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnSurface"
                 android:background="@null"
                 android:hint="@string/chooser_hint"
-                android:textSize="14sp"
+                android:inputType="textNoSuggestions"
                 android:maxLines="1"
                 android:selectAllOnFocus="true"
                 android:text="@{model.filter}">
                 <requestFocus />
             </com.google.android.material.textfield.TextInputEditText>
 
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                app:srcCompat="@drawable/ic_close"
-                app:wizardBindImageTintAttr="@{android.R.attr.textColorSecondary}"
-                android:background="?attr/selectableItemBackgroundBorderless"
+            <Button
+                style="@style/Widget.Material3Expressive.Button.IconButton.Standard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/ic_close"
                 app:wizardBindEmpty="@{model.filter}"
                 android:onClick="@{handlers::onClearFilter}"
-                tools:ignore="ContentDescription"/>
+                android:contentDescription="@string/chooser_clear"/>
         </LinearLayout>
 
         <FrameLayout
@@ -87,6 +86,10 @@
                 android:id="@+id/list"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:paddingStart="@dimen/wizard_horizontal_margin"
+                android:paddingEnd="@dimen/wizard_horizontal_margin"
+                android:paddingBottom="8dp"
+                android:clipToPadding="false"
                 android:scrollbars="vertical"
                 android:visibility="@{model.hasData ? View.VISIBLE : View.GONE}">
             </androidx.recyclerview.widget.RecyclerView>
@@ -96,8 +99,8 @@
                 android:layout_marginTop="20dp"
                 android:gravity="center_horizontal"
                 android:visibility="@{!model.hasData ? View.VISIBLE : View.GONE}"
-                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:text="@string/chooser_no_data"/>
         </FrameLayout>
     </LinearLayout>

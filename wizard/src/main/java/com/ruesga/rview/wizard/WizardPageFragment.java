@@ -85,6 +85,11 @@ public abstract class WizardPageFragment extends Fragment {
 
     public abstract @LayoutRes int getPageLayout();
 
+    /** The icon of the header of the page */
+    public @DrawableRes int getPageIcon() {
+        return 0;
+    }
+
     public boolean canRequireKeyboard() {
         return false;
     }

@@ -31,6 +31,8 @@
         android:orientation="vertical">
         <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:id="@+id/page_content_root_view"
+            android:focusableInTouchMode="true"
+            android:descendantFocusability="beforeDescendants"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1">
@@ -52,60 +54,59 @@
             android:id="@+id/page_progress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/wizard_horizontal_margin"
+            android:layout_marginEnd="@dimen/wizard_horizontal_margin"
             android:indeterminate="true"
             android:visibility="@{workflow.isInProgress ? View.VISIBLE : View.INVISIBLE}"/>
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:layout_gravity="bottom"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:paddingStart="@dimen/wizard_horizontal_margin"
+            android:paddingEnd="@dimen/wizard_horizontal_margin"
+            android:paddingTop="12dp"
+            android:paddingBottom="16dp">
 
             <Button
-                style="?attr/borderlessButtonStyle"
+                style="@style/Widget.Wizard.Button.Tonal"
                 android:id="@+id/page_action_back"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginEnd="8dp"
                 android:maxLines="1"
                 android:text="@{workflow.backLabel}"
                 app:srcDrawable="@{workflow.backDrawable}"
                 android:visibility="@{workflow.hasBack ? View.VISIBLE : View.GONE}"
                 android:enabled="@{!workflow.isInProgress &amp;&amp; workflow.isBackEnabled}"
-                android:onClick="@{handlers::onActionPressed}"
-                tools:ignore="RtlSymmetry"/>
-
-            <androidx.legacy.widget.Space
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"/>
+                android:onClick="@{handlers::onActionPressed}"/>
 
             <Button
-                style="?attr/borderlessButtonStyle"
+                style="@style/Widget.Wizard.Button.Tonal"
                 android:id="@+id/page_action_cancel"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="16dp"
+                android:layout_weight="1"
                 android:maxLines="1"
                 android:text="@android:string/cancel"
                 android:visibility="@{workflow.hasCancel ? View.VISIBLE : View.GONE}"
                 android:enabled="@{!workflow.isInProgress}"
                 android:onClick="@{handlers::onActionPressed}"
-                tools:ignore="ButtonOrder,RtlSymmetry"/>
+                tools:ignore="ButtonOrder"/>
 
             <Button
+                style="@style/Widget.Wizard.Button"
                 android:id="@+id/page_action_forward"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="16dp"
+                android:layout_weight="1"
                 android:maxLines="1"
                 android:text="@{workflow.forwardLabel}"
                 app:srcDrawable="@{workflow.forwardDrawable}"
                 android:visibility="@{workflow.hasForward ? View.VISIBLE : View.GONE}"
                 android:enabled="@{!workflow.isInProgress &amp;&amp; workflow.isForwardEnabled}"
-                android:onClick="@{handlers::onActionPressed}"
-                tools:ignore="RtlSymmetry"/>
+                android:onClick="@{handlers::onActionPressed}"/>
         </LinearLayout>
     </LinearLayout>
 </layout>

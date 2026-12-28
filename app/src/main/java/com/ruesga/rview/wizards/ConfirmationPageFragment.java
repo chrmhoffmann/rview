@@ -79,6 +79,11 @@ public class ConfirmationPageFragment extends WizardPageFragment {
     }
 
     @Override
+    public int getPageIcon() {
+        return R.drawable.ic_done;
+    }
+
+    @Override
     public int getPageLayout() {
         return R.layout.wizard_confirmation_page_fragment;
     }
