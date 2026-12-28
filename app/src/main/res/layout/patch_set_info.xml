@@ -51,6 +51,7 @@
             android:paddingRight="16dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
+            android:paddingTop="8dp"
             android:orientation="vertical">
 
             <LinearLayout
@@ -66,139 +67,86 @@
                     style="@style/HeaderLabel"
                     android:text="@string/change_details_header_patchset_details" />
 
-                <LinearLayout
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.Rview.Button.Tonal.Dropdown"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:padding="3dp"
                     android:onClick="@{handlers::onPatchSetPressed}"
-                    android:background="?attr/selectableItemBackgroundBorderless">
-                    <com.ruesga.rview.widget.StyleableTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:text="@{patchset}"
-                        android:gravity="center"
-                        android:textSize="12sp"/>
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:srcCompat="@drawable/ic_arrow_drop_down"
-                        tools:ignore="ContentDescription" />
-                </LinearLayout>
+                    android:text="@{patchset}"/>
             </LinearLayout>
 
             <com.ruesga.rview.widget.StyleableTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@{model.commit.subject}"
-                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                android:layout_marginTop="8dp"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?android:attr/textColorPrimary"
                 android:textIsSelectable="true"
-                app:highlightUnreviewed="@{change.reviewed}"
-                android:textSize="16sp" />
+                app:highlightUnreviewedSubject="@{change.reviewed}"
+                android:textSize="18sp" />
 
-            <com.ruesga.rview.widget.ExpandableViewLayout
-                android:id="@+id/commitMessage"
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:scrollbars="none"
-                app:expanded="false"
-                app:maxHeight="240dp">
-                <com.ruesga.rview.widget.RegExLinkifyTextView
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="8dp"
+                android:padding="12dp"
+                android:background="@drawable/bg_container">
+                <com.ruesga.rview.widget.ExpandableViewLayout
+                    android:id="@+id/commitMessage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:commitMessage="@{model.commit}"
-                    app:regexpLinkify="@{config}"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textIsSelectable="true"
-                    android:textSize="12sp" />
+                    android:scrollbars="none"
+                    app:expanded="false"
+                    app:maxHeight="240dp">
+                    <com.ruesga.rview.widget.RegExLinkifyTextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:commitMessage="@{model.commit}"
+                        app:regexpLinkify="@{config}"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textIsSelectable="true"
+                        android:textSize="14sp" />
 
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="16dp"
-                    android:background="@drawable/bg_expandable_edge_shadow"
-                    android:layout_gravity="bottom">
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_gravity="center_horizontal|bottom"
-                        app:srcCompat="@drawable/ic_chevron_down"
-                        tools:ignore="ContentDescription"/>
-                </FrameLayout>
-            </com.ruesga.rview.widget.ExpandableViewLayout>
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="16dp"
+                        android:background="@drawable/bg_expandable_edge_shadow"
+                        android:layout_gravity="bottom">
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center_horizontal|bottom"
+                            app:srcCompat="@drawable/ic_chevron_down"
+                            tools:ignore="ContentDescription"/>
+                    </FrameLayout>
+                </com.ruesga.rview.widget.ExpandableViewLayout>
+            </FrameLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="?android:attr/listDivider" />
-
+            <include layout="@layout/person_item"
+                app:person="@{model.commit.author}"
+                app:change="@{change}"
+                app:role="@{@string/change_details_author}"/>
+            <include layout="@layout/person_item"
+                app:person="@{model.commit.committer}"
+                app:change="@{change}"
+                app:role="@{@string/change_details_committer}"/>
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
-                android:orientation="horizontal">
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="@dimen/label_min_width"
-                    android:layout_height="wrap_content"
-                    android:text="@string/change_details_author"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    app:committer="@{model.commit.author}"
-                    android:autoLink="email"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
-                android:orientation="horizontal">
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="@dimen/label_min_width"
-                    android:layout_height="wrap_content"
-                    android:text="@string/change_details_committer"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    app:committer="@{model.commit.committer}"
-                    android:autoLink="email"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="@dimen/label_min_width"
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_commit"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <include layout="@layout/commit_item"
                     app:revision="@{revision}"
                     app:commit="@{model.commit}"
@@ -207,16 +155,15 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="@dimen/label_min_width"
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_parents"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.ParentCommitsView
                     android:id="@+id/parent_commits"
                     android:layout_width="match_parent"
@@ -225,29 +172,49 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="@dimen/label_min_width"
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_change_id"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
-                <com.ruesga.rview.widget.StyleableTextView
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    android:text="@{changeId}"
-                    android:singleLine="true"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:textIsSelectable="true"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp"
-                    tools:ignore="Deprecated" />
+                    android:layout_marginTop="3dp"
+                    android:layout_marginBottom="3dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="4dp"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_container"
+                    android:orientation="horizontal">
+
+                    <com.ruesga.rview.widget.StyleableTextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@{changeId}"
+                        android:singleLine="true"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textIsSelectable="true"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:ignore="Deprecated" />
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:padding="9dp"
+                        app:srcCompat="@drawable/ic_copy"
+                        app:tint="?attr/colorOnSurfaceVariant"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/copy_to_clipboard"
+                        android:tag="@{changeId}"
+                        android:onClick="@{handlers::onCopyPressed}"/>
+                </LinearLayout>
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -262,8 +229,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_description"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
@@ -280,7 +247,7 @@
                         android:textIsSelectable="true"
                         android:textAppearance="?android:attr/textAppearanceSmall"
                         android:textColor="?android:attr/textColorSecondary"
-                        android:textSize="12sp"
+                        android:textSize="14sp"
                         tools:ignore="Deprecated"/>
                     <ImageView
                         android:layout_width="16dp"
@@ -296,100 +263,68 @@
                 </RelativeLayout>
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:background="?android:attr/listDivider" />
-
             <com.google.android.flexbox.FlexboxLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingTop="16dp"
-                android:paddingBottom="16dp"
+                android:paddingBottom="8dp"
                 android:orientation="horizontal"
                 android:background="@android:color/transparent"
                 android:gravity="end"
                 app:flexWrap="wrap"
-                app:justifyContent="flex_end"
+                app:justifyContent="flex_start"
                 app:alignItems="flex_start"
                 app:alignContent="flex_start">
 
-                <com.ruesga.rview.widget.StyleableTextView
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.Rview.Button.Tonal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:gravity="center"
-                    android:background="@drawable/bg_text_action"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginBottom="8dp"
                     android:onClick="@{handlers::onRelatedChangesPressed}"
-                    android:text="@string/change_details_related_changes"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?attr/colorPrimary"
-                    app:fontFamilyType="medium"
-                    android:textSize="12sp"/>
+                    android:text="@string/change_details_related_changes"/>
 
-                <com.ruesga.rview.widget.StyleableTextView
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.Rview.Button.Tonal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingStart="8dp"
-                    android:padding="8dp"
-                    android:gravity="center"
-                    android:background="@drawable/bg_text_action"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginBottom="8dp"
                     android:onClick="@{handlers::onIncludedInPressed}"
                     android:text="@string/change_details_included_in"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:visibility="@{change.status.equals(ChangeStatus.MERGED) ? View.VISIBLE : View.GONE}"
-                    android:textColor="?attr/colorPrimary"
-                    app:fontFamilyType="medium"
-                    android:textSize="12sp"
-                    tools:ignore="RtlSymmetry"/>
+                    android:visibility="@{change.status.equals(ChangeStatus.MERGED) ? View.VISIBLE : View.GONE}"/>
 
-                <com.ruesga.rview.widget.StyleableTextView
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.Rview.Button.Tonal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingStart="8dp"
-                    android:padding="8dp"
-                    android:gravity="center"
-                    android:background="@drawable/bg_text_action"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginBottom="8dp"
                     android:onClick="@{handlers::onDownloadPatchSetPressed}"
-                    android:text="@string/change_details_download_patchset"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
+                    android:text="@string/change_details_download_patchset"/>
 
-                    android:textColor="?attr/colorPrimary"
-                    app:fontFamilyType="medium"
-                    android:textSize="12sp"
-                    tools:ignore="RtlSymmetry"/>
-
-                <com.ruesga.rview.widget.StyleableTextView
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.Rview.Button.Tonal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingStart="8dp"
-                    android:padding="8dp"
-                    android:gravity="center"
-                    android:background="@drawable/bg_text_action"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginBottom="8dp"
                     android:onClick="@{handlers::onViewPatchSetPressed}"
-                    android:text="@string/change_details_view_patchset"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?attr/colorPrimary"
-                    app:fontFamilyType="medium"
-                    android:textSize="12sp"
-                    tools:ignore="RtlSymmetry"/>
+                    android:text="@string/change_details_view_patchset"/>
 
-                <com.ruesga.rview.widget.StyleableTextView
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.Rview.Button.Tonal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingStart="8dp"
-                    android:padding="8dp"
-                    android:gravity="center"
-                    android:background="@drawable/bg_text_action"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginBottom="8dp"
                     android:onClick="@{handlers::onEditMessagePressed}"
                     android:text="@string/change_details_edit_message"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?attr/colorPrimary"
                     android:visibility="@{(safeUnbox(isAuthenticated) &amp;&amp; safeUnbox(isCurrentRevision) &amp;&amp; (change.status.equals(ChangeStatus.NEW) || change.status.equals(ChangeStatus.DRAFT))) ? View.VISIBLE : View.GONE}"
-                    app:fontFamilyType="boldCondensed"
-                    android:textSize="12sp"
-                    tools:ignore="RtlSymmetry"/>
+                    app:icon="@drawable/ic_edit"
+                    app:iconGravity="end"
+                    app:iconSize="18dp"/>
             </com.google.android.flexbox.FlexboxLayout>
 
         </LinearLayout>

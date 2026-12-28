@@ -50,6 +50,7 @@ public class ScoreLabelsView extends FlexboxLayout {
         public String label;
         public String score;
         public ColorStateList color;
+        public int textColor;
     }
 
     private static final Pattern sShortLabelPattern = Pattern.compile("[A-Z]+|-[a-z]");
@@ -61,6 +62,7 @@ public class ScoreLabelsView extends FlexboxLayout {
     private boolean mIsShortLabels;
 
     private final ColorStateList mApprovedColor, mRejectedColor, mNoScoreColor;
+    private final int mApprovedTextColor, mRejectedTextColor, mNoScoreTextColor;
 
     public ScoreLabelsView(Context context) {
         this(context, null);
@@ -74,9 +76,13 @@ public class ScoreLabelsView extends FlexboxLayout {
         super(context, attrs, defStyleAttr);
         mInflater = LayoutInflater.from(context);
 
-        mApprovedColor = ContextCompat.getColorStateList(getContext(), R.color.approved);
-        mRejectedColor = ContextCompat.getColorStateList(getContext(), R.color.rejected);
-        mNoScoreColor = ContextCompat.getColorStateList(getContext(), R.color.noscore);
+        mApprovedColor = ContextCompat.getColorStateList(getContext(), R.color.score_approved_container);
+        mRejectedColor = ContextCompat.getColorStateList(getContext(), R.color.md_error_container);
+        mNoScoreColor = ContextCompat.getColorStateList(getContext(), R.color.md_surface_container_highest);
+        mApprovedTextColor = ContextCompat.getColor(
+                getContext(), R.color.score_on_approved_container);
+        mRejectedTextColor = ContextCompat.getColor(getContext(), R.color.md_on_error_container);
+        mNoScoreTextColor = ContextCompat.getColor(getContext(), R.color.md_on_surface_variant);
 
         Resources.Theme theme = context.getTheme();
         TypedArray a = theme.obtainStyledAttributes(
@@ -136,18 +142,23 @@ public class ScoreLabelsView extends FlexboxLayout {
                 if (info.blocking || info.rejected != null) {
                     model.score = Constants.REJECTED;
                     model.color = mRejectedColor;
+                    model.textColor = mRejectedTextColor;
                 } else if (info.approved != null) {
                     model.score = Constants.APPROVED;
                     model.color = mApprovedColor;
+                    model.textColor = mApprovedTextColor;
                 } else if (info.disliked != null) {
                     model.score = "-1";
                     model.color = mRejectedColor;
+                    model.textColor = mRejectedTextColor;
                 } else if (info.recommended != null) {
                     model.score = "+1";
                     model.color = mApprovedColor;
+                    model.textColor = mApprovedTextColor;
                 } else {
-                    model.score = " ";
+                    model.score = "\u2014";
                     model.color = mNoScoreColor;
+                    model.textColor = mNoScoreTextColor;
                 }
                 model.visible = true;
                 mScores.put(label, model);

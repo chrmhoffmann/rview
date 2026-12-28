@@ -45,7 +45,6 @@ import com.ruesga.rview.preferences.Preferences;
 import com.ruesga.rview.rx.RxLoader2;
 import com.ruesga.rview.rx.RxLoaderManager;
 import com.ruesga.rview.rx.RxLoaderObserver;
-import com.ruesga.rview.widget.DividerItemDecoration;
 import com.ruesga.rview.widget.EndlessRecyclerViewScrollListener;
 
 import java.util.ArrayList;
@@ -386,8 +385,6 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
 
             mBinding.list.setLayoutManager(new LinearLayoutManager(
                     getActivity(), RecyclerView.VERTICAL, false));
-            mBinding.list.addItemDecoration(new DividerItemDecoration(
-                    getActivity(), RecyclerView.VERTICAL));
             mBinding.list.setAdapter(mAdapter);
             mEndlessScroller = new EndlessRecyclerViewScrollListener(
                     mBinding.list.getLayoutManager()) {

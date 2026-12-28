@@ -16,14 +16,12 @@
 package com.ruesga.rview.widget;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.google.android.material.color.MaterialColors;
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.ReviewScoreItemBinding;
 import com.ruesga.rview.misc.StringHelper;
@@ -66,6 +64,10 @@ public class ScoresView extends LinearLayout {
     public ScoresView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         setOrientation(LinearLayout.HORIZONTAL);
+        setBackgroundResource(R.drawable.bg_scores);
+        setClipToOutline(true);
+        setDividerDrawable(ContextCompat.getDrawable(context, R.drawable.scores_divider));
+        setShowDividers(SHOW_DIVIDER_MIDDLE);
     }
 
     public ScoresView withAllValues(@NonNull List<Integer> values){
@@ -116,7 +118,6 @@ public class ScoresView extends LinearLayout {
             ViewCompat.setBackgroundTintList(binding.scoreItem,
                     ContextCompat.getColorStateList(getContext(), toBackgroundColor(score)));
             binding.scoreItem.setTextColor(toTextColor(score));
-            binding.getRoot().setVisibility(View.VISIBLE);
         }
         for (int i = count; i < children; i++) {
             ReviewScoreItemBinding binding = mBindings.get(i);
@@ -145,15 +146,24 @@ public class ScoresView extends LinearLayout {
 
     private int toBackgroundColor(int score) {
         if (score == mValue) {
-            return score < 0 ? R.color.rejected : score > 0 ? R.color.approved : R.color.noscore;
+            return score < 0
+                    ? R.color.md_error_container
+                    : score > 0 ? R.color.score_approved_container : R.color.md_secondary_container;
         }
-        return R.color.unscored;
+        return android.R.color.transparent;
     }
 
     private int toTextColor(int score) {
-        return score == mValue
-                ? Color.WHITE
-                : MaterialColors.getColor(
-                        this, com.google.android.material.R.attr.colorOnSurfaceVariant);
+        final int color;
+        if (score == mValue) {
+            color = score < 0
+                    ? R.color.md_on_error_container
+                    : score > 0
+                            ? R.color.score_on_approved_container
+                            : R.color.md_on_secondary_container;
+        } else {
+            color = R.color.md_on_surface_variant;
+        }
+        return ContextCompat.getColor(getContext(), color);
     }
 }

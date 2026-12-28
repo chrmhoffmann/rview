@@ -26,9 +26,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="?attr/listPreferredItemHeightSmall"
-        android:paddingStart="36dp"
-        android:paddingEnd="16dp"
+        android:minHeight="40dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -44,7 +44,7 @@
 
         <com.ruesga.rview.widget.AddedVsDeletedGraphView
             android:id="@+id/added_vs_deleted"
-            android:layout_width="96dp"
+            android:layout_width="48dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             app:rightAligned="true"

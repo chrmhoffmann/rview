@@ -106,7 +106,11 @@ public class ScoreWithReviewersView extends LinearLayout {
 
             ViewCompat.setBackgroundTintList(binding.scoreItem,
                     ContextCompat.getColorStateList(getContext(),
-                            value < 0 ? R.color.rejected : R.color.approved));
+                            value < 0 ? R.color.md_error_container
+                                    : R.color.score_approved_container));
+            binding.scoreItem.setTextColor(ContextCompat.getColor(getContext(),
+                    value < 0 ? R.color.md_on_error_container
+                            : R.color.score_on_approved_container));
             binding.reviewers
                     .withRemovableReviewers(mIsRemovableReviewers)
                     .listenOn(mOnAccountChipClickedListener)

@@ -29,6 +29,7 @@ import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -36,6 +37,7 @@ import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.loadingindicator.LoadingIndicator;
@@ -221,6 +223,18 @@ public class AndroidHelper {
             context.unregisterReceiver(receiver);
         } catch (IllegalArgumentException ex) {
             // Not registered
+        }
+    }
+
+    public static void copyToClipboard(Context context, String text) {
+        if (TextUtils.isEmpty(text)) {
+            return;
+        }
+        final ClipboardManager clipboard = context.getSystemService(ClipboardManager.class);
+        clipboard.setPrimaryClip(ClipData.newPlainText(text, text));
+        // The system already shows a confirmation starting with Android 13
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show();
         }
     }
 }

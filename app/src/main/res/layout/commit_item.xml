@@ -29,7 +29,12 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
+        android:layout_marginTop="3dp"
+        android:layout_marginBottom="3dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="4dp"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_container"
         android:orientation="horizontal">
 
         <com.ruesga.rview.widget.StyleableTextView
@@ -41,21 +46,30 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:textIsSelectable="true"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="12sp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurface"
             tools:ignore="Deprecated" />
         <ImageView
-            android:id="@+id/revision_web_link"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="9dp"
             app:srcCompat="@drawable/ic_open_in_new"
-            app:tint="?attr/colorSecondary"
-            android:tag="@{revision}"
+            app:tint="?attr/colorOnSurfaceVariant"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/open_in_browser"
+            android:id="@+id/revision_web_link"
             android:onClick="@{handlers::onWebLinkPressed}"
             app:commitWebLinksTag="@{commit}"
+            android:visibility="@{commit.webLinks == null || commit.webLinks.length == 0 ? View.GONE : View.VISIBLE}"/>
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="9dp"
+            app:srcCompat="@drawable/ic_copy"
+            app:tint="?attr/colorOnSurfaceVariant"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:visibility="@{commit.webLinks == null || commit.webLinks.length == 0 ? View.GONE : View.VISIBLE}"
-            tools:ignore="ContentDescription"/>
+            android:contentDescription="@string/copy_to_clipboard"
+            android:tag="@{revision}"
+            android:onClick="@{handlers::onCopyPressed}"/>
     </LinearLayout>
 </layout>

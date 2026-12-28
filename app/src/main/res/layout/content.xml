@@ -43,6 +43,7 @@
                 tools:ignore="UnusedAttribute">
 
                 <com.google.android.material.appbar.MaterialToolbar
+                    style="@style/Widget.Rview.Toolbar"
                     android:id="@+id/toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="?attr/actionBarSize"
@@ -58,11 +59,12 @@
                     android:visibility="@{(model.hasTabs || model.hasPages) ? View.VISIBLE : View.GONE}"
                     app:layout_collapseMode="pin">
                     <com.google.android.material.tabs.TabLayout
+                        style="@style/Widget.Rview.TabLayout"
+                        app:tabContentStart="32dp"
                         android:id="@+id/tabs"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:visibility="@{model.hasTabs ? View.VISIBLE : View.GONE}"
-                        android:background="@android:color/transparent"/>
+                        android:visibility="@{model.hasTabs ? View.VISIBLE : View.GONE}"/>
                     <com.ruesga.rview.widget.PagerControllerLayout
                         android:id="@+id/pagerController"
                         android:layout_width="match_parent"
@@ -79,6 +81,7 @@
 
                 <FrameLayout
                     android:id="@+id/content"
+                    android:paddingTop="@dimen/content_padding_top"
                     android:layout_width="match_parent"
                     android:background="?attr/colorSurface"
                     android:layout_height="match_parent"/>
@@ -87,7 +90,6 @@
                     style="@style/Widget.Rview.ProgressIndicator"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
                     android:indeterminate="true"
                     android:visibility="@{model.isInProgress ? View.VISIBLE : View.INVISIBLE}" />
             </FrameLayout>
@@ -102,6 +104,8 @@
                 android:visibility="@{model.hasFab ? View.VISIBLE : View.GONE}"
                 android:onClick="@{handlers::onFabPressed}"
                 app:layout_behavior="com.ruesga.rview.widget.ScrollAwareFloatingActionButtonBehavior"
+                app:backgroundTint="?attr/colorPrimary"
+                app:tint="?attr/colorOnPrimary"
                 app:srcCompat="@drawable/ic_add"/>
 
         </androidx.coordinatorlayout.widget.CoordinatorLayout>

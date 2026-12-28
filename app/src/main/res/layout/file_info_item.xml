@@ -31,10 +31,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="?attr/listPreferredItemHeightSmall"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         android:gravity="center_vertical"
         android:background="?attr/selectableItemBackground"
         android:onClick="@{handlers::onFileItemPressed}"
@@ -47,18 +45,32 @@
             android:layout_height="wrap_content">
             <com.ruesga.rview.widget.FixedSizeImageView
                 android:id="@+id/action"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_marginEnd="4dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="8dp"
                 android:layout_centerVertical="true"
                 app:fileTypeDrawable="@{model.info}"
                 tools:ignore="ContentDescription" />
 
-            <com.ruesga.rview.widget.AddedVsDeletedGraphView
-                android:id="@+id/added_vs_deleted"
-                android:layout_width="64dp"
+            <com.ruesga.rview.widget.StyleableTextView
+                android:id="@+id/lines"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="8dp"
+                android:maxLines="1"
+                app:changedLines="@{model.info}"
+                app:fontFamilyType="medium"
+                android:textAppearance="@style/TextAppearance.VerySmall"
+                android:visibility="@{model.hasGraph ? View.VISIBLE : View.GONE}" />
+
+            <com.ruesga.rview.widget.AddedVsDeletedGraphView
+                android:id="@+id/added_vs_deleted"
+                android:layout_width="48dp"
+                android:layout_height="wrap_content"
+                android:layout_toStartOf="@id/lines"
+                android:layout_alignWithParentIfMissing="true"
                 android:layout_marginStart="8dp"
                 android:layout_centerVertical="true"
                 app:rightAligned="true"
@@ -74,8 +86,8 @@
                 android:layout_centerVertical="true"
                 android:singleLine="@{safeUnbox(isShortFileName)}"
                 android:ellipsize="start"
-                android:textAppearance="@style/TextAppearance.VerySmall"
-                android:textColor="?android:attr/textColorPrimary"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurface"
                 tools:ignore="Deprecated"/>
         </RelativeLayout>
 

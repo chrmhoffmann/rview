@@ -55,6 +55,12 @@
     <color name="rejected">#d32f2f</color>
     <color name="noscore">#ff616161</color>
     <color name="unscored">#ff303030</color>
+    <color name="score_approved_container">#286b3e</color>
+    <color name="score_on_approved_container">#c8ffd1</color>
+    <color name="large_change">#efc06c</color>
+    <color name="status_warning_container">#574419</color>
+    <color name="status_on_warning_container">#ffd98a</color>
+    <color name="lines_added">#8fd99b</color>
     <color name="statusEmojiTextColor">#deffffff</color>
 
     <color name="messageWithPositiveReview">#2e66bb6a</color>

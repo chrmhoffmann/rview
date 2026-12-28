@@ -43,6 +43,7 @@
                 tools:ignore="UnusedAttribute">
 
                 <com.google.android.material.appbar.MaterialToolbar
+                    style="@style/Widget.Rview.Toolbar"
                     android:id="@+id/toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="?attr/actionBarSize"
@@ -56,11 +57,11 @@
                         android:background="?attr/colorSurface"
                         android:visibility="@{(model.hasTabs || model.hasPages) ? View.VISIBLE : View.GONE}">
                         <com.google.android.material.tabs.TabLayout
+                            style="@style/Widget.Rview.TabLayout"
                             android:id="@+id/tabs"
                             android:layout_width="wrap_content"
                             android:layout_height="match_parent"
-                            android:visibility="@{model.hasTabs ? View.VISIBLE : View.GONE}"
-                            android:background="@android:color/transparent"/>
+                            android:visibility="@{model.hasTabs ? View.VISIBLE : View.GONE}"/>
                         <com.ruesga.rview.widget.PagerControllerLayout
                             android:id="@+id/pagerController"
                             android:layout_width="wrap_content"
@@ -106,6 +107,7 @@
 
                             <FrameLayout
                                 android:id="@+id/content"
+                                android:paddingTop="@dimen/content_padding_top"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"/>
 
@@ -118,6 +120,8 @@
                                 android:contentDescription="@string/create_new_change_title"
                                 android:visibility="@{model.hasFab ? View.VISIBLE : View.GONE}"
                                 android:onClick="@{handlers::onFabPressed}"
+                                app:backgroundTint="?attr/colorPrimary"
+                                app:tint="?attr/colorOnPrimary"
                                 app:srcCompat="@drawable/ic_add"/>
                         </FrameLayout>
 
@@ -129,6 +133,7 @@
 
                         <FrameLayout
                             android:id="@+id/details"
+                            android:paddingTop="@dimen/content_padding_top"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             app:bindLayoutWeight="@{model.useTowPane ? 0.65f : 0f}"
@@ -140,7 +145,6 @@
                         style="@style/Widget.Rview.ProgressIndicator"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
                         android:indeterminate="true"
                         android:visibility="@{model.isInProgress ? View.VISIBLE : View.INVISIBLE}" />
                 </FrameLayout>

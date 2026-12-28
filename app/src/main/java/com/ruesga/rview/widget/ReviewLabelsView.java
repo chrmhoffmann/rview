@@ -17,6 +17,7 @@ package com.ruesga.rview.widget;
 
 import android.content.Context;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -87,9 +88,10 @@ public class ReviewLabelsView extends LinearLayout {
         // Separate labels and scores
         mLabelsLayout = new LinearLayout(context);
         mLabelsLayout.setOrientation(LinearLayout.VERTICAL);
-        addView(mLabelsLayout, new LinearLayoutCompat.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
+        addView(mLabelsLayout, new LinearLayoutCompat.LayoutParams(0, WRAP_CONTENT, 1f));
         mScoresLayout = new LinearLayout(context);
         mScoresLayout.setOrientation(LinearLayout.VERTICAL);
+        mScoresLayout.setGravity(Gravity.END);
         addView(mScoresLayout, new LinearLayoutCompat.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
     }
 
@@ -149,13 +151,17 @@ public class ReviewLabelsView extends LinearLayout {
 
     private void updateScores(ChangeInfo change, Map<String, Integer> savedReview) {
         List<Integer> allScores = computeAllScores(change);
+        int margin = getResources().getDimensionPixelSize(R.dimen.score_group_margin);
 
         int count = mLabels.size();
         int children = mScoresLayout.getChildCount();
         if (count > children) {
             for (int i = children; i < count; i++) {
                 ScoresView view = new ScoresView(getContext());
-                mScoresLayout.addView(view);
+                LinearLayout.LayoutParams params =
+                        new LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
+                params.setMargins(0, margin, 0, margin);
+                mScoresLayout.addView(view, params);
                 mScoresViews.add(view);
             }
         }

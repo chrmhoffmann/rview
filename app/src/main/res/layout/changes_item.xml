@@ -30,262 +30,265 @@
         <variable name="handlers" type="com.ruesga.rview.fragments.ChangeListFragment.ItemEventHandlers" />
     </data>
 
-    <FrameLayout
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/item"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/selector_item">
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:onClick="@{handlers::onItemPressed}"
+        app:cardBackgroundColor="@color/change_card_background">
         <LinearLayout
-            android:id="@+id/item"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:onClick="@{handlers::onItemPressed}"
-            android:paddingTop="16dp"
-            android:paddingBottom="16dp"
-            android:paddingEnd="16dp"
-            android:orientation="horizontal"
-            tools:ignore="RtlSymmetry">
+            android:padding="16dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+            <com.ruesga.rview.widget.FixedSizeImageView
+                android:id="@+id/avatar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="12dp"
+                android:onClick="@{handlers::onAvatarPressed}"
+                android:tag="@{model.owner}"
+                android:contentDescription="@null"/>
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:layout_gravity="center_horizontal"
-                tools:ignore="RtlSymmetry">
-                <com.ruesga.rview.widget.FixedSizeImageView
-                    android:id="@+id/avatar"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginRight="16dp"
-                    android:layout_marginLeft="16dp"
-                    android:onClick="@{handlers::onAvatarPressed}"
-                    android:tag="@{model.owner}"
-                    android:contentDescription="@null"/>
-                <androidx.legacy.widget.Space
-                    android:layout_width="1dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"/>
-
-                <!-- Change status -->
-                <com.ruesga.rview.widget.FixedSizeImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center_horizontal"
-                    app:bindDrawable="@{model.status.equals(ChangeStatus.MERGED) ? @drawable/ic_merged : model.status.equals(ChangeStatus.ABANDONED) ? @drawable/ic_abandoned : model.status.equals(ChangeStatus.DRAFT) ? @drawable/ic_draft : null}"
-                    android:visibility="@{model.status.equals(ChangeStatus.MERGED) || model.status.equals(ChangeStatus.ABANDONED) || model.status.equals(ChangeStatus.DRAFT) ? View.VISIBLE : View.GONE}"
-                    app:tint="?attr/colorSecondary"
-                    android:contentDescription="@null"/>
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:layout_gravity="center_horizontal"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:text="@{model.status.equals(ChangeStatus.MERGED) ? @string/menu_merged : model.status.equals(ChangeStatus.ABANDONED) ? @string/menu_abandoned : model.status.equals(ChangeStatus.DRAFT) ? @string/menu_draft : null}"
-                    android:visibility="@{model.status.equals(ChangeStatus.MERGED) || model.status.equals(ChangeStatus.ABANDONED) || model.status.equals(ChangeStatus.DRAFT) ? View.VISIBLE : View.GONE}"
-                    app:allCaps="true"
-                    app:fontFamilyType="condensed"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:textSize="8sp"
-                    tools:ignore="SmallSp"/>
-
-                <!-- Trending Score -->
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:layout_gravity="center_horizontal"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:text="@string/trending_score"
-                    android:visibility="@{model.trendingScore &gt; 0 ? View.VISIBLE : View.GONE}"
-                    app:allCaps="true"
-                    app:fontFamilyType="condensed"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:textSize="8sp"
-                    tools:ignore="SmallSp"/>
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:layout_gravity="center_horizontal"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:text='@{String.valueOf(model.trendingScore) + " / " + TrendingChangeListFragment.TRENDING_MAX_SCORE}'
-                    android:visibility="@{model.trendingScore &gt; 0 ? View.VISIBLE : View.GONE}"
-                    app:allCaps="true"
-                    app:fontFamilyType="condensed"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:textSize="12sp"
-                    tools:ignore="SmallSp"/>
-            </LinearLayout>
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-                <LinearLayout
-                    android:id="@+id/owner_update_block"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <com.google.android.flexbox.FlexboxLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    app:alignItems="baseline"
+                    app:flexWrap="nowrap">
                     <com.ruesga.rview.widget.StyleableTextView
                         android:id="@+id/owner"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         app:accountDisplayName="@{model.owner}"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?android:attr/textColorPrimary"
-                        android:textSize="12sp" />
-                    <com.ruesga.rview.widget.StyleableTextView
-                        android:id="@+id/updated"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="8dp"
-                        android:singleLine="true"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:letterSpacing="0"
                         android:maxLines="1"
                         android:ellipsize="end"
-                        app:prettyDateTime="@{model.updated}"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:textSize="12sp"
-                        tools:ignore="Deprecated" />
-                </LinearLayout>
+                        android:textSize="13sp"/>
+                    <com.ruesga.rview.widget.StyleableTextView
+                        android:id="@+id/updated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:layout_flexShrink="0"
+                        app:bulletDateTime="@{model.updated}"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:letterSpacing="0"
+                        android:maxLines="1"
+                        android:textSize="13sp"/>
+                </com.google.android.flexbox.FlexboxLayout>
                 <com.ruesga.rview.widget.StyleableTextView
                     android:id="@+id/subject"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_below="@id/owner_update_block"
+                    android:layout_marginTop="2dp"
                     android:text="@{model.subject}"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                    android:textColor="?android:attr/textColorPrimary"
-                    app:highlightUnreviewed="@{model.reviewed}"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurface"
+                    android:letterSpacing="0"
+                    app:highlightUnreviewedSubject="@{model.reviewed}"
                     android:maxLines="2"
                     android:ellipsize="end"
-                    android:textSize="16sp" />
-                <LinearLayout
-                    android:id="@+id/project_block"
+                    android:textSize="16sp"/>
+                <com.google.android.flexbox.FlexboxLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_below="@id/subject"
-                    android:layout_marginTop="3dp"
-                    android:orientation="horizontal">
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        app:srcCompat="@drawable/ic_folder"
-                        app:tint="?attr/colorOnSurfaceVariant"
-                        android:layout_marginEnd="4dp"
-                        tools:ignore="ContentDescription"/>
-                    <com.ruesga.rview.widget.StyleableTextView
+                    android:layout_marginTop="2dp"
+                    app:flexWrap="wrap"
+                    app:alignItems="flex_start"
+                    app:alignContent="flex_start">
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@{model.project}"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:maxLines="1"
-                        android:ellipsize="end"
-                        android:textSize="12sp" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/branch_block"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:layout_below="@id/project_block"
-                    android:orientation="horizontal">
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        app:srcCompat="@drawable/ic_branch"
-                        app:tint="?attr/colorOnSurfaceVariant"
-                        android:layout_marginEnd="4dp"
-                        tools:ignore="ContentDescription"/>
-                    <com.ruesga.rview.widget.StyleableTextView
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            app:srcCompat="@drawable/ic_folder"
+                            app:tint="?attr/colorOnSurfaceVariant"
+                            tools:ignore="ContentDescription"/>
+                        <com.ruesga.rview.widget.StyleableTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text='@{model.project.replace("/", " / ")}'
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:letterSpacing="0"
+                            android:maxLines="1"
+                            android:ellipsize="middle"
+                            android:textSize="13sp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text='@{model.branch + (model.topic != null ? " (" + model.topic + ")" : "")}'
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:maxLines="1"
-                        android:ellipsize="end"
-                        android:textSize="12sp" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/size_block"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:layout_below="@id/branch_block"
-                    android:orientation="horizontal">
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        app:srcCompat="@drawable/ic_stats"
-                        app:tint="?attr/colorOnSurfaceVariant"
-                        android:layout_marginEnd="4dp"
-                        tools:ignore="ContentDescription"/>
-                    <com.ruesga.rview.widget.StyleableTextView
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="12dp"
+                        android:activated="@{model.topic != null}"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            app:srcCompat="@drawable/ic_branch"
+                            app:tint="@color/change_topic_text"
+                            tools:ignore="ContentDescription"/>
+                        <com.ruesga.rview.widget.StyleableTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text='@{model.branch + (model.topic != null ? " (" + model.topic + ")" : "")}'
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/change_topic_text"
+                            android:letterSpacing="0"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="13sp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        app:toCommitSize="@{model}"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:maxLines="1"
-                        android:ellipsize="end"
-                        android:textSize="12sp" />
-                </LinearLayout>
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="12dp"
+                        android:activated="@{ModelHelper.isLargeChange(model)}"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            app:srcCompat="@drawable/ic_stats"
+                            app:tint="@color/change_size_text"
+                            tools:ignore="ContentDescription"/>
+                        <com.ruesga.rview.widget.StyleableTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:toCommitSize="@{model}"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/change_size_text"
+                            android:letterSpacing="0"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="13sp"/>
+                    </LinearLayout>
+
+                    <!-- Change status -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="12dp"
+                        android:visibility="@{model.status.equals(ChangeStatus.MERGED) || model.status.equals(ChangeStatus.ABANDONED) || model.status.equals(ChangeStatus.DRAFT) ? View.VISIBLE : View.GONE}"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            app:bindDrawable="@{model.status.equals(ChangeStatus.MERGED) ? @drawable/ic_merged : model.status.equals(ChangeStatus.ABANDONED) ? @drawable/ic_abandoned : model.status.equals(ChangeStatus.DRAFT) ? @drawable/ic_draft : null}"
+                            app:tint="?attr/colorOnSurfaceVariant"
+                            tools:ignore="ContentDescription"/>
+                        <com.ruesga.rview.widget.StyleableTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@{model.status.equals(ChangeStatus.MERGED) ? @string/menu_merged : model.status.equals(ChangeStatus.ABANDONED) ? @string/menu_abandoned : model.status.equals(ChangeStatus.DRAFT) ? @string/menu_draft : null}"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:letterSpacing="0"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="13sp"/>
+                    </LinearLayout>
+
+                    <!-- Trending score -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="12dp"
+                        android:visibility="@{model.trendingScore &gt; 0 ? View.VISIBLE : View.GONE}"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            app:srcCompat="@drawable/ic_trending_up"
+                            app:tint="?attr/colorOnSurfaceVariant"
+                            tools:ignore="ContentDescription"/>
+                        <com.ruesga.rview.widget.StyleableTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text='@{@string/trending_score + ": " + model.trendingScore + " / " + TrendingChangeListFragment.TRENDING_MAX_SCORE}'
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:letterSpacing="0"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="13sp"/>
+                    </LinearLayout>
+
+                    <!-- Merge conflict -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginEnd="12dp"
+                        android:visibility="@{!safeUnbox(model.isWorkInProgress) &amp;&amp; Boolean.FALSE.equals(model.mergeable) &amp;&amp; !model.status.equals(ChangeStatus.MERGED) &amp;&amp; !model.status.equals(ChangeStatus.ABANDONED) ? View.VISIBLE : View.GONE}"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            app:srcCompat="@drawable/ic_warning"
+                            app:tint="?attr/colorError"
+                            tools:ignore="ContentDescription"/>
+                        <com.ruesga.rview.widget.StyleableTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/change_merge_conflict"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorError"
+                            android:letterSpacing="0"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="13sp"/>
+                    </LinearLayout>
+                </com.google.android.flexbox.FlexboxLayout>
                 <include
                     android:id="@+id/statuses_block"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:layout_below="@id/size_block"
-                    android:orientation="horizontal"
+                    android:layout_marginTop="6dp"
                     layout="@layout/change_flags"
                     android:visibility="@{(safeUnbox(model.isPrivate) || safeUnbox(model.isWorkInProgress) || safeUnbox(model.reviewed) || BindingAdapters.contains(model.stars, ModelHelper.ACTION_IGNORE)) ? View.VISIBLE : View.GONE}"
                     app:model="@{model}" />
-                <LinearLayout
-                    android:id="@+id/mergeable_block"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:layout_below="@id/statuses_block"
-                    android:visibility="@{!safeUnbox(model.isWorkInProgress) &amp;&amp; Boolean.FALSE.equals(model.mergeable) &amp;&amp; !model.status.equals(ChangeStatus.MERGED) &amp;&amp; !model.status.equals(ChangeStatus.ABANDONED) ? View.VISIBLE : View.GONE}"
-                    android:orientation="horizontal">
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        app:srcCompat="@drawable/ic_warning"
-                        app:tint="?attr/colorError"
-                        android:layout_marginEnd="4dp"
-                        tools:ignore="ContentDescription"/>
-                    <com.ruesga.rview.widget.StyleableTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/change_merge_conflict"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textStyle="bold"
-                        android:textColor="?attr/colorError"
-                        android:maxLines="1"
-                        android:ellipsize="end"
-                        app:allCaps="true"
-                        android:textSize="12sp" />
-                </LinearLayout>
                 <com.ruesga.rview.widget.ScoreLabelsView
                     android:id="@+id/scores"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="5dp"
-                    android:layout_below="@id/mergeable_block"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
                     app:flexWrap="wrap"
                     app:alignItems="flex_start"
                     app:alignContent="flex_start"
-                    app:shortLabels="true" />
-            </RelativeLayout>
+                    app:shortLabels="true"/>
+            </LinearLayout>
         </LinearLayout>
-    </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
 </layout>

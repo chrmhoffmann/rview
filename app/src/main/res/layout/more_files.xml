@@ -27,12 +27,12 @@
     <com.ruesga.rview.widget.StyleableTextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="?attr/listPreferredItemHeightSmall"
+        android:minHeight="40dp"
         android:gravity="center_vertical"
         android:background="?attr/selectableItemBackground"
         android:onClick="@{handlers::onMoreFilesPressed}"
-        android:paddingStart="36dp"
-        android:paddingEnd="16dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         app:moreItems="@{more}"
         android:textAppearance="@style/TextAppearance.VerySmall"
         android:textColor="?android:attr/textColorPrimary"/>

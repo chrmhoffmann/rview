@@ -37,6 +37,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:visibility="@{empty.state == EmptyState.NORMAL_STATE ? View.VISIBLE : View.GONE}"
+                android:paddingTop="6dp"
+                android:paddingBottom="88dp"
+                android:clipToPadding="false"
                 android:scrollbars="vertical">
             </androidx.recyclerview.widget.RecyclerView>
 

@@ -34,14 +34,17 @@
             android:layout_height="wrap_content"
             android:background="@drawable/bg_tag"
             android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="@android:color/white"
+            android:layout_marginTop="4dp"
+            android:minWidth="40dp"
+            android:minHeight="24dp"
+            android:gravity="center"
             android:paddingRight="8dp"
             android:paddingLeft="8dp"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
             android:text="@{score}"
             app:fontFamilyType="bold"
-            android:textSize="11sp"
+            android:textSize="12sp"
             tools:ignore="SmallSp"/>
 
         <com.ruesga.rview.widget.ReviewersView

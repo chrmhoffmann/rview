@@ -54,6 +54,14 @@
     <color name="rejected">#d32f2f</color>
     <color name="noscore">#757575</color>
     <color name="unscored">#cecece</color>
+    <!-- Tonal colors of the read-only scores -->
+    <color name="score_approved_container">#aeeab8</color>
+    <color name="score_on_approved_container">#0f5223</color>
+    <color name="large_change">#7a5900</color>
+    <color name="status_warning_container">#ffdf9e</color>
+    <color name="status_on_warning_container">#5a4300</color>
+    <color name="lines_added">#1b6b2f</color>
+    <color name="lines_deleted">@color/md_error</color>
     <color name="translucentStatusBarColor">#50000000</color>
     <color name="adaptiveIconBackground">#77b3d4</color>
 

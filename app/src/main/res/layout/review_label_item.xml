@@ -22,15 +22,14 @@
     </data>
 
     <com.ruesga.rview.widget.StyleableTextView
-        android:layout_width="@dimen/label_min_width"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="36dp"
+        android:minHeight="44dp"
+        android:gravity="center_vertical"
         android:layout_marginEnd="16dp"
         android:text="@{label}"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:textAppearance="?android:attr/textAppearanceSmall"
-        android:textColor="?android:attr/textColorPrimary"
-        android:ellipsize="end"
-        android:textSize="12sp" />
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurface"
+        android:ellipsize="end" />
 
 </layout>

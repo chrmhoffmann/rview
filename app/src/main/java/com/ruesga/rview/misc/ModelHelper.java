@@ -36,6 +36,7 @@ import com.ruesga.rview.gerrit.model.ChangeMessageInfo;
 import com.ruesga.rview.gerrit.model.CommentInfo;
 import com.ruesga.rview.gerrit.model.Features;
 import com.ruesga.rview.gerrit.model.FileStatus;
+import com.ruesga.rview.gerrit.model.GitPersonalInfo;
 import com.ruesga.rview.gerrit.model.LabelInfo;
 import com.ruesga.rview.gerrit.model.ReviewInput;
 import com.ruesga.rview.gerrit.model.ReviewerInfo;
@@ -72,6 +73,9 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 
 public class ModelHelper {
+
+    // Number of changed lines from which a change is considered large
+    static final int LARGE_CHANGE_SIZE = 250;
 
     private static final String TAG = "ModelHelper";
 
@@ -214,6 +218,35 @@ public class ModelHelper {
             return account.email;
         }
         return String.valueOf(account.accountId);
+    }
+
+    public static boolean isLargeChange(ChangeInfo change) {
+        return change != null && change.insertions + change.deletions >= LARGE_CHANGE_SIZE;
+    }
+
+    /**
+     * The git identities don't have the account, so search it in the ones of the change
+     */
+    static AccountInfo findAccount(ChangeInfo change, GitPersonalInfo person) {
+        if (change != null && !TextUtils.isEmpty(person.email)) {
+            if (change.owner != null && person.email.equalsIgnoreCase(change.owner.email)) {
+                return change.owner;
+            }
+            if (change.reviewers != null) {
+                for (AccountInfo[] accounts : change.reviewers.values()) {
+                    for (AccountInfo account : accounts) {
+                        if (person.email.equalsIgnoreCase(account.email)) {
+                            return account;
+                        }
+                    }
+                }
+            }
+        }
+
+        AccountInfo account = new AccountInfo();
+        account.name = person.name;
+        account.email = person.email;
+        return account;
     }
 
     public static String getSafeAccountOwner(AccountInfo account) {

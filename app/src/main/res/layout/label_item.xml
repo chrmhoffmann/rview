@@ -32,9 +32,10 @@
             android:layout_width="@dimen/label_min_width"
             android:layout_height="wrap_content"
             android:text="@{label}"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="12sp" />
+            android:minHeight="32dp"
+            android:gravity="center_vertical"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <com.ruesga.rview.widget.ScoreWithReviewersView
             android:id="@+id/scores"

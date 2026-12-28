@@ -58,6 +58,7 @@
             android:paddingRight="16dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
+            android:paddingTop="8dp"
             android:orientation="vertical">
 
             <LinearLayout
@@ -72,17 +73,18 @@
                     style="@style/HeaderLabel"
                     android:text="@string/change_details_header_change_details" />
 
+                <!-- The toolbar has these actions in the single pane layout -->
                 <ImageView
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_gravity="center"
                     android:layout_marginStart="8dp"
-                    android:visibility="@{safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"
+                    android:visibility="@{safeUnbox(isTwoPane) &amp;&amp; safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"
                     app:bindSelected="@{model.starred}"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     app:srcCompat="@drawable/selector_starred"
                     android:onClick="@{handlers::onStarredPressed}"
-                    app:tint="@color/starred"
+                    app:tint="@color/starred_tint"
                     tools:ignore="ContentDescription" />
 
                 <ImageView
@@ -91,9 +93,10 @@
                     android:layout_gravity="center"
                     android:layout_marginStart="8dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
+                    android:visibility="@{safeUnbox(isTwoPane) ? View.VISIBLE : View.GONE}"
                     app:srcCompat="@drawable/ic_share"
                     android:onClick="@{handlers::onSharePressed}"
-                    app:tint="?attr/colorPrimary"
+                    app:tint="?attr/colorOnSurfaceVariant"
                     tools:ignore="ContentDescription" />
             </LinearLayout>
 
@@ -109,8 +112,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_id"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -118,66 +121,46 @@
                     android:text='@{"#" + model.legacyChangeId}'
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
 
+            <com.ruesga.rview.widget.StyleableTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
+                android:minHeight="32dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_status_badge"
+                app:changeStatus="@{model}"
+                app:mergeableInfo="@{mergeableInfo}"
+                app:currentRevision="@{safeUnbox(isCurrentRevision)}"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                app:fontFamilyType="bold"
+                app:allCaps="true"/>
+            <include
+                layout="@layout/change_flags"
+                app:model="@{model}" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingTop="5dp"
                 android:paddingBottom="5dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="@dimen/label_min_width"
-                    android:layout_height="wrap_content"
-                    android:text="@string/change_details_status"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    app:changeStatus="@{model}"
-                    app:mergeableInfo="@{mergeableInfo}"
-                    app:currentRevision="@{safeUnbox(isCurrentRevision)}"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    app:allCaps="true"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
-                android:orientation="horizontal">
-                <View
-                    android:layout_width="@dimen/label_min_width"
-                    android:layout_marginEnd="5dp"
-                    android:layout_height="wrap_content" />
-                <include
-                    layout="@layout/change_flags"
-                    app:model="@{model}" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
-                android:orientation="horizontal">
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="@dimen/label_min_width"
-                    android:layout_height="wrap_content"
-                    android:text="@string/change_details_owner"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
                 <com.ruesga.rview.widget.AccountChipView
                     android:id="@+id/owner"
                     android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"/>
+                <com.ruesga.rview.widget.StyleableTextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"/>
+                    android:layout_marginStart="12dp"
+                    android:text="@string/change_details_owner"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"/>
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -193,8 +176,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_assignee"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.AccountChipView
                     android:id="@+id/assignee"
                     android:layout_width="wrap_content"
@@ -222,8 +205,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_reviewers"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -248,30 +231,24 @@
                         app:flexWrap="wrap"
                         app:alignItems="flex_start"
                         app:alignContent="flex_start">
-                        <com.ruesga.rview.widget.StyleableTextView
+                        <com.google.android.material.button.MaterialButton
+                            style="@style/Widget.Rview.Button.Outlined"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:padding="8dp"
-                            android:visibility="@{safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"
+                            android:layout_marginEnd="8dp"
+                            android:layout_marginBottom="8dp"
                             android:onClick="@{handlers::onAddReviewerPressed}"
-                            android:background="@drawable/bg_text_action"
                             android:text="@string/change_details_add_reviewer"
-                            android:textAppearance="?android:attr/textAppearanceSmall"
-                            android:textColor="?attr/colorPrimary"
-                            android:textStyle="bold"
-                            android:textSize="12sp"/>
-                        <com.ruesga.rview.widget.StyleableTextView
+                            android:visibility="@{safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"/>
+                        <com.google.android.material.button.MaterialButton
+                            style="@style/Widget.Rview.Button.Outlined"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:padding="8dp"
-                            android:visibility="@{safeUnbox(isAuthenticated) &amp;&amp; !safeUnbox(isOwner) &amp;&amp; !safeUnbox(isReviewer) ? View.VISIBLE : View.GONE}"
+                            android:layout_marginEnd="8dp"
+                            android:layout_marginBottom="8dp"
                             android:onClick="@{handlers::onAddMeAsReviewerPressed}"
-                            android:background="@drawable/bg_text_action"
                             android:text="@string/change_details_add_me_as_reviewer"
-                            android:textAppearance="?android:attr/textAppearanceSmall"
-                            android:textColor="?attr/colorPrimary"
-                            android:textStyle="bold"
-                            android:textSize="12sp"/>
+                            android:visibility="@{safeUnbox(isAuthenticated) &amp;&amp; !safeUnbox(isOwner) &amp;&amp; !safeUnbox(isReviewer) ? View.VISIBLE : View.GONE}"/>
                     </com.google.android.flexbox.FlexboxLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -288,8 +265,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_cc"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -307,18 +284,15 @@
                             app:alignItems="flex_start"
                             app:alignContent="flex_start" />
                     </FrameLayout>
-                    <com.ruesga.rview.widget.StyleableTextView
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Widget.Rview.Button.Outlined"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:padding="8dp"
-                        android:visibility="@{safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="8dp"
                         android:onClick="@{handlers::onAddCCPressed}"
-                        android:background="@drawable/bg_text_action"
                         android:text="@string/change_details_add_cc"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?attr/colorPrimary"
-                        android:textStyle="bold"
-                        android:textSize="12sp"/>
+                        android:visibility="@{safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"/>
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout
@@ -331,8 +305,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_project"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:id="@+id/project"
                     android:layout_width="wrap_content"
@@ -343,7 +317,7 @@
                     android:textColor="?attr/colorPrimary"
                     android:onClick="@{handlers::onApplyFilterPressed}"
                     android:background="@drawable/bg_text_action"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -357,8 +331,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_branch"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:id="@+id/branch"
                     android:layout_width="wrap_content"
@@ -369,7 +343,7 @@
                     android:textColor="?attr/colorPrimary"
                     android:onClick="@{handlers::onApplyFilterPressed}"
                     android:background="@drawable/bg_text_action"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
@@ -394,8 +368,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_topic"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:id="@+id/topic"
                     android:layout_width="wrap_content"
@@ -408,7 +382,7 @@
                     android:textColor="?attr/colorPrimary"
                     android:onClick="@{handlers::onApplyFilterPressed}"
                     android:background="@drawable/bg_text_action"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
@@ -433,8 +407,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_tags"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -448,10 +422,10 @@
                         android:layout_gravity="center_vertical"
                         android:textAppearance="?android:attr/textAppearanceSmall"
                         android:textColor="?android:attr/textColorSecondary"
-                        android:textSize="12sp"
+                        android:textSize="14sp"
                         app:readonly="true"
-                        app:chipBackgroundColor="@color/noscore"
-                        app:chipTextColor="@android:color/white"
+                        app:chipBackgroundColor="@color/md_secondary_container"
+                        app:chipTextColor="@color/md_on_secondary_container"
                         app:supportUserTags="false"
                         app:bindTags="@{model.hashtags}"/>
                     <ImageView
@@ -480,8 +454,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_strategy"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -490,7 +464,7 @@
                     app:allCaps="true"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -503,8 +477,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_created"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -512,7 +486,7 @@
                     app:prettyDateTime="@{model.created}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -525,8 +499,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/change_details_updated"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -534,7 +508,7 @@
                     app:prettyDateTime="@{model.updated}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -560,7 +534,7 @@
                     android:maxLines="1"
                     android:ellipsize="end"
                     app:allCaps="true"
-                    android:textSize="12sp"/>
+                    android:textSize="14sp"/>
             </LinearLayout>
 
             <View
@@ -573,12 +547,6 @@
                 android:layout_height="wrap_content"
                 android:visibility="@{(!safeUnbox(isCurrentRevision) || submitType == null) ? View.GONE : View.VISIBLE}"
                 android:orientation="vertical">
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginBottom="16dp"
-                    app:bindEmptyMap="@{model.labels}"
-                    android:background="?android:attr/listDivider" />
 
                 <com.ruesga.rview.widget.LabelsView
                     android:id="@+id/labels"
@@ -595,11 +563,6 @@
                 android:layout_marginBottom="16dp"
                 app:bindNull="@{cii}">
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginBottom="16dp"
-                    android:background="?android:attr/listDivider"/>
 
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
@@ -607,7 +570,7 @@
                     android:text="@string/change_details_continuous_integration"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
 
                 <com.ruesga.rview.widget.ContinuousIntegrationView
                     android:id="@+id/ci"
@@ -627,7 +590,7 @@
                     app:bindNotEmptyCollection="@{cii}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -636,11 +599,6 @@
                 android:visibility="@{(!safeUnbox(isCurrentRevision) || submitType == null) ? View.GONE : View.VISIBLE}"
                 android:orientation="vertical">
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    app:bindEmptyMap="@{actions}"
-                    android:background="?android:attr/listDivider" />
 
                 <include
                     layout="@layout/change_actions"

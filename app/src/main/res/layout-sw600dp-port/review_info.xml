@@ -47,6 +47,7 @@
             android:paddingRight="16dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
+            android:paddingTop="8dp"
             android:paddingBottom="16dp"
             android:orientation="vertical">
 
@@ -87,17 +88,15 @@
                             android:layout_height="48dp"
                             android:layout_alignParentEnd="true"
                             android:layout_alignParentBottom="true">
-                            <ImageButton
+                            <com.google.android.material.button.MaterialButton
+                                style="?attr/materialIconButtonFilledStyle"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
-                                app:srcCompat="@drawable/ic_send"
-                                app:tint="?attr/colorPrimary"
-                                android:background="?attr/selectableItemBackgroundBorderless"
+                                app:icon="@drawable/ic_send"
                                 android:onClick="@{handlers::onReviewPressed}"
-                                android:scaleType="centerInside"
                                 android:enabled="@{!safeUnbox(isLocked)}"
-                                android:visibility="@{!safeUnbox(isProcessing) ? View.VISIBLE : View.GONE}"
-                                tools:ignore="ContentDescription"/>
+                                android:contentDescription="@string/change_details_review"
+                                android:visibility="@{!safeUnbox(isProcessing) ? View.VISIBLE : View.GONE}"/>
                             <com.google.android.material.loadingindicator.LoadingIndicator
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
@@ -111,14 +110,18 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
                             android:layout_toStartOf="@id/review_block"
-                            android:gravity="top"
+                            android:gravity="center_vertical"
                             android:layout_gravity="center_vertical"
-                            android:padding="8dp"
-                            android:background="@drawable/bg_box"
-                            android:textAppearance="?android:attr/textAppearanceSmall"
-                            android:textColor="?android:attr/textColorSecondary"
-                            android:textSize="14sp"
-                            android:minLines="3"
+                            android:minHeight="48dp"
+                            android:paddingStart="20dp"
+                            android:paddingEnd="20dp"
+                            android:paddingTop="12dp"
+                            android:paddingBottom="12dp"
+                            android:background="@drawable/bg_input"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="16sp"
+                            android:maxLines="8"
                             android:inputType="textMultiLine"
                             android:imeOptions="flagNoFullscreen"
                             android:hint="@string/change_details_review_hint"

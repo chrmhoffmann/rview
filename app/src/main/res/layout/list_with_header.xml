@@ -35,10 +35,11 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:orientation="vertical">
 
-            <LinearLayout
+            <com.google.android.flexbox.FlexboxLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingLeft="16dp"
@@ -46,45 +47,29 @@
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:background="@android:color/transparent"
-                android:orientation="horizontal">
+                app:alignItems="center"
+                app:flexWrap="wrap">
 
                 <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    app:layout_flexGrow="1"
                     style="@style/HeaderLabel"
                     android:text="@{model.header == 0 ? null : context.getString(model.header)}" />
 
-                <LinearLayout
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.Rview.Button.Tonal.Dropdown"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:padding="3dp"
                     android:visibility="@{model.selector == null ? View.GONE : View.VISIBLE}"
                     android:onClick="@{handlers::onListHeaderSelectorPressed}"
                     android:tag="@{id}"
-                    android:background="?attr/selectableItemBackgroundBorderless">
-                    <com.ruesga.rview.widget.StyleableTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:text="@{model.selector}"
-                        android:gravity="center"
-                        android:textSize="12sp"/>
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:srcCompat="@drawable/ic_arrow_drop_down"
-                        tools:ignore="ContentDescription" />
-                </LinearLayout>
+                    android:text="@{model.selector}"/>
 
                 <ImageView
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:layout_marginStart="8dp"
-                    android:layout_gravity="center"
                     android:tag="@{id}"
                     app:srcCompat="@drawable/ic_filter"
                     app:bindImageTintAttr="@{android.R.attr.textColorSecondary}"
@@ -92,7 +77,27 @@
                     android:visibility="@{safeUnbox(supportSearch) ? View.VISIBLE : View.GONE}"
                     android:onClick="@{handlers::onSearchPressed}"
                     tools:ignore="ContentDescription"/>
-            </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.Rview.Button.Outlined.NoIcon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:onClick="@{handlers::onListHeaderActionPressed}"
+                    android:tag='@{id + "-action1"}'
+                    android:text='@{model.actions["action1"]}'
+                    android:visibility='@{model.actionsInHeader &amp;&amp; model.actions["action1"] != null ? View.VISIBLE : View.GONE}'/>
+
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.Rview.Button.Outlined.NoIcon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:onClick="@{handlers::onListHeaderActionPressed}"
+                    android:tag='@{id + "-action2"}'
+                    android:text='@{model.actions["action2"]}'
+                    android:visibility='@{model.actionsInHeader &amp;&amp; model.actions["action2"] != null ? View.VISIBLE : View.GONE}'/>
+            </com.google.android.flexbox.FlexboxLayout>
 
             <FrameLayout
                 android:layout_width="match_parent"
@@ -101,6 +106,10 @@
                     android:id="@+id/list"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
                     android:visibility="@{safeUnbox(model.empty) ? View.GONE : View.VISIBLE}"/>
 
                 <com.ruesga.rview.widget.StyleableTextView
@@ -118,17 +127,11 @@
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:visibility="@{model.actions.size() &gt; 0 ? View.VISIBLE : View.GONE}"
+                android:visibility="@{!model.actionsInHeader &amp;&amp; model.actions.size() &gt; 0 ? View.VISIBLE : View.GONE}"
                 android:paddingLeft="16dp"
                 android:paddingStart="16dp"
                 android:paddingRight="16dp"
                 android:paddingEnd="16dp">
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginBottom="16dp"
-                    android:background="?android:attr/listDivider" />
-
                 <com.google.android.flexbox.FlexboxLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -141,65 +144,52 @@
                     app:alignItems="flex_start"
                     app:alignContent="flex_start">
 
-                    <com.ruesga.rview.widget.StyleableTextView
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Widget.Rview.Button.Tonal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:padding="8dp"
-                        android:gravity="center"
-                        android:background="@drawable/bg_text_action"
-                        android:visibility='@{model.actions["action1"] != null ? View.VISIBLE : View.GONE}'
-                        android:text='@{model.actions["action1"]}'
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="8dp"
+                        android:onClick="@{handlers::onListHeaderActionPressed}"
                         android:tag='@{id + "-action1"}'
-                        android:onClick="@{handlers::onListHeaderActionPressed}"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?attr/colorPrimary"
-                        app:fontFamilyType="medium"
-                        android:textSize="12sp"/>
+                        android:text='@{model.actions["action1"]}'
+                        android:visibility='@{model.actions["action1"] != null ? View.VISIBLE : View.GONE}'
+                        app:icon='@{id.equals("files") ? @drawable/ic_edit : null}'
+                        app:iconGravity="end"
+                        app:iconSize="18dp"/>
 
-                    <com.ruesga.rview.widget.StyleableTextView
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Widget.Rview.Button.Tonal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:padding="8dp"
-                        android:gravity="center"
-                        android:background="@drawable/bg_text_action"
-                        android:visibility='@{model.actions["action2"] != null ? View.VISIBLE : View.GONE}'
-                        android:text='@{model.actions["action2"]}'
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="8dp"
+                        android:onClick="@{handlers::onListHeaderActionPressed}"
                         android:tag='@{id + "-action2"}'
-                        android:onClick="@{handlers::onListHeaderActionPressed}"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?attr/colorPrimary"
-                        app:fontFamilyType="medium"
-                        android:textSize="12sp"/>
+                        android:text='@{model.actions["action2"]}'
+                        android:visibility='@{model.actions["action2"] != null ? View.VISIBLE : View.GONE}'/>
 
-                    <com.ruesga.rview.widget.StyleableTextView
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Widget.Rview.Button.Tonal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:padding="8dp"
-                        android:gravity="center"
-                        android:background="@drawable/bg_text_action"
-                        android:visibility='@{model.actions["action3"] != null ? View.VISIBLE : View.GONE}'
-                        android:text='@{model.actions["action3"]}'
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="8dp"
+                        android:onClick="@{handlers::onListHeaderActionPressed}"
                         android:tag='@{id + "-action3"}'
-                        android:onClick="@{handlers::onListHeaderActionPressed}"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?attr/colorPrimary"
-                        app:fontFamilyType="medium"
-                        android:textSize="12sp"/>
+                        android:text='@{model.actions["action3"]}'
+                        android:visibility='@{model.actions["action3"] != null ? View.VISIBLE : View.GONE}'/>
 
-                    <com.ruesga.rview.widget.StyleableTextView
+                    <com.google.android.material.button.MaterialButton
+                        style="@style/Widget.Rview.Button.Tonal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:padding="8dp"
-                        android:gravity="center"
-                        android:background="@drawable/bg_text_action"
-                        android:visibility='@{model.actions["action4"] != null ? View.VISIBLE : View.GONE}'
-                        android:text='@{model.actions["action4"]}'
-                        android:tag='@{id + "-action4"}'
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="8dp"
                         android:onClick="@{handlers::onListHeaderActionPressed}"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?attr/colorPrimary"
-                        app:fontFamilyType="medium"
-                        android:textSize="12sp"/>
+                        android:tag='@{id + "-action4"}'
+                        android:text='@{model.actions["action4"]}'
+                        android:visibility='@{model.actions["action4"] != null ? View.VISIBLE : View.GONE}'/>
                 </com.google.android.flexbox.FlexboxLayout>
 
             </FrameLayout>

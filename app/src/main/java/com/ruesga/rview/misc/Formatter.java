@@ -22,6 +22,9 @@ import android.graphics.drawable.Drawable;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.graphics.Typeface;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.text.TextUtils;
 import android.text.style.LeadingMarginSpan;
 import android.text.style.RelativeSizeSpan;
@@ -122,6 +125,12 @@ public class Formatter {
         view.setText(getPrettyTime(view.getContext()).format(date));
     }
 
+    @BindingAdapter("bulletDateTime")
+    public static void toBulletDateTime(TextView view, Date date) {
+        view.setText(date == null ? null : view.getContext().getString(
+                R.string.bullet_format, getPrettyTime(view.getContext()).format(date)));
+    }
+
     @BindingAdapter("changeMessageAccount")
     public static void toChangeMessageAccount(TextView view, ChangeMessageInfo changeMessage) {
         if (changeMessage == null) {
@@ -212,6 +221,13 @@ public class Formatter {
 
         view.setBackground(null);
         toAccountDisplayName(view, accountInfo);
+    }
+
+    @BindingAdapter("highlightUnreviewedSubject")
+    public static void toHighlightedUnreviewedSubject(StyleableTextView view, boolean reviewed) {
+        view.setTypeface(TypefaceCache.getTypeface(view.getContext(),
+                sHighlightNotReviewed && !reviewed
+                        ? TypefaceCache.TF_BOLD : TypefaceCache.TF_REGULAR));
     }
 
     @BindingAdapter("highlightUnreviewed")
@@ -457,17 +473,35 @@ public class Formatter {
         view.addRegEx(linksScanners.toArray(new RegExLink[0]));
     }
 
-    @BindingAdapter("committer")
-    public static void toCommitter(TextView view, GitPersonalInfo info) {
-        if (info == null) {
+    @BindingAdapter("personName")
+    public static void toPersonName(TextView view, GitPersonalInfo person) {
+        if (person == null) {
             view.setText(null);
             return;
         }
 
-        String date = getPrettyTime(view.getContext()).format(info.date);
-        String txt = view.getContext().getString(
-                R.string.committer_format, info.name, info.email, date);
-        view.setText(txt);
+        final SpannableStringBuilder sb = new SpannableStringBuilder();
+        if (!TextUtils.isEmpty(person.name)) {
+            sb.append(person.name, new StyleSpan(Typeface.BOLD),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        if (!TextUtils.isEmpty(person.email)) {
+            sb.append(sb.length() > 0 ? "\n" : "").append(person.email);
+        }
+        view.setText(sb);
+    }
+
+    @BindingAdapter({"personAvatar", "personChange"})
+    public static void toPersonAvatar(ImageView view, GitPersonalInfo person, ChangeInfo change) {
+        final Context context = view.getContext();
+        final Drawable placeholder =
+                RviewImageHelper.getDefaultAvatar(context, R.color.md_secondary);
+        if (person == null) {
+            view.setImageDrawable(placeholder);
+            return;
+        }
+        RviewImageHelper.bindAvatar(
+                context, ModelHelper.findAccount(change, person), view, placeholder);
     }
 
     @BindingAdapter("score")
@@ -588,13 +622,20 @@ public class Formatter {
             return;
         }
 
+        // Neutral by default
+        int background = R.color.md_secondary_container;
+        int foreground = R.color.md_on_secondary_container;
+        boolean warning = false;
+        boolean success = false;
         if (!currentRevision) {
             view.setText(R.string.change_statuses_not_current);
         } else if (ChangeStatus.NEW.equals(change.status)) {
             if (mergeableInfo != null && !mergeableInfo.mergeable) {
                 view.setText(R.string.change_statuses_not_mergeable);
+                warning = true;
             } else if (change.submittable && !change.isWorkInProgress) {
                 view.setText(R.string.change_statuses_ready_to_submit);
+                success = true;
             } else {
                 // Submit requirements (3.5+) supersede the functions of the labels
                 String neededLabel = change.submitRequirements != null
@@ -604,6 +645,7 @@ public class Formatter {
                 if (neededLabel != null) {
                     view.setText(view.getContext().getString(
                             R.string.change_statuses_needs_label, neededLabel));
+                    warning = true;
                 } else {
                     view.setText(R.string.menu_open);
                 }
@@ -612,6 +654,7 @@ public class Formatter {
             view.setText(R.string.change_statuses_submitted);
         } else if (ChangeStatus.MERGED.equals(change.status)) {
             view.setText(R.string.menu_merged);
+            success = true;
         } else if (ChangeStatus.ABANDONED.equals(change.status)) {
             view.setText(R.string.menu_abandoned);
         } else if (ChangeStatus.DRAFT.equals(change.status)) {
@@ -619,6 +662,32 @@ public class Formatter {
         } else {
             view.setText(null);
         }
+
+        if (warning) {
+            background = R.color.status_warning_container;
+            foreground = R.color.status_on_warning_container;
+        } else if (success) {
+            background = R.color.score_approved_container;
+            foreground = R.color.score_on_approved_container;
+        }
+        final Context context = view.getContext();
+        view.setBackgroundTintList(ContextCompat.getColorStateList(context, background));
+        view.setTextColor(ContextCompat.getColor(context, foreground));
+
+        Drawable icon = null;
+        if (warning) {
+            icon = ContextCompat.getDrawable(context, R.drawable.ic_warning);
+            if (icon != null) {
+                final int size = context.getResources().getDimensionPixelSize(
+                        R.dimen.status_icon_size);
+                icon = icon.mutate();
+                icon.setTint(ContextCompat.getColor(context, foreground));
+                icon.setBounds(0, 0, size, size);
+            }
+        }
+        view.setCompoundDrawablesRelative(icon, null, null, null);
+        view.setCompoundDrawablePadding(context.getResources().getDimensionPixelSize(
+                R.dimen.status_icon_padding));
     }
 
     @BindingAdapter("addedVsDeleted")
@@ -916,21 +985,44 @@ public class Formatter {
             resId = R.string.commit_size_xs;
         } else if (delta < 50) {
             resId = R.string.commit_size_s;
-        } else if (delta < 250) {
+        } else if (delta < ModelHelper.LARGE_CHANGE_SIZE) {
             resId = R.string.commit_size_m;
         } else if (delta < 1000) {
             resId = R.string.commit_size_l;
         } else {
             resId = R.string.commit_size_xl;
         }
-        v.setText(String.format(Locale.US, "%s  (+%d, -%d)",
+        v.setText(String.format(Locale.US, "%s (+%d, -%d)",
                 v.getContext().getString(resId),
                 change.insertions,
                 change.deletions));
     }
 
+    @BindingAdapter("changedLines")
+    public static void toChangedLines(TextView view, FileInfo info) {
+        final SpannableStringBuilder sb = new SpannableStringBuilder();
+        if (info != null && info.linesInserted != null && info.linesInserted > 0) {
+            appendColored(view, sb, "+" + info.linesInserted, R.color.lines_added);
+        }
+        if (info != null && info.linesDeleted != null && info.linesDeleted > 0) {
+            appendColored(view, sb, "-" + info.linesDeleted, R.color.lines_deleted);
+        }
+        view.setText(sb);
+    }
+
+    private static void appendColored(
+            TextView view, SpannableStringBuilder sb, String text, int color) {
+        if (sb.length() > 0) {
+            sb.append(" ");
+        }
+        sb.append(text, new ForegroundColorSpan(ContextCompat.getColor(view.getContext(), color)),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+
     @BindingAdapter("colorifyReviewedMessage")
     public static void colorifyReviewedMessage(View v, ChangeMessageInfo message) {
+        // The view could be recycled
+        v.setBackgroundTintList(null);
         if (message == null || message.message == null) {
             return;
         }
@@ -961,14 +1053,10 @@ public class Formatter {
             }
         }
 
-        int color = android.R.color.transparent;
-        if (review < 0) {
-            color = R.color.messageWithNegativeReview;
+        if (review != 0) {
+            v.setBackgroundTintList(ContextCompat.getColorStateList(v.getContext(), review < 0
+                    ? R.color.messageWithNegativeReview : R.color.messageWithPositiveReview));
         }
-        if (review > 0) {
-            color = R.color.messageWithPositiveReview;
-        }
-        v.setBackgroundColor(ContextCompat.getColor(v.getContext(), color));
     }
 
     @BindingAdapter("resolveAttachmentIcon")

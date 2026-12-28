@@ -30,14 +30,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_chip"
+        android:minHeight="32dp"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp"
         android:tag="@{model}"
         android:onClick="@{handlers::onChipPressed}"
         android:orientation="horizontal">
 
         <com.ruesga.rview.widget.FixedSizeImageView
             android:id="@+id/avatar"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             app:srcCompat="@drawable/ic_account_circle"
             android:contentDescription="@null"/>
 
@@ -45,42 +48,30 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:paddingStart="5dp"
-            android:paddingEnd="8dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="12dp"
             android:paddingTop="2dp"
             android:paddingBottom="2dp"
             android:textAppearance="?android:attr/textAppearanceSmallInverse"
             android:textColor="?attr/colorOnSecondaryContainer"
-            android:textStyle="bold"
-            android:textSize="12sp"
+            app:fontFamilyType="medium"
+            android:textSize="14sp"
             android:singleLine="true"
             android:maxLines="1"
             android:ellipsize="end"
             app:accountDisplayName="@{model}"
             tools:ignore="Deprecated"/>
 
-        <View
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:layout_marginTop="2dp"
-            android:layout_marginBottom="2dp"
-            android:visibility="@{safeUnbox(removable) ? View.VISIBLE : View.GONE}"
-            android:background="?android:attr/listDivider" />
-
-        <com.ruesga.rview.widget.StyleableTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <ImageView
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="8dp"
             android:tag="@{model}"
-            android:paddingLeft="8dp"
-            android:paddingStart="8dp"
-            android:paddingRight="8dp"
-            android:paddingEnd="8dp"
-            android:textAppearance="?android:attr/textAppearanceSmallInverse"
-            android:textColor="?attr/colorOnSecondaryContainer"
-            android:textStyle="bold"
-            android:textSize="12sp"
+            app:srcCompat="@drawable/ic_close"
+            app:tint="?attr/colorOnSecondaryContainer"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_delete"
             android:visibility="@{safeUnbox(removable) ? View.VISIBLE : View.GONE}"
-            android:onClick="@{handlers::onRemovePressed}"
-            android:text="@string/chip_remove" />
+            android:onClick="@{handlers::onRemovePressed}"/>
     </LinearLayout>
 </layout>

@@ -126,7 +126,6 @@
 
     <!-- Formats -->
     <string name="account_suggest_format">\u0022<xliff:g id="committer_name" example="John Doe">%1$s</xliff:g> \u003c<xliff:g id="committer_email" example="john.doe@example.com">%2$s</xliff:g>\u003e\u0022</string>
-    <string name="committer_format"><xliff:g id="committer_name" example="John Doe">%1$s</xliff:g> \u003c<xliff:g id="committer_email" example="john.doe@example.com">%2$s</xliff:g>\u003e, <xliff:g id="commit_date" example="2 days ago">%3$s</xliff:g></string>
     <string name="added_vs_deleted"><xliff:g id="added" example="243 added">%1$s</xliff:g>, <xliff:g id="deleted" example="243 deleted">%2$s</xliff:g></string>
 
     <!-- Accounts -->
@@ -223,6 +222,11 @@
     <string name="change_details_header_messages_empty">Change has no messages</string>
     <string name="change_details_diff_against">Diff against: <xliff:g id="patch_set" example="1 (f3125b)">%1$s</xliff:g></string>
     <string name="change_details_diff_against_format"><xliff:g id="patch_set" example="1">%1$d</xliff:g> (<xliff:g id="commit" example="f3125b">%2$s</xliff:g>)</string>
+    <string name="change_details_copy_change_number">Copy change number</string>
+    <string name="change_details_copy_change_id">Copy Change-Id</string>
+    <string name="copy_to_clipboard">Copy to clipboard</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="open_in_browser">Open in the browser</string>
     <string name="change_details_id">Id.</string>
     <string name="change_details_status">Status</string>
     <string name="change_details_owner">Owner</string>
@@ -633,7 +637,6 @@
     <string name="fetching_blames">Fetching file blames\u2026</string>
 
     <!-- Chips -->
-    <string name="chip_remove" translatable="false">X</string>
     <string name="tag_labels_hint">Type a label tag</string>
 
     <!-- Notifications -->
@@ -720,6 +723,7 @@
     <string name="reviewer_update_removed_cc">Removed from CC:</string>
 
     <!-- Commit Size -->
+    <string name="bullet_format" translatable="false">\u0020\u2022 <xliff:g id="text" example="2 days ago">%1$s</xliff:g></string>
     <string name="commit_size_unknown">unknown</string>
     <string name="commit_size_xs">extra-small</string>
     <string name="commit_size_s">small</string>

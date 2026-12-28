@@ -22,11 +22,13 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Rect;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -36,6 +38,9 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.util.Pair;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -166,9 +171,11 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.ListPopupWindow;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.core.view.MenuProvider;
 import androidx.core.widget.NestedScrollView;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.core.os.BundleCompat;
@@ -244,6 +251,7 @@ public class ChangeDetailsFragment extends Fragment implements
         @StringRes
         public int header;
         public String selector;
+        public boolean actionsInHeader;
         public boolean visible;
         public boolean empty;
         public int emptyText;
@@ -315,6 +323,10 @@ public class ChangeDetailsFragment extends Fragment implements
 
         public void onSharePressed(View v) {
             mFragment.performShare();
+        }
+
+        public void onCopyPressed(View v) {
+            mFragment.performCopy((String) v.getTag());
         }
 
         public void onEditAssigneePressed(View v) {
@@ -1635,6 +1647,11 @@ public class ChangeDetailsFragment extends Fragment implements
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         startLoadersWithValidContext(savedInstanceState);
+
+        // The toolbar is shared with the list of changes in the two pane layout
+        if (!getResources().getBoolean(R.bool.config_is_two_pane)) {
+            setupToolbarMenu();
+        }
     }
 
     @Override
@@ -1719,6 +1736,7 @@ public class ChangeDetailsFragment extends Fragment implements
                     getContext(), mAccount);
 
             mEventHandlers = new EventHandlers(this);
+            mModel.msgListModel.actionsInHeader = true;
 
             mFileAdapter = new FileAdapter(mEventHandlers,
                     Preferences.isAccountShortFilenames(getContext(), mAccount));
@@ -1735,6 +1753,10 @@ public class ChangeDetailsFragment extends Fragment implements
                 }
             });
             mBinding.fileInfo.list.setNestedScrollingEnabled(true);
+            mBinding.fileInfo.list.setBackgroundResource(R.drawable.bg_container);
+            mBinding.fileInfo.list.setClipToOutline(true);
+            mBinding.fileInfo.list.addItemDecoration(new DividerItemDecoration(
+                    getContext(), RecyclerView.VERTICAL));
             mBinding.fileInfo.list.setAdapter(mFileAdapter);
 
             MessageAdapter.OnMessageViewCreatedListener cb = null;
@@ -1754,11 +1776,6 @@ public class ChangeDetailsFragment extends Fragment implements
                     mModel.isAuthenticated, isMessagesFolded, cb);
             mMessageAdapter.updateHideTaggedMessages(mHideTaggedMessages);
             mMessageAdapter.updateHideCIMessages(repo);
-            int leftPadding = getResources().getDimensionPixelSize(
-                    R.dimen.message_list_left_padding);
-            DividerItemDecoration messageDivider = new DividerItemDecoration(
-                    getContext(), RecyclerView.VERTICAL);
-            messageDivider.setMargins(leftPadding, 0);
             mBinding.messageInfo.list.setLayoutManager(new LinearLayoutManager(
                     getActivity(), RecyclerView.VERTICAL, false) {
                 @Override
@@ -1772,7 +1789,6 @@ public class ChangeDetailsFragment extends Fragment implements
                 }
             });
             mBinding.messageInfo.list.setNestedScrollingEnabled(true);
-            mBinding.messageInfo.list.addItemDecoration(messageDivider);
             mBinding.messageInfo.list.setAdapter(mMessageAdapter);
 
             mBinding.fastScroller.listenTo(() -> {
@@ -1983,6 +1999,9 @@ public class ChangeDetailsFragment extends Fragment implements
         if (ctx == null) {
             return;
         }
+        // Refresh the star of the toolbar
+        requireActivity().invalidateMenu();
+
         boolean open = !ChangeStatus.MERGED.equals(response.mChange.status) &&
             !ChangeStatus.ABANDONED.equals(response.mChange.status);
         final GerritApi api = ModelHelper.getGerritApi(ctx);
@@ -2733,6 +2752,52 @@ public class ChangeDetailsFragment extends Fragment implements
                 mBinding.setModel(mModel);
             }
             mModel.isLocked = false;
+        }
+    }
+
+    private void setupToolbarMenu() {
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                if (mResponse == null || mResponse.mChange == null) {
+                    return;
+                }
+                inflater.inflate(R.menu.change_details_menu, menu);
+                final boolean starred = mResponse.mChange.starred;
+                final MenuItem star = menu.findItem(R.id.menu_star);
+                star.setVisible(mModel.isAuthenticated);
+                star.setIcon(starred ? R.drawable.ic_starred : R.drawable.ic_unstarred);
+                star.setIconTintList(ColorStateList.valueOf(ContextCompat.getColor(
+                        requireContext(),
+                        starred ? R.color.starred : R.color.md_on_surface_variant)));
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                if (mResponse == null || mResponse.mChange == null) {
+                    return false;
+                }
+                final int itemId = item.getItemId();
+                if (itemId == R.id.menu_star) {
+                    performStarred(!mResponse.mChange.starred);
+                } else if (itemId == R.id.menu_share_change) {
+                    performShare();
+                } else if (itemId == R.id.menu_copy_change_number) {
+                    performCopy(String.valueOf(mResponse.mChange.legacyChangeId));
+                } else if (itemId == R.id.menu_copy_change_id) {
+                    performCopy(mResponse.mChange.changeId);
+                } else {
+                    return false;
+                }
+                return true;
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+    }
+
+    private void performCopy(String text) {
+        final Context context = getContext();
+        if (context != null) {
+            AndroidHelper.copyToClipboard(context, text);
         }
     }
 

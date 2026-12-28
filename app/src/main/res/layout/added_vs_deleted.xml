@@ -20,7 +20,7 @@
     <LinearLayout
         android:id="@+id/graph"
         android:layout_width="match_parent"
-        android:layout_height="12dp"
+        android:layout_height="8dp"
         android:orientation="horizontal">
         <View
             android:id="@+id/spacer_left"
@@ -32,7 +32,8 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight=".0"
-            android:background="@color/approved"/>
+            android:background="@drawable/bg_graph_bar"
+            android:backgroundTint="@color/approved"/>
         <View
             android:layout_width="1dp"
             android:layout_height="match_parent" />
@@ -41,7 +42,8 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight=".0"
-            android:background="@color/rejected" />
+            android:background="@drawable/bg_graph_bar"
+            android:backgroundTint="@color/rejected" />
         <View
             android:id="@+id/spacer_right"
             android:layout_width="0dp"
