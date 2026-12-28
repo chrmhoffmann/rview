@@ -16,18 +16,14 @@
 package com.ruesga.rview.fragments;
 
 import android.app.Activity;
-import android.graphics.drawable.ShapeDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
 
-import com.google.android.material.color.MaterialColors;
-import com.google.android.material.shape.MaterialShapes;
 import com.ruesga.rview.R;
 import com.ruesga.rview.adapters.BranchAdapter;
 import com.ruesga.rview.adapters.FilterableAdapter;
@@ -152,10 +148,7 @@ public class NewChangeDialogFragment extends FilterableDialogFragment {
         mBinding = DataBindingUtil.inflate(inflater, R.layout.new_change_dialog, container, true);
         mBinding.setModel(mModel);
 
-        final ShapeDrawable hero = MaterialShapes.createShapeDrawable(MaterialShapes.COOKIE_9);
-        hero.getPaint().setColor(MaterialColors.getColor(mBinding.heroShape,
-                com.google.android.material.R.attr.colorPrimaryContainer));
-        mBinding.heroShape.setBackground(hero);
+        setHeroShape(mBinding.heroShape);
 
         mProjectAdapter = new ProjectAdapter(mBinding.getRoot().getContext());
         mBranchAdapter = new BranchAdapter(mBinding.getRoot().getContext());
@@ -186,11 +179,7 @@ public class NewChangeDialogFragment extends FilterableDialogFragment {
     public void onDialogReveled() {
         super.onDialogReveled();
 
-        // The shape looks the same every 40 degrees, so it ends as it started
-        mBinding.heroShape.animate()
-                .rotation(120f)
-                .setInterpolator(new OvershootInterpolator())
-                .setDuration(700L);
+        animateHeroShape(mBinding.heroShape);
 
         EditText v = mBinding.project;
         v.clearFocus();

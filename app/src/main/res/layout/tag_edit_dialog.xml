@@ -34,24 +34,25 @@
             android:layout_marginStart="24dp"
             android:layout_marginEnd="24dp"
             android:layout_marginTop="16dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:background="@drawable/bg_box"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:background="@drawable/bg_dialog_field"
             tools:ignore="UselessParent">
             <com.ruesga.rview.widget.TagEditTextView
                 android:id="@+id/tags_editor"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
+                android:minHeight="56dp"
+                android:gravity="center_vertical"
                 android:background="@null"
                 android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp"
                 android:inputType="textNoSuggestions"
                 android:hint="@string/tag_labels_hint"
                 app:readonly="false"
-                app:chipBackgroundColor="@color/noscore"
-                app:chipTextColor="@android:color/white">
+                app:chipBackgroundColor="@color/md_secondary_container"
+                app:chipTextColor="@color/md_on_secondary_container">
                 <requestFocus />
             </com.ruesga.rview.widget.TagEditTextView>
         </FrameLayout>

@@ -30,6 +30,7 @@ import com.ruesga.rview.databinding.EditDialogBinding;
 
 import java.util.regex.Pattern;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -42,6 +43,7 @@ public class EditDialogFragment extends RevealDialogFragment {
 
     private static final String EXTRA_TITLE = "title";
     private static final String EXTRA_SUBTITLE = "subtitle";
+    private static final String EXTRA_ICON = "icon";
     private static final String EXTRA_VALUE = "value";
     private static final String EXTRA_HINT = "hint";
     private static final String EXTRA_ACTION = "action";
@@ -111,6 +113,13 @@ public class EditDialogFragment extends RevealDialogFragment {
         return fragment;
     }
 
+    /** Shows an icon in the title and in the field */
+    public EditDialogFragment withIcon(@DrawableRes int icon) {
+        //noinspection ConstantConditions
+        getArguments().putInt(EXTRA_ICON, icon);
+        return this;
+    }
+
     private int mRequestCode;
     private Bundle mRequestData;
     private Pattern mRegExp = null;
@@ -143,8 +152,13 @@ public class EditDialogFragment extends RevealDialogFragment {
         mBinding.edit.addTextChangedListener(mTextWatcher);
         mBinding.setModel(mModel);
 
-        builder.setTitle(title)
-                .setView(mBinding.getRoot())
+        final int icon = getArguments().getInt(EXTRA_ICON, 0);
+        if (icon != 0) {
+            mBinding.editWrapper.setStartIconDrawable(icon);
+        }
+
+        setDialogTitle(builder, title, icon);
+        builder.setView(mBinding.getRoot())
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(action, (dialog, which) -> performEditChanged());
     }

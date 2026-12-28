@@ -3108,7 +3108,7 @@ public class ChangeDetailsFragment extends Fragment implements
 
         EditDialogFragment fragment = EditDialogFragment.newInstance(title, null,
                 mResponse.mChange.topic, action, hint, true, true, false, null, v,
-                REQUEST_CODE_CHANGE_TOPIC, null);
+                REQUEST_CODE_CHANGE_TOPIC, null).withIcon(R.drawable.ic_topic);
         fragment.show(getChildFragmentManager(), EditDialogFragment.TAG);
     }
 

@@ -26,20 +26,22 @@
         android:orientation="vertical">
 
         <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Rview.TextInputLayout.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
             android:layout_marginEnd="24dp"
             android:layout_marginTop="16dp"
             android:hint="@string/actions_branch_hint"
+            app:startIconDrawable="@drawable/ic_branch"
             app:errorEnabled="false">
             <com.ruesga.rview.widget.DelayedAutocompleteTextView
                 android:id="@+id/branch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="14sp"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="16sp"
                 android:maxLines="1"
                 android:completionThreshold="1"
                 app:delay="300"
@@ -49,6 +51,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Rview.TextInputLayout.Filled"
             android:id="@+id/message_block"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -56,6 +59,7 @@
             android:layout_marginEnd="24dp"
             android:layout_marginTop="16dp"
             android:hint="@string/actions_message_hint"
+            app:startIconDrawable="@drawable/ic_comment"
             app:errorEnabled="false">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/message"
@@ -63,8 +67,8 @@
                 android:layout_height="wrap_content"
                 android:maxHeight="124dp"
                 android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="14sp"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="16sp"
                 android:scrollbars="vertical"
                 app:delay="300"
                 android:inputType="textMultiLine">

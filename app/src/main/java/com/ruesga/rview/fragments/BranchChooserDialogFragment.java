@@ -93,6 +93,12 @@ public class BranchChooserDialogFragment extends FilterableDialogFragment {
     }
 
     @Override
+    public int getDialogIcon() {
+        // Only the cherry-picks have a message
+        return mMessage != null ? R.drawable.ic_branch : R.drawable.ic_move;
+    }
+
+    @Override
     public int getDialogActionLabel() {
         return mActionRes;
     }

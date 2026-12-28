@@ -54,6 +54,16 @@
         <item name="alertDialogTheme">@style/ThemeOverlay.Rview.AlertDialog</item>
         <item name="textInputStyle">@style/Widget.Rview.TextInputLayout</item>
         <item name="materialCardViewStyle">@style/Widget.Rview.CardView</item>
+        <item name="popupMenuStyle">@style/Widget.Rview.PopupMenu</item>
+        <item name="listPopupWindowStyle">@style/Widget.Rview.PopupMenu.ListPopupWindow</item>
+    </style>
+
+    <style name="Widget.Rview.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup</item>
+    </style>
+
+    <style name="Widget.Rview.PopupMenu.ListPopupWindow" parent="Widget.Material3.PopupMenu.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/bg_popup</item>
     </style>
 
     <!-- The dialogs of the preferences aren't created with a MaterialAlertDialogBuilder, which is

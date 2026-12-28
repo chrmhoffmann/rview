@@ -108,8 +108,8 @@ public class TagEditDialogFragment extends RevealDialogFragment {
         }
         mBinding.setModel(mModel);
 
-        builder.setTitle(title)
-                .setView(mBinding.getRoot())
+        setDialogTitle(builder, title, R.drawable.ic_hashtag);
+        builder.setView(mBinding.getRoot())
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(action, (dialog, which) -> performEditChanged());
     }

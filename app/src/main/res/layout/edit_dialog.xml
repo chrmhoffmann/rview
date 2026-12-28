@@ -47,9 +47,11 @@
                 android:textSize="14sp" />
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Rview.TextInputLayout.Filled"
+                android:id="@+id/edit_wrapper"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="8dp"
                 android:hint="@{model.hint}"
                 app:errorEnabled="false">
                 <com.google.android.material.textfield.TextInputEditText
@@ -57,8 +59,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="14sp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="16sp"
                     android:minLines="@{model.isMultiLine ? 4 : 1}"
                     android:maxLines="@{model.isMultiLine ? 6 : 1}"
                     android:singleLine="@{!model.isMultiLine}"

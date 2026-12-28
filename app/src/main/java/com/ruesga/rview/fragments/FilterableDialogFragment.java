@@ -29,6 +29,7 @@ import com.ruesga.rview.adapters.FilterableAdapter;
 import com.ruesga.rview.misc.AndroidHelper;
 import com.ruesga.rview.widget.DelayedAutocompleteTextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -66,6 +67,11 @@ public abstract class FilterableDialogFragment extends RevealDialogFragment {
     public abstract @NonNull DelayedAutocompleteTextView[] getFilterView();
 
     public abstract @StringRes int getDialogTitle();
+
+    /** The icon over the title, or 0 to not show it */
+    public @DrawableRes int getDialogIcon() {
+        return 0;
+    }
 
     public abstract @StringRes int getDialogActionLabel();
 
@@ -135,8 +141,8 @@ public abstract class FilterableDialogFragment extends RevealDialogFragment {
             getFilterView()[i].setAdapter(getAdapter()[i]);
         }
 
-        builder.setTitle(getDialogTitle())
-                .setView(binding.getRoot())
+        setDialogTitle(builder, getString(getDialogTitle()), getDialogIcon());
+        builder.setView(binding.getRoot())
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(getDialogActionLabel(),
                         (dialog, which) -> performNotifyFilterSelected());
