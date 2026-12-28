@@ -22,13 +22,14 @@ import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.text.TextPaint;
+import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
-import android.view.animation.AccelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
 
 import com.ruesga.rview.R;
 import com.ruesga.rview.gerrit.model.ChangeStatus;
@@ -36,31 +37,24 @@ import com.ruesga.rview.model.Stats;
 
 import java.util.List;
 
-
+/** A bar for the open, merged and abandoned changes. The biggest one takes the whole width */
 public class MergedStatusChart extends View {
 
-    private final Object mLock = new Object();
+    private static final int BARS = 3;
 
-    private final RectF mViewArea = new RectF();
-    private final RectF mOpenRect = new RectF();
-    private final RectF mMergedRect = new RectF();
-    private final RectF mAbandonedRect = new RectF();
+    private final RectF mRect = new RectF();
+    private final Paint mTrackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mBarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint mLabelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
-    private final Paint mOpenPaint;
-    private final Paint mMergedPaint;
-    private final Paint mAbandonedPaint;
-    private final TextPaint mLabelPaint;
+    private final int[] mColors = {Color.DKGRAY, Color.DKGRAY, Color.DKGRAY};
+    private final String[] mLabels = new String[BARS];
+    private final int[] mValues = new int[BARS];
 
     private float mHeightBarPadding;
-    private float mMinBarWidth;
-
-    private int mTotal = 0;
-    private int mOpen = 0;
-    private int mMerged = 0;
-    private int mAbandoned = 0;
-
-    private float mLabelPadding;
-    private float mLabelHeight;
+    private final float mLabelPadding;
+    private int mLabelColor = Color.WHITE;
+    private int mOutsideLabelColor = Color.WHITE;
 
     private ValueAnimator mAnimator;
     private float mAnimationDelta = 0f;
@@ -75,16 +69,11 @@ public class MergedStatusChart extends View {
 
     public MergedStatusChart(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
 
         final Resources res = getResources();
         mHeightBarPadding = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, 5, res.getDisplayMetrics());
-        mMinBarWidth = 0f;
-        int openColor = Color.DKGRAY;
-        int mergedColor = Color.DKGRAY;
-        int abandonedColor = Color.DKGRAY;
-        int textColor = Color.WHITE;
+        mTrackPaint.setColor(Color.TRANSPARENT);
 
         Resources.Theme theme = context.getTheme();
         TypedArray a = theme.obtainStyledAttributes(
@@ -94,43 +83,28 @@ public class MergedStatusChart extends View {
             int attr = a.getIndex(i);
             if (attr == R.styleable.MergedStatusChart_heightBarPadding) {
                 mHeightBarPadding = a.getDimension(attr, mHeightBarPadding);
-            } else if (attr == R.styleable.MergedStatusChart_minBarWidth) {
-                mMinBarWidth = a.getDimension(attr, mMinBarWidth);
             } else if (attr == R.styleable.MergedStatusChart_openColor) {
-                openColor = a.getColor(attr, openColor);
+                mColors[0] = a.getColor(attr, mColors[0]);
             } else if (attr == R.styleable.MergedStatusChart_mergedColor) {
-                mergedColor = a.getColor(attr, mergedColor);
+                mColors[1] = a.getColor(attr, mColors[1]);
             } else if (attr == R.styleable.MergedStatusChart_abandonedColor) {
-                abandonedColor = a.getColor(attr, abandonedColor);
+                mColors[2] = a.getColor(attr, mColors[2]);
+            } else if (attr == R.styleable.MergedStatusChart_trackColor) {
+                mTrackPaint.setColor(a.getColor(attr, Color.TRANSPARENT));
             } else if (attr == R.styleable.MergedStatusChart_statusLabelTextColor) {
-                textColor = a.getColor(attr, textColor);
+                mLabelColor = a.getColor(attr, mLabelColor);
+            } else if (attr == R.styleable.MergedStatusChart_statusOutsideLabelTextColor) {
+                mOutsideLabelColor = a.getColor(attr, mOutsideLabelColor);
             }
         }
         a.recycle();
 
-        mOpenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        mOpenPaint.setStyle(Paint.Style.FILL);
-        mMergedPaint = new Paint(mOpenPaint);
-        mAbandonedPaint = new Paint(mOpenPaint);
-        mOpenPaint.setColor(openColor);
-        mMergedPaint.setColor(mergedColor);
-        mAbandonedPaint.setColor(abandonedColor);
-
-        mLabelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.LINEAR_TEXT_FLAG);
-        mLabelPaint.setTextAlign(Paint.Align.LEFT);
-        mLabelPaint.setFakeBoldText(true);
-        mLabelPaint.setColor(textColor);
+        mLabelPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         mLabelPaint.setTextSize(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_SP, 10f, res.getDisplayMetrics()));
+                TypedValue.COMPLEX_UNIT_SP, 14f, res.getDisplayMetrics()));
         mLabelPadding = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_SP, 2f, res.getDisplayMetrics());
-        Rect bounds = new Rect();
-        mLabelPaint.getTextBounds("0", 0, 1, bounds);
-        mLabelHeight = bounds.height();
-
-        if (getBackground() == null) {
-            setBackgroundColor(Color.TRANSPARENT);
-        }
+                TypedValue.COMPLEX_UNIT_DIP, 14f, res.getDisplayMetrics());
+        updateLabels();
     }
 
     @Override
@@ -146,65 +120,47 @@ public class MergedStatusChart extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
 
-        // Bars
-        canvas.drawRect(
-                mOpenRect.left,
-                mOpenRect.top,
-                Math.min(mViewArea.width() * mAnimationDelta, mOpenRect.right),
-                mOpenRect.bottom,
-                mOpenPaint);
-        canvas.drawRect(
-                mMergedRect.left,
-                mMergedRect.top,
-                Math.min(mViewArea.width() * mAnimationDelta, mMergedRect.right),
-                mMergedRect.bottom,
-                mMergedPaint);
-        canvas.drawRect(
-                mAbandonedRect.left,
-                mAbandonedRect.top,
-                Math.min(mViewArea.width() * mAnimationDelta, mAbandonedRect.right),
-                mAbandonedRect.bottom,
-                mAbandonedPaint);
+        final float left = getPaddingLeft();
+        final float width = getWidth() - left - getPaddingRight();
+        final float height = (getHeight() - getPaddingTop() - getPaddingBottom()
+                - mHeightBarPadding * (BARS - 1)) / BARS;
+        final float textCenter = (mLabelPaint.ascent() + mLabelPaint.descent()) / 2f;
+        final int max = Math.max(1, Math.max(mValues[0], Math.max(mValues[1], mValues[2])));
+        for (int i = 0; i < BARS; i++) {
+            final float top = getPaddingTop() + (height + mHeightBarPadding) * i;
+            mRect.set(left, top, left + width, top + height);
+            canvas.drawRoundRect(mRect, height / 2f, height / 2f, mTrackPaint);
 
-        // Number of items as text
-        if (mAnimationDelta > .9f) {
-            canvas.drawText(
-                    String.valueOf(mOpen),
-                    mOpenRect.left + mLabelPadding,
-                    mOpenRect.top + (mOpenRect.height() / 2) + (mLabelHeight / 2),
-                    mLabelPaint);
-            canvas.drawText(
-                    String.valueOf(mMerged),
-                    mOpenRect.left + mLabelPadding,
-                    mMergedRect.top + (mMergedRect.height() / 2) + (mLabelHeight / 2),
-                    mLabelPaint);
-            canvas.drawText(
-                    String.valueOf(mAbandoned),
-                    mOpenRect.left + mLabelPadding,
-                    mAbandonedRect.top + (mAbandonedRect.height() / 2) + (mLabelHeight / 2),
-                    mLabelPaint);
+            // A bar is at least a circle, except if it doesn't have changes
+            float barWidth = 0f;
+            if (mValues[i] > 0) {
+                barWidth = Math.max(height, width * mValues[i] / max * mAnimationDelta);
+                mRect.right = left + barWidth;
+                mBarPaint.setColor(mColors[i]);
+                canvas.drawRoundRect(mRect, height / 2f, height / 2f, mBarPaint);
+            }
+
+            // The label goes after the bar if it doesn't fit inside
+            final boolean fits = mLabelPaint.measureText(mLabels[i])
+                    + mLabelPadding * 2 <= width * mValues[i] / max;
+            mLabelPaint.setColor(fits ? mLabelColor : mOutsideLabelColor);
+            canvas.drawText(mLabels[i], left + mLabelPadding + (fits ? 0 : barWidth),
+                    top + height / 2f - textCenter, mLabelPaint);
         }
     }
 
     public void update(List<Stats> stats) {
-        int total = 0, open = 0, merged = 0, abandoned = 0;
+        mValues[0] = mValues[1] = mValues[2] = 0;
         for (Stats s : stats) {
             if (s.mStatus.equals(ChangeStatus.NEW)) {
-                open++;
+                mValues[0]++;
             } else if (s.mStatus.equals(ChangeStatus.MERGED)) {
-                merged++;
+                mValues[1]++;
             } else if (s.mStatus.equals(ChangeStatus.ABANDONED)) {
-                abandoned++;
+                mValues[2]++;
             }
-            total++;
         }
-        synchronized (mLock) {
-            mOpen = open;
-            mMerged = merged;
-            mAbandoned = abandoned;
-            mTotal = total;
-            computeDrawObjects();
-        }
+        updateLabels();
 
         // Animate the chart
         if (mAnimator != null && mAnimator.isRunning()) {
@@ -212,49 +168,21 @@ public class MergedStatusChart extends View {
         }
         mAnimationDelta = 0f;
         mAnimator = ValueAnimator.ofFloat(0f, 1f);
-        mAnimator.setInterpolator(new AccelerateInterpolator());
-        mAnimator.setDuration(350L);
+        mAnimator.setInterpolator(new DecelerateInterpolator());
+        mAnimator.setDuration(500L);
         mAnimator.addUpdateListener(animation -> {
-            mAnimationDelta = animation.getAnimatedFraction();
+            mAnimationDelta = (float) animation.getAnimatedValue();
             postInvalidateOnAnimation();
         });
         mAnimator.start();
     }
 
-    @Override
-    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-        super.onLayout(changed, left, top, right, bottom);
-
-        // View area
-        mViewArea.set(
-                getPaddingLeft(),
-                getPaddingTop(),
-                getWidth() - getPaddingRight(),
-                getHeight() - getPaddingBottom());
-
-        // Create the drawing objects
-        synchronized (mLock) {
-            computeDrawObjects();
+    private void updateLabels() {
+        final int[] names = {R.string.menu_open, R.string.menu_merged, R.string.menu_abandoned};
+        for (int i = 0; i < BARS; i++) {
+            mLabels[i] = getResources().getString(R.string.stats_page_stats_status,
+                    getResources().getString(names[i]), mValues[i]);
         }
-    }
-
-    private void computeDrawObjects() {
-        float barHeight = (mViewArea.height() - (mHeightBarPadding * 4)) / 3;
-        float totalWidth = mViewArea.width();
-        mOpenRect.set(
-                0,
-                mHeightBarPadding,
-                mTotal == 0 ? 0 : Math.max((totalWidth * mOpen / mTotal), mMinBarWidth),
-                mHeightBarPadding + barHeight);
-        mMergedRect.set(
-                0,
-                (mHeightBarPadding * 2) + barHeight,
-                mTotal == 0 ? 0 : Math.max((totalWidth * mMerged / mTotal), mMinBarWidth),
-                (mHeightBarPadding * 2) + (barHeight * 2));
-        mAbandonedRect.set(
-                0,
-                (mHeightBarPadding * 3) + (barHeight * 2),
-                mTotal == 0 ? 0 : Math.max((totalWidth * mAbandoned / mTotal), mMinBarWidth),
-                (mHeightBarPadding * 3) + (barHeight * 3));
+        setContentDescription(TextUtils.join(", ", mLabels));
     }
 }

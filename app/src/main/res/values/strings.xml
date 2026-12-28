@@ -572,9 +572,13 @@
     <string name="stats_page_stats_title">Stats</string>
     <string name="stats_page_stats_merged_status_title">Open vs Merged vs Abandoned</string>
     <string name="stats_page_stats_activity_title">Activity</string>
-    <string name="stats_page_stats_top_5">Top 5</string>
+    <string name="stats_page_stats_top_contributors">Top 5 contributors</string>
+    <string name="stats_page_stats_top_projects">Top 5 projects</string>
     <string name="stats_page_stats_empty">No stats available</string>
-    <string name="stats_page_stats_computed_last_30_days">(last 30 days)</string>
+    <string name="stats_page_stats_last_days">Last %1$d days</string>
+    <string name="stats_page_stats_peak">Peak: %1$d</string>
+    <string name="stats_page_stats_status">%1$s \u2022 %2$d</string>
+    <string name="stats_page_stats_rank">#%1$d</string>
 
     <!-- Account stats -->
     <string name="account_details">Account</string>
@@ -594,6 +598,7 @@
     <string name="project_details_name">Name</string>
     <string name="project_details_parent">Parent</string>
     <string name="project_details_description">Description</string>
+    <string name="project_details_no_description">No description provided</string>
     <string name="project_details_status">Status</string>
     <string name="project_details_status_active">Active</string>
     <string name="project_details_status_read_only">Read-only</string>

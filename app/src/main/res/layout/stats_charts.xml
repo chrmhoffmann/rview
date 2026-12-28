@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 Jorge Ruesga
+
+     Licensed under the Apache License, ServerVersion 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+ -->
+<layout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <import type="android.view.View" />
+        <variable name="loading" type="java.lang.Boolean" />
+        <variable name="empty" type="java.lang.Boolean" />
+        <variable name="period" type="java.lang.String" />
+        <variable name="topTitle" type="java.lang.String" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.ruesga.rview.widget.StyleableTextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                style="@style/HeaderLabel"
+                android:text="@string/stats_page_stats_title" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.Rview.Button.Tonal.Dropdown"
+                android:id="@+id/period_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@{period}" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="160dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="@{!safeUnbox(loading) &amp;&amp; !safeUnbox(empty) ? View.VISIBLE : View.INVISIBLE}">
+
+                <!-- Activity -->
+                <com.ruesga.rview.widget.StyleableTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    style="@style/TitleLabel"
+                    android:text="@string/stats_page_stats_activity_title" />
+
+                <com.ruesga.rview.widget.ActivityStatsChart
+                    android:id="@+id/activity_chart"
+                    android:layout_width="match_parent"
+                    android:layout_height="192dp"
+                    app:charLineColor="?attr/colorPrimary"
+                    app:charLineTextColor="?attr/colorOnSurfaceVariant" />
+
+                <!-- Merged status -->
+                <com.ruesga.rview.widget.StyleableTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="8dp"
+                    style="@style/TitleLabel"
+                    android:text="@string/stats_page_stats_merged_status_title" />
+
+                <com.ruesga.rview.widget.MergedStatusChart
+                    android:id="@+id/merged_status_chart"
+                    android:layout_width="match_parent"
+                    android:layout_height="124dp"
+                    app:heightBarPadding="8dp"
+                    app:openColor="@color/stats_open"
+                    app:mergedColor="@color/stats_merged"
+                    app:abandonedColor="@color/stats_abandoned"
+                    app:trackColor="?attr/colorSurfaceContainerHighest"
+                    app:statusLabelTextColor="@color/stats_on_status"
+                    app:statusOutsideLabelTextColor="?attr/colorOnSurface" />
+
+                <!-- Top 5 -->
+                <com.ruesga.rview.widget.StyleableTextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    style="@style/TitleLabel"
+                    android:text="@{topTitle}" />
+
+                <com.ruesga.rview.widget.Top5StatsView
+                    android:id="@+id/top5_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+
+            <com.ruesga.rview.widget.StyleableTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="64dp"
+                android:text="@string/stats_page_stats_empty"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="@{!safeUnbox(loading) &amp;&amp; safeUnbox(empty) ? View.VISIBLE : View.GONE}" />
+
+            <com.google.android.material.loadingindicator.LoadingIndicator
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="56dp"
+                android:indeterminate="true"
+                android:visibility="@{safeUnbox(loading) ? View.VISIBLE : View.GONE}" />
+        </FrameLayout>
+    </LinearLayout>
+</layout>

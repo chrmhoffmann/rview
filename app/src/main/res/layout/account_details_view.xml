@@ -37,26 +37,20 @@
             android:orientation="vertical">
             <com.ruesga.rview.widget.FixedSizeImageView
                 android:id="@+id/avatar"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_gravity="center_horizontal"
                 android:layout_marginTop="8dp"
                 tools:ignore="ContentDescription"/>
 
-            <com.ruesga.rview.widget.StyleableTextView
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.Rview.Button.Tonal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:padding="8dp"
-                android:gravity="center"
-                android:background="@drawable/bg_text_action"
+                android:layout_marginTop="4dp"
                 android:onClick="@{handlers::onFollowPressed}"
                 android:text="@{safeUnbox(follow) ? @string/account_details_unfollow : @string/account_details_follow}"
-                android:visibility="@{model.accountId != 0 ? View.VISIBLE : View.GONE}"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?attr/colorPrimary"
-                app:fontFamilyType="medium"
-                android:textSize="10sp"
-                tools:ignore="SmallSp" />
+                android:visibility="@{model.accountId != 0 ? View.VISIBLE : View.GONE}" />
         </LinearLayout>
 
         <LinearLayout
@@ -76,17 +70,17 @@
                     android:layout_height="wrap_content"
                     android:text="@string/account_details_id"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     android:text="@{String.valueOf(model.accountId)}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="@{model == null ? View.GONE : View.VISIBLE}"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -99,17 +93,17 @@
                     android:layout_height="wrap_content"
                     android:text="@string/account_details_username"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     android:text="@{model.username}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="@{model == null ? View.GONE : View.VISIBLE}"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -122,17 +116,17 @@
                     android:layout_height="wrap_content"
                     android:text="@string/account_details_name"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     android:text="@{model.name}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="@{model == null ? View.GONE : View.VISIBLE}"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -146,16 +140,16 @@
                     android:layout_height="wrap_content"
                     android:text="@string/account_details_display_name"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     android:text="@{model.displayName}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -168,17 +162,17 @@
                     android:layout_height="wrap_content"
                     android:text="@string/account_details_emails"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.RegExLinkifyTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     app:accountEmails="@{model}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="@{model == null ? View.GONE : View.VISIBLE}"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -192,16 +186,16 @@
                     android:layout_height="wrap_content"
                     android:text="@string/account_details_registered_on"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     app:prettyDateTime="@{model.registeredOn}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -215,16 +209,16 @@
                     android:layout_height="wrap_content"
                     android:text="@string/account_details_status"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     app:accountStatus="@{model.status}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -237,16 +231,16 @@
                     android:layout_height="wrap_content"
                     android:text="@string/account_details_active"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     app:bindBoolean="@{!safeUnbox(model.inactive)}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

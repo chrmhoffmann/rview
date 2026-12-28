@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     Copyright (C) 2016 Jorge Ruesga
+     Copyright (C) 2026 Jorge Ruesga
 
      Licensed under the Apache License, ServerVersion 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -15,43 +15,82 @@
      limitations under the License.
  -->
 <layout
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data>
-        <variable name="even" type="java.lang.Boolean" />
         <variable name="model" type="com.ruesga.rview.widget.Top5StatsView.Model" />
         <variable name="handlers" type="com.ruesga.rview.widget.Top5StatsView.EventHandlers" />
     </data>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="36dp"
-        android:minHeight="?attr/listPreferredItemHeightSmall"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:gravity="center_vertical"
-        android:background="@{safeUnbox(even) ? @color/md_surface_container_high : @android:color/transparent}"
+        android:background="?attr/selectableItemBackground"
         android:onClick="@{handlers::onItemPressed}"
         android:tag="@{model.tag}"
         android:orientation="horizontal">
 
-        <com.ruesga.rview.widget.StyleableTextView
-            android:layout_width="24dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:gravity="end"
-            android:text="@{model.count}"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="12sp" />
+        <com.ruesga.rview.widget.FixedSizeImageView
+            android:id="@+id/avatar"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            tools:ignore="ContentDescription" />
 
         <com.ruesga.rview.widget.StyleableTextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:id="@+id/rank"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:layout_marginStart="8dp"
-            android:text="@{model.item}"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?android:attr/textColorSecondary"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textSize="12sp" />
+            android:background="@drawable/bg_circle"
+            android:gravity="center"
+            android:text="@{model.rank}"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:letterSpacing="0"
+            app:fontFamilyType="bold" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.ruesga.rview.widget.StyleableTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="middle"
+                android:maxLines="1"
+                android:text="@{model.title}"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textColor="?attr/colorOnSurface"
+                android:letterSpacing="0" />
+
+            <com.ruesga.rview.widget.StyleableTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@{model.subtitle}"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:letterSpacing="0" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:layout_width="72dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:importantForAccessibility="no"
+            android:max="100"
+            android:progress="@{model.percent}"
+            app:indicatorColor="?attr/colorPrimary"
+            app:trackColor="?attr/colorSurfaceContainerHighest"
+            app:trackCornerRadius="4dp"
+            app:trackStopIndicatorSize="0dp"
+            app:trackThickness="8dp" />
     </LinearLayout>
 </layout>

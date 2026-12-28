@@ -86,8 +86,13 @@
     <color name="diffHighlightColor">#d32f2f</color>
 
     <color name="stats_open">#90caf9</color>
-    <color name="stats_merged">#aed581</color>
-    <color name="stats_abandoned">#a1887f</color>
+    <color name="stats_merged">#a5d6a7</color>
+    <color name="stats_abandoned">#ef9a9a</color>
+    <color name="stats_on_status">#10191f</color>
+    <color name="stats_rank_1">#ffd97a</color>
+    <color name="stats_rank_2">#c5ccd3</color>
+    <color name="stats_rank_3">#dba679</color>
+    <color name="stats_on_rank">#2b2113</color>
 
     <color name="statusEmojiTextColor">@android:color/black</color>
 

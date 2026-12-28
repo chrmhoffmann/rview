@@ -76,9 +76,9 @@
     <color name="diffCommentBackgroundColor">#3d3816</color>
     <color name="diffHighlightColor">#ef5350</color>
 
-    <color name="stats_open">#05668d</color>
-    <color name="stats_merged">#558b2f</color>
-    <color name="stats_abandoned">#c62828</color>
+    <color name="stats_open">#8ab4e8</color>
+    <color name="stats_merged">#81c784</color>
+    <color name="stats_abandoned">#e58383</color>
 
     <color name="starred">#ffd54f</color>
 

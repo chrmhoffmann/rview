@@ -22,30 +22,34 @@ import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.PointF;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.text.TextPaint;
+import android.text.format.DateFormat;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
-import android.view.animation.AccelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
 
+import com.google.android.material.color.MaterialColors;
 import com.ruesga.rview.R;
-import com.ruesga.rview.tasks.BackgroundTask;
 import com.ruesga.rview.model.Stats;
+import com.ruesga.rview.tasks.BackgroundTask;
 
 import java.lang.ref.WeakReference;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.TreeMap;
+
+import androidx.core.graphics.ColorUtils;
 
 
 public class ActivityStatsChart extends View {
@@ -54,9 +58,12 @@ public class ActivityStatsChart extends View {
         private final List<Stats> mStats;
         private final WeakReference<ActivityStatsChart> mView;
 
-        AggregateStatsTask(ActivityStatsChart view, List<Stats> stats) {
+        private final int mDays;
+
+        AggregateStatsTask(ActivityStatsChart view, List<Stats> stats, int days) {
             mView = new WeakReference<>(view);
             mStats = stats;
+            mDays = days;
         }
 
         @Override
@@ -82,7 +89,7 @@ public class ActivityStatsChart extends View {
             Calendar e = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
             truncateCalendar(e);
             Calendar s = (Calendar) e.clone();
-            s.add(Calendar.DAY_OF_YEAR, (MAX_DAYS - 1) * -1);
+            s.add(Calendar.DAY_OF_YEAR, (mDays - 1) * -1);
 
             while (s.compareTo(e) <= 0) {
                 aggregatedStats.put(s.getTimeInMillis(), 0);
@@ -112,61 +119,55 @@ public class ActivityStatsChart extends View {
         }
 
         private void updateView(Map<Long, Integer> aggregatedStats) {
-            float[] data = new float[MAX_DAYS];
-            float max = 0f;
-            float min = -1f;
+            int[] data = new int[aggregatedStats.size()];
+            long[] dates = new long[data.length];
+            int peak = 0;
             int i = 0;
-            for (Long key : aggregatedStats.keySet()) {
-                data[i] = aggregatedStats.get(key);
-                i++;
-            }
-            for (float v : data) {
-                max = Math.max(max, v);
-                if (min == -1) {
-                    min = v;
-                } else {
-                    min = Math.min(min, v);
+            for (Map.Entry<Long, Integer> entry : aggregatedStats.entrySet()) {
+                dates[i] = entry.getKey();
+                data[i] = entry.getValue();
+                if (data[i] > data[peak]) {
+                    peak = i;
                 }
+                i++;
             }
 
             // Swap the data
             final ActivityStatsChart view = mView.get();
             if (view != null) {
-                synchronized (view.mLock) {
-                    view.mData = data;
-                    view.mMinVal = Math.abs(min);
-                    view.mMaxVal = max;
-                    view.computeDrawObjects();
-                }
+                view.mData = data;
+                view.mDates = dates;
+                view.mPeak = peak;
+                view.computeDrawObjects();
             }
         }
     }
 
 
-    private static final int MAX_Y_TICKS_LABELS = 5;
-    private static final int MAX_DAYS = 30;
+    private static final int Y_INTERVALS = 4;
+    private static final int X_LABELS = 4;
 
-    private float[] mData;
-    private final String[] mYTicksLabels = new String[MAX_Y_TICKS_LABELS];
-    private float mMinVal, mMaxVal;
-    private boolean mDataAvailable;
+    private int[] mData = new int[0];
+    private long[] mDates = new long[0];
+    private int mPeak;
+    // The changes between two grid lines. It's an integer because the changes can't be divided
+    private int mYStep = 1;
 
+    // The area of the lines, without the labels
     private final RectF mViewArea = new RectF();
-    private final PointF mPoint = new PointF();
+    private final RectF mPeakRect = new RectF();
 
     private final Path mLinePath = new Path();
     private final Path mAreaPath = new Path();
 
-    private final Object mLock = new Object();
-
     private final Paint mLinePaint;
     private final Paint mAreaPaint;
     private final Paint mGridLinesPaint;
+    private final Paint mPeakPaint;
     private final TextPaint mTicksPaint;
+    private final TextPaint mPeakTextPaint;
 
-    private final DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.getDefault());
-    private final DecimalFormat mYTicksFormatter = new DecimalFormat("#0", symbols);
-    private final DecimalFormat mYTicksDecFormatter = new DecimalFormat("#0.00", symbols);
+    private final SimpleDateFormat mDateFormatter;
 
     private ValueAnimator mAnimator;
     private float mAnimationDelta = 0f;
@@ -183,9 +184,6 @@ public class ActivityStatsChart extends View {
 
     public ActivityStatsChart(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-
-        final Resources r = getResources();
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
 
         int color = Color.DKGRAY;
         int textColor = Color.WHITE;
@@ -204,35 +202,51 @@ public class ActivityStatsChart extends View {
         }
         a.recycle();
 
-        mLinePaint = new Paint();
+        mLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         mLinePaint.setStyle(Paint.Style.STROKE);
+        mLinePaint.setStrokeCap(Paint.Cap.ROUND);
+        mLinePaint.setStrokeJoin(Paint.Join.ROUND);
         mLinePaint.setColor(color);
-        mLinePaint.setStrokeWidth(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, 1.5f, r.getDisplayMetrics()));
+        mLinePaint.setStrokeWidth(dp(2.5f));
 
-        mAreaPaint = new Paint(mLinePaint);
+        mAreaPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         mAreaPaint.setStyle(Paint.Style.FILL);
-        mAreaPaint.setAlpha(180);
 
         mGridLinesPaint = new Paint();
         mGridLinesPaint.setStyle(Paint.Style.STROKE);
-        mGridLinesPaint.setColor(textColor);
-        mGridLinesPaint.setStrokeWidth(
-                TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 0.5f, r.getDisplayMetrics()));
-        mGridLinesPaint.setAlpha(90);
-        mGridLinesPaint.setPathEffect(new DashPathEffect(new float[]{10, 10}, 0));
+        mGridLinesPaint.setColor(MaterialColors.getColor(
+                this, com.google.android.material.R.attr.colorOutlineVariant));
+        mGridLinesPaint.setStrokeWidth(dp(1f));
 
-        mTicksPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.LINEAR_TEXT_FLAG);
+        mPeakPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        mPeakPaint.setColor(MaterialColors.getColor(
+                this, com.google.android.material.R.attr.colorSecondaryContainer));
+
+        mTicksPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         mTicksPaint.setColor(textColor);
-        mTicksPaint.setTextAlign(Paint.Align.RIGHT);
-        mTicksPaint.setAlpha(180);
-        mTicksPaint.setTextSize(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_SP, 8f, r.getDisplayMetrics()));
+        mTicksPaint.setTextSize(sp(11f));
 
-        // Ensure we have a background. Otherwise it will not draw anything
-        if (getBackground() == null) {
-            setBackgroundColor(Color.TRANSPARENT);
-        }
+        mPeakTextPaint = new TextPaint(mTicksPaint);
+        mPeakTextPaint.setColor(MaterialColors.getColor(
+                this, com.google.android.material.R.attr.colorOnSecondaryContainer));
+        mPeakTextPaint.setTextAlign(Paint.Align.CENTER);
+        mPeakTextPaint.setTextSize(sp(12f));
+
+        // The days are computed in UTC
+        final Locale locale = getResources().getConfiguration().getLocales().get(0);
+        mDateFormatter = new SimpleDateFormat(
+                DateFormat.getBestDateTimePattern(locale, "MMMd"), locale);
+        mDateFormatter.setTimeZone(TimeZone.getTimeZone("UTC"));
+    }
+
+    private float dp(float value) {
+        return TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics());
+    }
+
+    private float sp(float value) {
+        return TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP, value, getResources().getDisplayMetrics());
     }
 
     @Override
@@ -248,109 +262,114 @@ public class ActivityStatsChart extends View {
         }
     }
 
-    public void update(List<Stats> stats) {
+    public void update(List<Stats> stats, int days) {
         if (mTask != null) {
             mTask.cancel(true);
         }
 
-        mTask = new AggregateStatsTask(this, stats);
+        mTask = new AggregateStatsTask(this, stats, days);
         mTask.execute();
     }
 
     private void computeDrawObjects() {
-        final float steps = (mMaxVal - mMinVal) * 0.1f;
-        final float min = Math.max(0, mMinVal - steps);
-        final float max = mMaxVal + steps;
-
-        // Choose the right formatter based on the max/min diff
-        final DecimalFormat formatter = (max - min) < (MAX_Y_TICKS_LABELS * 2)
-                ? mYTicksDecFormatter : mYTicksFormatter;
-
         mLinePath.reset();
         mAreaPath.reset();
-        if (mData != null && mData.length > 0) {
-            for (int i = 0; i < mData.length; i++) {
-                fillPointFromValue(i, mData[i], min, max);
-                if (i == 0) {
-                    mLinePath.moveTo(mPoint.x, mPoint.y);
-                    mAreaPath.moveTo(mPoint.x, mPoint.y);
-                } else {
-                    mLinePath.lineTo(mPoint.x, mPoint.y);
-                    mAreaPath.lineTo(mPoint.x, mPoint.y);
-                }
-            }
-            mAreaPath.lineTo(mViewArea.right, mViewArea.bottom);
-            mAreaPath.lineTo(mViewArea.left, mViewArea.bottom);
-            mAreaPath.close();
-
-            float gap = mViewArea.height() / (MAX_Y_TICKS_LABELS * 1f);
-            for (int i = 0; i < MAX_Y_TICKS_LABELS; i++) {
-                float v = Math.max(max - ((max - min) * (gap * (i + 1))) / mViewArea.height(), 0);
-                mYTicksLabels[i] = formatter.format(Math.abs(v));
-            }
-
-            mDataAvailable = true;
-        } else {
-            float y = TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP, 2f, getResources().getDisplayMetrics());
-            mLinePath.moveTo(mViewArea.left, mViewArea.bottom - y);
-            mLinePath.lineTo(mViewArea.right, mViewArea.bottom - y);
-            mAreaPath.addRect(mViewArea.left, mViewArea.bottom - y,
-                    mViewArea.right, mViewArea.bottom, Path.Direction.CCW);
-
-            mDataAvailable = false;
+        if (mData.length < 2 || getWidth() == 0) {
+            return;
         }
+
+        mYStep = Math.max(1, (int) Math.ceil(mData[mPeak] / (float) Y_INTERVALS));
+        final float labelsWidth = mTicksPaint.measureText(
+                String.valueOf(mYStep * Y_INTERVALS)) + dp(8f);
+        mViewArea.set(
+                getPaddingLeft(),
+                getPaddingTop() + dp(36f),
+                getWidth() - getPaddingRight() - labelsWidth,
+                getHeight() - getPaddingBottom() - dp(24f));
+
+        // The tangents are horizontal in every day, so the curve never goes below zero
+        // or over the real values
+        float lastX = getPointX(0);
+        float lastY = getPointY(0);
+        mLinePath.moveTo(lastX, lastY);
+        for (int i = 1; i < mData.length; i++) {
+            final float x = getPointX(i);
+            final float y = getPointY(i);
+            final float middle = (lastX + x) / 2f;
+            mLinePath.cubicTo(middle, lastY, middle, y, x, y);
+            lastX = x;
+            lastY = y;
+        }
+        mAreaPath.addPath(mLinePath);
+        mAreaPath.lineTo(mViewArea.right, mViewArea.bottom);
+        mAreaPath.lineTo(mViewArea.left, mViewArea.bottom);
+        mAreaPath.close();
+
+        final int color = mLinePaint.getColor();
+        mAreaPaint.setShader(new LinearGradient(0, mViewArea.top, 0, mViewArea.bottom,
+                ColorUtils.setAlphaComponent(color, 140),
+                ColorUtils.setAlphaComponent(color, 10), Shader.TileMode.CLAMP));
     }
 
-    private void fillPointFromValue(int pos, float value, float min, float max) {
-        mPoint.x = mViewArea.left + ((mViewArea.width() / (mData.length - 1)) * pos);
-        mPoint.y = mViewArea.bottom - (((value - min) * mViewArea.height()) / (max - min));
-        mPoint.y = Math.max(mViewArea.bottom - (mViewArea.height() * mAnimationDelta), mPoint.y);
+    private float getPointX(int pos) {
+        return mViewArea.left + (mViewArea.width() * pos) / (mData.length - 1);
+    }
+
+    private float getPointY(int pos) {
+        return mViewArea.bottom - (mViewArea.height() * mData[pos] * mAnimationDelta)
+                / (mYStep * Y_INTERVALS);
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        if (mLinePath.isEmpty()) {
+            return;
+        }
 
-        // Draw the grid lines
-        float gap = mViewArea.height() / (MAX_Y_TICKS_LABELS * 1f);
-        float y = mViewArea.top + gap;
-        for (int i = 0; i < MAX_Y_TICKS_LABELS; i++) {
+        // Draw the grid lines and its labels
+        final float textCenter = (mTicksPaint.ascent() + mTicksPaint.descent()) / 2f;
+        mTicksPaint.setTextAlign(Paint.Align.RIGHT);
+        for (int i = 0; i <= Y_INTERVALS; i++) {
+            final float y = mViewArea.bottom - (mViewArea.height() * i) / Y_INTERVALS;
             canvas.drawLine(mViewArea.left, y, mViewArea.right, y, mGridLinesPaint);
-            y += gap;
+            canvas.drawText(String.valueOf(mYStep * i),
+                    getWidth() - getPaddingRight(), y - textCenter, mTicksPaint);
+        }
+
+        // Draw the dates
+        for (int i = 0; i < X_LABELS; i++) {
+            final int pos = Math.round((mData.length - 1) * i / (float) (X_LABELS - 1));
+            mTicksPaint.setTextAlign(i == 0 ? Paint.Align.LEFT
+                    : i == X_LABELS - 1 ? Paint.Align.RIGHT : Paint.Align.CENTER);
+            canvas.drawText(mDateFormatter.format(new Date(mDates[pos])), getPointX(pos),
+                    getHeight() - getPaddingBottom() - mTicksPaint.descent(), mTicksPaint);
         }
 
         // Draw the points data
         canvas.drawPath(mAreaPath, mAreaPaint);
         canvas.drawPath(mLinePath, mLinePaint);
 
-        if (mDataAvailable) {
-            // Draw ticks labels
-            float margin = TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP, 2f, getResources().getDisplayMetrics());
-            y = mViewArea.top + gap;
-            for (int i = 0; i < MAX_Y_TICKS_LABELS; i++) {
-                canvas.drawText(mYTicksLabels[i], mViewArea.right - margin, y - margin, mTicksPaint);
-                y += gap;
-            }
+        // Draw the peak
+        if (mData[mPeak] > 0 && mAnimationDelta == 1f) {
+            final String text = getResources().getString(
+                    R.string.stats_page_stats_peak, mData[mPeak]);
+            final float width = mPeakTextPaint.measureText(text) + dp(20f);
+            final float height = dp(24f);
+            final float left = Math.max(getPaddingLeft(), Math.min(
+                    getPointX(mPeak) - width / 2f, getWidth() - getPaddingRight() - width));
+            final float bottom = getPointY(mPeak) - dp(6f);
+            mPeakRect.set(left, bottom - height, left + width, bottom);
+            canvas.drawRoundRect(mPeakRect, height / 2f, height / 2f, mPeakPaint);
+            canvas.drawText(text, mPeakRect.centerX(), mPeakRect.centerY()
+                    - (mPeakTextPaint.ascent() + mPeakTextPaint.descent()) / 2f, mPeakTextPaint);
         }
     }
 
     @Override
-    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-        super.onLayout(changed, left, top, right, bottom);
-
-        // View area
-        mViewArea.set(
-                getPaddingLeft(),
-                getPaddingTop(),
-                getWidth() - getPaddingRight(),
-                getHeight() - getPaddingBottom());
-
-        // Create the drawing objects
-        synchronized (mLock) {
-            computeDrawObjects();
-        }
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        computeDrawObjects();
     }
 
     private void animateChart() {
@@ -360,10 +379,10 @@ public class ActivityStatsChart extends View {
         }
         mAnimationDelta = 0f;
         mAnimator = ValueAnimator.ofFloat(0f, 1f);
-        mAnimator.setInterpolator(new AccelerateInterpolator());
-        mAnimator.setDuration(350L);
+        mAnimator.setInterpolator(new DecelerateInterpolator());
+        mAnimator.setDuration(500L);
         mAnimator.addUpdateListener(animation -> {
-            mAnimationDelta = animation.getAnimatedFraction();
+            mAnimationDelta = (float) animation.getAnimatedValue();
             computeDrawObjects();
             postInvalidateOnAnimation();
         });

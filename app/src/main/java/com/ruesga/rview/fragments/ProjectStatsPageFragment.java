@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -34,6 +35,7 @@ import com.ruesga.rview.gerrit.model.DashboardInfo;
 import com.ruesga.rview.gerrit.model.ProjectInfo;
 import com.ruesga.rview.gerrit.model.WebLinkInfo;
 import com.ruesga.rview.misc.ActivityHelper;
+import com.ruesga.rview.misc.AndroidHelper;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.SerializationManager;
 import com.ruesga.rview.preferences.Constants;
@@ -43,6 +45,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import androidx.annotation.Nullable;
+import androidx.core.widget.TextViewCompat;
 import androidx.databinding.DataBindingUtil;
 import io.reactivex.Observable;
 
@@ -78,6 +81,9 @@ public class ProjectStatsPageFragment
     public View inflateDetails(LayoutInflater inflater, @Nullable ViewGroup container) {
         mBinding = DataBindingUtil.inflate(
                 inflater, R.layout.project_details_view, container, false);
+        mBinding.copyName.setOnClickListener(
+                v -> AndroidHelper.copyToClipboard(v.getContext(), mProjectName));
+        mBinding.parent.setOnClickListener(v -> openParentProject());
         return mBinding.getRoot();
     }
 
@@ -118,6 +124,11 @@ public class ProjectStatsPageFragment
     @Override
     public void bindDetails(ProjectStatsInfo result) {
         mBinding.setModel(result.mProjectInfo);
+        mBinding.description.setTypeface(Typeface.defaultFromStyle(
+                TextUtils.isEmpty(result.mProjectInfo.description)
+                        ? Typeface.ITALIC : Typeface.NORMAL));
+        mBinding.dashboardsRow.setVisibility(
+                result.mDashboards.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.dashboards
                 .listenOn(dashboard -> ActivityHelper.openDashboardActivity(
                         getContext(), dashboard, false))
@@ -125,6 +136,19 @@ public class ProjectStatsPageFragment
         bindWebLinks(result.mProjectInfo.webLinks);
         mBinding.executePendingBindings();
 
+        // The dot has the color of the text
+        TextViewCompat.setCompoundDrawableTintList(
+                mBinding.status, mBinding.status.getTextColors());
+    }
+
+    private void openParentProject() {
+        final ProjectInfo project = mBinding.getModel();
+        if (project != null && !TextUtils.isEmpty(project.parent)) {
+            ActivityHelper.openStatsActivity(getContext(),
+                    getString(R.string.change_details_project), project.parent,
+                    StatsFragment.PROJECT_STATS, project.parent,
+                    new ChangeQuery().project(project.parent), null);
+        }
     }
 
     // The places where the server says that the code can be browsed (GitHub, Gitiles, ...)
@@ -169,6 +193,16 @@ public class ProjectStatsPageFragment
     @Override
     public String getSerializedCrossItem(ChangeInfo change) {
         return SerializationManager.getInstance().toJson(change.owner);
+    }
+
+    @Override
+    public int getTopTitle() {
+        return R.string.stats_page_stats_top_contributors;
+    }
+
+    @Override
+    protected AccountInfo getCrossAccount(String item) {
+        return SerializationManager.getInstance().fromJson(item, AccountInfo.class);
     }
 
     @Override

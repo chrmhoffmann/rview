@@ -38,12 +38,13 @@
         <attr name="delay" format="integer"/>
     </declare-styleable>
     <declare-styleable name="MergedStatusChart">
-        <attr name="minBarWidth" format="dimension"/>
         <attr name="heightBarPadding" format="dimension"/>
         <attr name="openColor" format="color"/>
         <attr name="mergedColor" format="color"/>
         <attr name="abandonedColor" format="color"/>
         <attr name="statusLabelTextColor" format="color"/>
+        <attr name="statusOutsideLabelTextColor" format="color"/>
+        <attr name="trackColor" />
     </declare-styleable>
     <declare-styleable name="ActivityStatsChart">
         <attr name="charLineColor" format="color"/>

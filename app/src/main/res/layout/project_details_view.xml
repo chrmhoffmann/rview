@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     Copyright (C) 2016 Jorge Ruesga
+     Copyright (C) 2026 Jorge Ruesga
 
      Licensed under the Apache License, ServerVersion 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -19,6 +19,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
+        <import type="android.text.TextUtils" />
+        <import type="android.view.View" />
+        <import type="com.ruesga.rview.gerrit.model.ProjectStatus" />
         <variable name="model" type="com.ruesga.rview.gerrit.model.ProjectInfo" />
     </data>
 
@@ -30,132 +33,141 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
+            android:minHeight="40dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
             <com.ruesga.rview.widget.StyleableTextView
+                style="@style/DetailLabel"
                 android:layout_width="@dimen/label_min_width"
                 android:layout_height="wrap_content"
-                android:text="@string/project_details_name"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="12sp" />
+                android:text="@string/project_details_name" />
             <com.ruesga.rview.widget.StyleableTextView
-                android:layout_width="match_parent"
+                style="@style/DetailValue"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:text="@{model.name}"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="12sp" />
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="@{model.name}" />
+            <ImageView
+                android:id="@+id/copy_name"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/copy_to_clipboard"
+                android:padding="10dp"
+                app:srcCompat="@drawable/ic_copy"
+                app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
-            android:orientation="horizontal">
+            android:minHeight="40dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="@{TextUtils.isEmpty(model.parent) ? View.GONE : View.VISIBLE}">
             <com.ruesga.rview.widget.StyleableTextView
+                style="@style/DetailLabel"
                 android:layout_width="@dimen/label_min_width"
                 android:layout_height="wrap_content"
-                android:text="@string/project_details_parent"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="12sp" />
+                android:text="@string/project_details_parent" />
             <com.ruesga.rview.widget.StyleableTextView
-                android:layout_width="match_parent"
+                style="@style/DetailChip"
+                android:id="@+id/parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
+                android:layout_marginStart="8dp"
                 android:text="@{model.parent}"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="12sp" />
+                app:drawableStartCompat="@drawable/ic_folder" />
         </LinearLayout>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
+            android:minHeight="40dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
             <com.ruesga.rview.widget.StyleableTextView
+                style="@style/DetailLabel"
                 android:layout_width="@dimen/label_min_width"
                 android:layout_height="wrap_content"
-                android:text="@string/project_details_description"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="12sp" />
+                android:text="@string/project_details_status" />
             <com.ruesga.rview.widget.StyleableTextView
-                android:layout_width="match_parent"
+                style="@style/DetailChip"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:text="@{model.description}"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="12sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
-            android:orientation="horizontal">
-            <com.ruesga.rview.widget.StyleableTextView
-                android:layout_width="@dimen/label_min_width"
-                android:layout_height="wrap_content"
-                android:text="@string/project_details_status"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="12sp" />
-            <com.ruesga.rview.widget.StyleableTextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                app:projectStatus="@{model.state}"
+                android:layout_marginStart="8dp"
+                android:id="@+id/status"
+                android:background="@drawable/bg_status_badge"
+                android:backgroundTint="@{model.state == ProjectStatus.ACTIVE ? @color/score_approved_container : @color/md_surface_container_highest}"
+                android:textColor="@{model.state == ProjectStatus.ACTIVE ? @color/score_on_approved_container : @color/md_on_surface_variant}"
                 app:allCaps="true"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="12sp" />
+                app:drawableStartCompat="@drawable/ic_dot"
+                app:fontFamilyType="medium"
+                app:projectStatus="@{model.state}"
+                android:visibility="@{model.state == null ? View.GONE : View.VISIBLE}" />
         </LinearLayout>
+
         <LinearLayout
             android:id="@+id/web_links_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
             android:visibility="gone">
             <com.ruesga.rview.widget.StyleableTextView
+                style="@style/DetailLabel"
                 android:layout_width="@dimen/label_min_width"
                 android:layout_height="wrap_content"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
-                android:text="@string/project_details_source_code"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="12sp" />
-            <LinearLayout
+                android:text="@string/project_details_source_code" />
+            <com.google.android.flexbox.FlexboxLayout
                 android:id="@+id/web_links"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:layout_marginStart="8dp"
+                app:flexWrap="wrap" />
         </LinearLayout>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
+            android:minHeight="40dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
             <com.ruesga.rview.widget.StyleableTextView
+                style="@style/DetailLabel"
                 android:layout_width="@dimen/label_min_width"
                 android:layout_height="wrap_content"
-                android:text="@string/project_details_dashboards"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="12sp" />
+                android:text="@string/project_details_description" />
+            <com.ruesga.rview.widget.StyleableTextView
+                style="@style/DetailValue"
+                android:id="@+id/description"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@{TextUtils.isEmpty(model.description) ? @string/project_details_no_description : model.description}"
+                android:visibility="@{model == null ? View.GONE : View.VISIBLE}" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/dashboards_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+            <com.ruesga.rview.widget.StyleableTextView
+                style="@style/DetailLabel"
+                android:layout_width="@dimen/label_min_width"
+                android:layout_height="wrap_content"
+                android:text="@string/project_details_dashboards" />
             <com.ruesga.rview.widget.DashboardsView
                 android:id="@+id/dashboards"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="5dp">
-            </com.ruesga.rview.widget.DashboardsView>
+                android:layout_marginStart="8dp" />
         </LinearLayout>
     </LinearLayout>
 </layout>

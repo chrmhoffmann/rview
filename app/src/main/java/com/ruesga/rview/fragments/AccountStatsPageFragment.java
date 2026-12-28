@@ -179,6 +179,11 @@ public class AccountStatsPageFragment extends StatsPageFragment<AccountDetailInf
     }
 
     @Override
+    public int getTopTitle() {
+        return R.string.stats_page_stats_top_projects;
+    }
+
+    @Override
     public void openCrossItem(String item) {
         String title = getString(R.string.change_details_project);
         ChangeQuery filter = new ChangeQuery().project(item);
