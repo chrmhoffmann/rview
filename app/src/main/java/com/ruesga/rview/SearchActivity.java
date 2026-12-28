@@ -33,6 +33,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewAnimationUtils;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.animation.AccelerateInterpolator;
 import android.widget.FrameLayout;
 
@@ -82,7 +83,6 @@ import androidx.appcompat.widget.ListPopupWindow;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.IntentCompat;
 import androidx.core.view.GravityCompat;
-import androidx.core.view.OneShotPreDrawListener;
 import androidx.databinding.DataBindingUtil;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -332,6 +332,11 @@ public class SearchActivity extends AppCompatDelegateActivity {
             if (TextUtils.isEmpty(mBinding.searchView.getText())) {
                 mHandler.removeMessages(FETCH_SUGGESTIONS_MESSAGE);
                 mHandler.removeMessages(SHOW_HISTORY_MESSAGE);
+                if (isInPlace()) {
+                    // There is no animation to wait for
+                    performShowHistory();
+                    return;
+                }
                 final Message msg = Message.obtain(mHandler, SHOW_HISTORY_MESSAGE);
                 mHandler.sendMessageDelayed(msg, 500L);
             }
@@ -351,7 +356,16 @@ public class SearchActivity extends AppCompatDelegateActivity {
         if (isInPlace()) {
             final boolean firstTime = !revealed;
             mBinding.searchContainer.setBackground(null);
-            OneShotPreDrawListener.add(mBinding.searchContainer, () -> showInPlace(firstTime));
+            mBinding.searchContainer.getViewTreeObserver().addOnPreDrawListener(
+                    new ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                    mBinding.searchContainer.getViewTreeObserver().removeOnPreDrawListener(this);
+                    showInPlace(firstTime);
+                    // Skip this frame, because the view doesn't have its final position yet
+                    return false;
+                }
+            });
         } else if (!revealed) {
             enterReveal();
         }
@@ -844,9 +858,15 @@ public class SearchActivity extends AppCompatDelegateActivity {
         mBinding.searchView.setVisibility(View.VISIBLE);
 
         if (firstTime) {
-            // The size of the view changed, so wait for the layout
+            final boolean showOptions = getIntent().getBooleanExtra(EXTRA_SHOW_OPTIONS, false);
+            if (!showOptions) {
+                // Draw the first frame as it looks while the user is typing
+                mBinding.searchView.requestSearchFocus();
+            }
+
+            // The size of the view changed, so wait for the layout. The keyboard needs it too
             mBinding.searchView.post(() -> {
-                if (getIntent().getBooleanExtra(EXTRA_SHOW_OPTIONS, false)) {
+                if (showOptions) {
                     performShowOptions();
                 } else {
                     mBinding.searchView.requestSearchFocus();
