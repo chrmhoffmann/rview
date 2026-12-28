@@ -175,6 +175,12 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
 
+    <!-- The menu of the accounts takes the whole screen in the phones -->
+    <style name="AppTheme.AccountMenu" parent="AppTheme">
+        <item name="android:windowBackground">?attr/colorSurfaceContainer</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Material3.BottomSheetDialog</item>
+    </style>
+
     <style name="AppTheme.Translucent" parent="AppTheme">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

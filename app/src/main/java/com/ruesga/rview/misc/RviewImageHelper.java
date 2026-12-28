@@ -125,7 +125,11 @@ public final class RviewImageHelper extends AppGlideModule {
 
     public static void bindAvatar(Context context, AccountInfo account,
                 ImageView view, Drawable placeholder) {
-        final Account acct = Preferences.getAccount(context);
+        bindAvatar(context, Preferences.getAccount(context), account, view, placeholder);
+    }
+
+    public static void bindAvatar(Context context, Account acct,
+            AccountInfo account, ImageView view, Drawable placeholder) {
         final List<String> avatarUrls = ModelHelper.getAvatarUrl(context, acct, account);
         boolean animate = Preferences.isAccountAnimatedAvatars(context, acct);
         view.setTag(R.id.avatar_key_id, account.accountId);

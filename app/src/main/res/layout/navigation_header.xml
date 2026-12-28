@@ -21,7 +21,6 @@
 
     <data>
         <variable name="model" type="com.ruesga.rview.MainActivity.Model" />
-        <variable name="handlers" type="com.ruesga.rview.MainActivity.EventHandlers" />
     </data>
 
     <com.ruesga.rview.widget.AccountNavigationHeader
@@ -34,19 +33,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:id="@+id/header"
             android:layout_gravity="bottom"
             android:orientation="horizontal"
-            android:onClick="@{handlers::onSwitcherPressed}"
-            android:background="?attr/selectableItemBackground"
             android:padding="8dp">
 
             <ImageView
-                android:id="@+id/account_avatar"
+                android:id="@+id/header_icon"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:padding="5dp"
+                android:padding="4dp"
                 android:layout_gravity="center_vertical"
-                app:srcCompat="@drawable/ic_account_circle"
+                app:srcCompat="@mipmap/ic_launcher"
                 android:contentDescription="@null"/>
 
             <LinearLayout
@@ -59,12 +57,12 @@
                 android:layout_gravity="center_vertical"
                 android:orientation="vertical">
                 <com.ruesga.rview.widget.SelectableCompatTextView
-                    android:id="@+id/account_name"
+                    android:id="@+id/header_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
                     android:textColor="?attr/colorOnSurface"
-                    android:text="@{model.accountName}"/>
+                    android:text="@string/app_name"/>
                 <com.ruesga.rview.widget.SelectableCompatTextView
                     android:id="@+id/account_repository"
                     android:layout_width="match_parent"
@@ -76,18 +74,6 @@
                     android:text="@{model.accountRepository}"
                     android:textColor="?attr/colorOnSurfaceVariant"/>
             </LinearLayout>
-
-            <ImageView
-                android:id="@+id/account_switcher"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:cropToPadding="true"
-                app:bindDrawable="@{model.isAccountExpanded ? @drawable/ic_arrow_drop_up : @drawable/ic_arrow_drop_down}"
-                app:tint="?attr/colorOnSurface"
-                android:layout_gravity="center_vertical"
-                android:onClick="@{handlers::onSwitcherPressed}"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@null"/>
         </LinearLayout>
     </com.ruesga.rview.widget.AccountNavigationHeader>
 

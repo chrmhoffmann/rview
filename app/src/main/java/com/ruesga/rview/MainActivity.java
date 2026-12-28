@@ -36,6 +36,7 @@ import android.os.Parcelable;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.SubMenu;
 import android.view.View;
@@ -45,6 +46,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.MenuProvider;
 import androidx.databinding.DataBindingUtil;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
@@ -61,7 +63,7 @@ import com.ruesga.rview.databinding.NavigationHeaderBinding;
 import com.ruesga.rview.drawer.DrawerNavigationMenu;
 import com.ruesga.rview.drawer.DrawerNavigationSubMenu;
 import com.ruesga.rview.drawer.DrawerNavigationView;
-import com.ruesga.rview.drawer.MiniDrawerLayout.PanelSlideListener;
+import com.ruesga.rview.fragments.AccountMenuDialogFragment;
 import com.ruesga.rview.fragments.ChangeListByFilterFragment;
 import com.ruesga.rview.fragments.DashboardFragment;
 import com.ruesga.rview.fragments.FollowingChangeListFragment;
@@ -70,14 +72,11 @@ import com.ruesga.rview.fragments.ServerInfoDialogFragment;
 import com.ruesga.rview.fragments.SetAccountStatusDialogFragment;
 import com.ruesga.rview.fragments.StatsFragment;
 import com.ruesga.rview.fragments.TrendingChangeListFragment;
-import com.ruesga.rview.gerrit.GerritApi;
 import com.ruesga.rview.gerrit.filter.ChangeQuery;
 import com.ruesga.rview.gerrit.model.ChangeInfo;
-import com.ruesga.rview.gerrit.model.Features;
 import com.ruesga.rview.misc.ActivityHelper;
 import com.ruesga.rview.misc.AndroidHelper;
 import com.ruesga.rview.misc.CacheHelper;
-import com.ruesga.rview.misc.EmojiHelper;
 import com.ruesga.rview.misc.Formatter;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.NotificationsHelper;
@@ -98,7 +97,8 @@ import java.util.List;
 import static com.ruesga.rview.preferences.Constants.MY_FILTERS_GROUP_BASE_ID;
 import static com.ruesga.rview.preferences.Constants.OTHER_ACCOUNTS_GROUP_BASE_ID;
 
-public class MainActivity extends ChangeListBaseActivity implements Reloadable {
+public class MainActivity extends ChangeListBaseActivity
+        implements Reloadable, AccountMenuDialogFragment.OnAccountMenuListener {
 
 
     // Just ask once per process
@@ -122,9 +122,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
 
     @Keep
     public static class Model implements Parcelable {
-        public String accountName;
         public String accountRepository;
-        public boolean isAccountExpanded;
 
         int currentNavigationItemId = INVALID_ITEM;
         String filterName;
@@ -136,12 +134,8 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
 
         protected Model(Parcel in) {
             if (in.readInt() == 1) {
-                accountName = in.readString();
-            }
-            if (in.readInt() == 1) {
                 accountRepository = in.readString();
             }
-            isAccountExpanded = in.readByte() != 0;
             currentNavigationItemId = in.readInt();
             if (in.readInt() == 1) {
                 filterName = in.readString();
@@ -154,15 +148,10 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
 
         @Override
         public void writeToParcel(Parcel dest, int flags) {
-            dest.writeInt(!TextUtils.isEmpty(accountName) ? 1 : 0);
-            if (!TextUtils.isEmpty(accountName)) {
-                dest.writeString(accountName);
-            }
             dest.writeInt(!TextUtils.isEmpty(accountRepository) ? 1 : 0);
             if (!TextUtils.isEmpty(accountRepository)) {
                 dest.writeString(accountRepository);
             }
-            dest.writeByte((byte) (isAccountExpanded ? 1 : 0));
             dest.writeInt(currentNavigationItemId);
             dest.writeInt(!TextUtils.isEmpty(filterName) ? 1 : 0);
             if (!TextUtils.isEmpty(filterName)) {
@@ -193,20 +182,6 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         };
     }
 
-    @Keep
-    @SuppressWarnings({"UnusedParameters", "unused"})
-    public static class EventHandlers {
-        private final MainActivity mActivity;
-
-        public EventHandlers(MainActivity activity) {
-            mActivity = activity;
-        }
-
-        public void onSwitcherPressed(View v) {
-            mActivity.performShowAccount(!mActivity.mModel.isAccountExpanded);
-        }
-    }
-
     private final Handler.Callback mMessenger = message -> {
         // Has the activity saved its state? Ignore any operation from here then.
         if (hasStateSaved()) {
@@ -231,8 +206,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
                 if (mAccount.getAccountHash().equals(account)) {
                     mAccount = Preferences.getAccount(context);
                     setAnalyticsAccount(mAccount);
-                    updateAccountStatus();
-                    performUpdateNavigationDrawer(mModel.isAccountExpanded);
+                    performUpdateNavigationDrawer();
                 }
             }
         }
@@ -242,7 +216,6 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
     private NavigationHeaderBinding mHeaderDrawerBinding;
 
     private Model mModel;
-    private final EventHandlers mEventHandlers = new EventHandlers(this);
 
     private Account mAccount;
     private List<Account> mAccounts;
@@ -285,6 +258,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
             launchAddAccountIfNeeded();
         }
         setupNavigationDrawer();
+        setupAccountAction();
         updateAccountCustomFilters();
 
         IntentFilter filter = new IntentFilter();
@@ -296,7 +270,6 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         }
 
         mHeaderDrawerBinding.setModel(mModel);
-        mHeaderDrawerBinding.setHandlers(mEventHandlers);
 
         if (getSupportActionBar() != null) {
             if (mModel.filterName != null) {
@@ -470,41 +443,22 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         if (mAccount != null) {
             updateCurrentAccountDrawerInfo();
             updateAccountCustomFilters();
-            updateAccountsDrawerInfo();
         }
-        internalPerformShowAccount(mModel.isAccountExpanded);
+        syncNavigationDrawer();
 
         if (getMiniDrawerLayout() != null) {
-            mBinding.drawerNavigationView.addMiniDrawerListener(new PanelSlideListener() {
-                @Override
-                public void onPanelSlide(@NonNull View panel, float slideOffset) {
-                    // Ignore
-                }
-
-                @Override
-                public void onPanelOpened(@NonNull View panel) {
-                    // Ignore
-                }
-
-                @Override
-                public void onPanelClosed(@NonNull View panel) {
-                    internalPerformShowAccount(false);
+            mHeaderDrawerBinding.header.setOnClickListener(v -> {
+                if (getMiniDrawerLayout().isOpen()) {
+                    getMiniDrawerLayout().closePane();
+                } else {
+                    getMiniDrawerLayout().openPane();
                 }
             });
         }
     }
 
-    private void performShowAccount(boolean show) {
-        if (getMiniDrawerLayout() != null && !getMiniDrawerLayout().isOpen()) {
-            getMiniDrawerLayout().openPane();
-            return;
-        }
-
-        internalPerformShowAccount(show);
-    }
-
-    private void internalPerformShowAccount(boolean show) {
-        performUpdateNavigationDrawer(show);
+    private void syncNavigationDrawer() {
+        performUpdateNavigationDrawer();
 
         // Sync the current selection status
         if (mModel.currentNavigationItemId != -1) {
@@ -536,7 +490,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         return false;
     }
 
-    private void performUpdateNavigationDrawer(boolean show) {
+    private void performUpdateNavigationDrawer() {
         final boolean auth = mAccount != null && mAccount.hasAuthenticatedAccessMode();
         final boolean supportNotifications = mAccount != null && mAccount.hasNotificationsSupport()
                 && Preferences.isAccountNotificationsEnabled(this, mAccount)
@@ -545,30 +499,12 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
             requestNotificationsPermission();
         }
         final Menu menu = mBinding.drawerNavigationView.getMenu();
-        menu.setGroupVisible(R.id.category_all, !show);
-        menu.setGroupVisible(R.id.category_other_changes, !show);
-        menu.setGroupVisible(R.id.category_my_menu, !show && auth);
+        menu.setGroupVisible(R.id.category_my_menu, auth);
         // Drafts are removed from Api on 2.15+
-        menu.findItem(R.id.menu_drafts).setVisible(!show && auth
+        menu.findItem(R.id.menu_drafts).setVisible(auth
                 && !ModelHelper.isEqualsOrGreaterVersionThan(mAccount, 2.15d));
         menu.setGroupVisible(R.id.category_my_filters,
-                !show && mCustomFilters != null && !mCustomFilters.isEmpty());
-        menu.setGroupVisible(R.id.category_my_account, show);
-        menu.setGroupVisible(R.id.category_other_accounts, show);
-        menu.setGroupVisible(R.id.category_info, show);
-        menu.findItem(R.id.menu_account_stats).setVisible(show && auth);
-        menu.findItem(R.id.menu_account_notifications).setVisible(show && supportNotifications);
-        if (auth && mAccount.getServerVersion() != null) {
-            GerritApi api = ModelHelper.getGerritApi(this, mAccount);
-            boolean hasSupportAccountStatus = api.supportsFeature(
-                    Features.ACCOUNT_STATUS, mAccount.getServerVersion());
-            menu.findItem(R.id.menu_account_status).setVisible(show && hasSupportAccountStatus);
-            updateAccountStatus();
-        } else {
-            menu.findItem(R.id.menu_account_status).setVisible(false);
-        }
-
-        mModel.isAccountExpanded = show;
+                mCustomFilters != null && !mCustomFilters.isEmpty());
         mHeaderDrawerBinding.setModel(mModel);
     }
 
@@ -576,14 +512,10 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         final Menu menu = mBinding.drawerNavigationView.getMenu();
         final MenuItem item = menu.findItem(itemId);
         if (item != null) {
-            if (item.isCheckable()) {
-                boolean changed = itemId != mModel.currentNavigationItemId;
-                mBinding.drawerNavigationView.setCheckedItem(item.getItemId());
-                mModel.currentNavigationItemId = itemId;
-                return force || changed;
-            } else {
-                performNavigationAction(item);
-            }
+            boolean changed = itemId != mModel.currentNavigationItemId;
+            mBinding.drawerNavigationView.setCheckedItem(item.getItemId());
+            mModel.currentNavigationItemId = itemId;
+            return force || changed;
         }
         return false;
     }
@@ -609,8 +541,20 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         }
     }
 
-    private void performNavigationAction(MenuItem item) {
-        final int itemId = item.getItemId();
+    @Override
+    public void onAccountMenuSelected(Account account) {
+        mAccount = account;
+        setAnalyticsAccount(mAccount);
+        performAccountSwitch();
+    }
+
+    @Override
+    public void onAccountMenuDeleted(Account account) {
+        requestAccountDeletion(account);
+    }
+
+    @Override
+    public void onAccountMenuAction(int itemId) {
         if (itemId == R.id.menu_account_settings) {
             openAccountSettings();
         } else if (itemId == R.id.menu_account_notifications) {
@@ -642,17 +586,6 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
             ActivityHelper.openUriInCustomTabs(this, repository);
         } else if (itemId == R.id.menu_about) {
             openAboutScreen();
-        } else {
-            if (item.getGroupId() == R.id.category_other_accounts) {
-                // Other accounts ground action
-                int accountIndex = item.getItemId() - OTHER_ACCOUNTS_GROUP_BASE_ID;
-                Account account = mAccounts.get(accountIndex);
-                if (account != null) {
-                    mAccount = account;
-                    setAnalyticsAccount(mAccount);
-                    performAccountSwitch();
-                }
-            }
         }
     }
 
@@ -725,71 +658,53 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         }
 
         menu.setGroupVisible(R.id.category_my_filters,
-                !mModel.isAccountExpanded && mCustomFilters != null && !mCustomFilters.isEmpty());
+                mCustomFilters != null && !mCustomFilters.isEmpty());
         mBinding.drawerNavigationView.setCheckedItem(mModel.currentNavigationItemId);
     }
 
-    @SuppressLint("RestrictedApi")
-    private void updateAccountsDrawerInfo() {
-        // Remove all accounts and re-add them
-        final DrawerNavigationMenu menu =
-                (DrawerNavigationMenu) mBinding.drawerNavigationView.getMenu();
-        int otherAccountGroupIndex = menu.findGroupIndex(R.id.category_other_accounts);
-        MenuItem group = menu.getItem(otherAccountGroupIndex);
-        SubMenu otherAccountsSubMenu = group.getSubMenu();
-        int count = otherAccountsSubMenu.size() - 1;
-        for (int i = count; i > 0; i--) {
-            ((DrawerNavigationSubMenu) otherAccountsSubMenu).removeItemAt(i);
-        }
-        int i = 0;
-        for (Account account : mAccounts) {
-            // Current account
-            if (mAccount.isSameAs(account)) {
-                i++;
-                continue;
-            }
-
-            int id = OTHER_ACCOUNTS_GROUP_BASE_ID + i;
-            String title = account.getAccountDisplayName()
-                    + DrawerNavigationView.SEPARATOR
-                    + account.getRepositoryDisplayName()
-                    + DrawerNavigationView.SEPARATOR
-                    + "ic_delete"
-                    + DrawerNavigationView.SEPARATOR
-                    + "false";
-            MenuItem item = otherAccountsSubMenu.add(group.getGroupId(), id, Menu.NONE, title);
-
-            RviewImageHelper.bindAvatar(this, account, account.mAccount, item,
-                    RviewImageHelper.getDefaultAvatar(this, R.color.md_secondary));
-            i++;
-        }
-
-        if (mAccount != null) {
-            updateAccountStatus();
-        }
-    }
-
     private void updateCurrentAccountDrawerInfo() {
-        mModel.accountName = mAccount.getAccountDisplayName();
         mModel.accountRepository = mAccount.getRepositoryDisplayName();
         mHeaderDrawerBinding.setModel(mModel);
         mHeaderDrawerBinding.executePendingBindings();
 
-        RviewImageHelper.bindAvatar(this, mAccount.mAccount, mHeaderDrawerBinding.accountAvatar,
-                RviewImageHelper.getDefaultAvatar(this, R.color.md_secondary));
+        // Refresh the avatar of the toolbar
+        invalidateMenu();
     }
 
-    @SuppressLint("RestrictedApi")
-    private void updateAccountStatus() {
-        final DrawerNavigationMenu menu =
-                (DrawerNavigationMenu) mBinding.drawerNavigationView.getMenu();
-        String title = getString(R.string.menu_account_status);
-        if (!TextUtils.isEmpty(mAccount.mAccount.status)) {
-            title += DrawerNavigationView.SEPARATOR +
-                    EmojiHelper.resolveEmojiStatus(this, mAccount.mAccount.status);
+    private void setupAccountAction() {
+        addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                if (mAccount == null) {
+                    return;
+                }
+                inflater.inflate(R.menu.account_menu, menu);
+                final View action = menu.findItem(R.id.menu_account).getActionView();
+                if (action == null) {
+                    return;
+                }
+                action.setContentDescription(getString(R.string.account_details));
+                action.setOnClickListener(v -> openAccountMenu());
+                RviewImageHelper.bindAvatar(MainActivity.this, mAccount.mAccount,
+                        action.findViewById(R.id.account_action_avatar),
+                        RviewImageHelper.getDefaultAvatar(
+                                MainActivity.this, R.color.md_secondary));
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                return false;
+            }
+        });
+    }
+
+    private void openAccountMenu() {
+        if (hasStateSaved()
+                || getSupportFragmentManager().findFragmentByTag(AccountMenuDialogFragment.TAG) != null) {
+            return;
         }
-        MenuItem item = menu.findItem(R.id.menu_account_status);
-        item.setTitle(title);
+        AccountMenuDialogFragment.newInstance().show(
+                getSupportFragmentManager(), AccountMenuDialogFragment.TAG);
     }
 
     private void performAccountSwitch() {
@@ -811,8 +726,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         // Refresh the ui
         updateCurrentAccountDrawerInfo();
         updateAccountCustomFilters();
-        updateAccountsDrawerInfo();
-        internalPerformShowAccount(false);
+        syncNavigationDrawer();
 
         // And navigate to the default menu
         requestNavigateTo(Preferences.getAccountHomePageId(this, mAccount), true, true);
@@ -843,7 +757,6 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
                 if (currentAccount) {
                     AnalyticsManagerImpl.instance().accountEvent(this, mAccount, false);
                     performDeleteAccount(mAccount, true);
-                    internalPerformShowAccount(false);
                 } else {
                     AnalyticsManagerImpl.instance().accountEvent(this, acct, false);
                     performDeleteAccount(acct, false);
@@ -919,8 +832,6 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
 
             // Have any account? No, then launch setup account wizard
             launchAddAccountIfNeeded();
-        } else {
-            updateAccountsDrawerInfo();
         }
     }
 
@@ -929,7 +840,6 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
             if (mAccount != null) {
                 Intent i = new Intent(this, AuthorizationAccountSetupActivity.class);
                 startActivity(i);
-                internalPerformShowAccount(false);
             }
         });
     }
@@ -939,7 +849,6 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
             if (mAccount != null) {
                 Intent i = new Intent(MainActivity.this, AccountSettingsActivity.class);
                 mAccountSettingsLauncher.launch(i);
-                internalPerformShowAccount(false);
             }
         });
     }
@@ -951,7 +860,6 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
                 i.putExtra(Constants.EXTRA_ACCOUNT_HASH, mAccount.getAccountHash());
                 i.putExtra(Constants.EXTRA_HAS_PARENT, false);
                 startActivity(i);
-                internalPerformShowAccount(false);
             }
         });
     }
@@ -1052,12 +960,6 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         if (mCustomFilters != null &&
                 menuId >= MY_FILTERS_GROUP_BASE_ID && menuId < OTHER_ACCOUNTS_GROUP_BASE_ID) {
             performDeleteCustomFilter(menuId);
-        } else if (menuId >= OTHER_ACCOUNTS_GROUP_BASE_ID) {
-            int accountIndex = menuId - OTHER_ACCOUNTS_GROUP_BASE_ID;
-            Account account = mAccounts.get(accountIndex);
-            if (account != null) {
-                requestAccountDeletion(account);
-            }
         }
     }
 

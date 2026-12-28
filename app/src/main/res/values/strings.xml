@@ -82,8 +82,6 @@
     <string name="menu_account_server_info">Server info</string>
     <string name="menu_account_password">Sign in</string>
     <string name="menu_drop_account">Drop account</string>
-    <string name="menu_account_category">Account</string>
-    <string name="menu_other_accounts_category">Other accounts</string>
     <string name="menu_add_account">Add account</string>
     <string name="menu_help">Help</string>
     <string name="menu_search">Search</string>
@@ -91,7 +89,6 @@
     <string name="menu_clear">Clear</string>
     <string name="menu_diff_options">Diff options</string>
     <string name="menu_filter_options">Filter options</string>
-    <string name="menu_info_category">Information</string>
     <string name="menu_share">Share</string>
     <string name="menu_privacy">Privacy policy</string>
     <string name="menu_source_code">Source code</string>
@@ -766,4 +763,12 @@
     <string name="dashboard_inherit_from">(inherit from <xliff:g id="project">%1$s</xliff:g>)</string>
     <string name="dashboard_chooser_up">Return back to filter</string>
     <string name="dashboard_chooser_no_dashboards">This project has no dashboards</string>
+    <item type="id" name="menu_account_settings" />
+    <item type="id" name="menu_account_notifications" />
+    <item type="id" name="menu_account_status" />
+    <item type="id" name="menu_account_stats" />
+    <item type="id" name="menu_account_server_info" />
+    <item type="id" name="menu_account_password" />
+    <item type="id" name="menu_drop_account" />
+    <item type="id" name="menu_add_account" />
 </resources>
