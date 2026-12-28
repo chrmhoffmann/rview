@@ -16,6 +16,7 @@
  -->
 <layout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
@@ -27,17 +28,22 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <com.google.android.material.textfield.TextInputLayout
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
-            android:layout_marginEnd="16dp"
+            android:layout_marginEnd="24dp"
             android:layout_marginTop="16dp"
-            app:errorEnabled="false">
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:background="@drawable/bg_box"
+            tools:ignore="UselessParent">
             <com.ruesga.rview.widget.TagEditTextView
                 android:id="@+id/tags_editor"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:background="@null"
                 android:textAppearance="?android:attr/textAppearanceSmall"
                 android:textColor="?android:attr/textColorSecondary"
                 android:textSize="18sp"
@@ -48,6 +54,6 @@
                 app:chipTextColor="@android:color/white">
                 <requestFocus />
             </com.ruesga.rview.widget.TagEditTextView>
-        </com.google.android.material.textfield.TextInputLayout>
+        </FrameLayout>
     </FrameLayout>
 </layout>

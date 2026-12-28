@@ -52,6 +52,7 @@
         <item name="colorSurfaceContainerHighest">@color/md_surface_container_highest</item>
 
         <item name="alertDialogTheme">@style/ThemeOverlay.Rview.AlertDialog</item>
+        <item name="textInputStyle">@style/Widget.Rview.TextInputLayout</item>
         <item name="materialCardViewStyle">@style/Widget.Rview.CardView</item>
     </style>
 
@@ -59,6 +60,16 @@
          the one that applies the shape and the color of the surface -->
     <style name="ThemeOverlay.Rview.AlertDialog" parent="ThemeOverlay.Material3Expressive.Dialog.Alert">
         <item name="android:windowBackground">@drawable/bg_dialog</item>
+    </style>
+
+    <!-- The outlined boxes only provide the paddings of the EditText, so the autocomplete views
+         would have none -->
+    <style name="Widget.Rview.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Rview.TextInputLayout</item>
+    </style>
+
+    <style name="ThemeOverlay.Rview.TextInputLayout" parent="ThemeOverlay.Material3.TextInputEditText.OutlinedBox">
+        <item name="autoCompleteTextViewStyle">@style/Widget.Material3.AutoCompleteTextView.OutlinedBox</item>
     </style>
 
     <style name="Widget.Rview.CardView" parent="Widget.Material3.CardView.Filled">

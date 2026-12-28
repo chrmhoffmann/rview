@@ -79,16 +79,17 @@
             android:textSize="12sp"
             tools:ignore="RtlSymmetry"/>
 
-        <!-- FIXME This padding is not the proper solution -->
         <LinearLayout
             android:id="@+id/more"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:paddingStart="8dp"
-            android:padding="5dp"
+            android:paddingEnd="4dp"
             android:onClick="@{handlers::onActionPressed}"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="@drawable/bg_text_action"
             tools:ignore="RtlSymmetry">
             <com.ruesga.rview.widget.StyleableTextView
                 android:layout_width="wrap_content"
@@ -98,12 +99,12 @@
                 android:text="@string/change_action_more"
                 android:textAppearance="?android:attr/textAppearanceSmall"
                 android:textColor="?attr/colorPrimary"
-                app:fontFamilyType="condensed"
-                app:allCaps="true"
+                app:fontFamilyType="medium"
                 android:textSize="12sp"/>
             <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_gravity="center"
                 app:srcCompat="@drawable/ic_arrow_drop_down"
                 app:tint="?attr/colorPrimary"
                 tools:ignore="ContentDescription" />

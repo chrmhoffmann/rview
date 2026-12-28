@@ -16,12 +16,14 @@
 package com.ruesga.rview.widget;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.google.android.material.color.MaterialColors;
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.ReviewScoreItemBinding;
 import com.ruesga.rview.misc.StringHelper;
@@ -113,6 +115,7 @@ public class ScoresView extends LinearLayout {
             binding.scoreItem.setOnClickListener(permitted ? mClickListener : null);
             ViewCompat.setBackgroundTintList(binding.scoreItem,
                     ContextCompat.getColorStateList(getContext(), toBackgroundColor(score)));
+            binding.scoreItem.setTextColor(toTextColor(score));
             binding.getRoot().setVisibility(View.VISIBLE);
         }
         for (int i = count; i < children; i++) {
@@ -132,6 +135,7 @@ public class ScoresView extends LinearLayout {
                     (binding.scoreItem.getText().toString())).intValue();
             ViewCompat.setBackgroundTintList(binding.scoreItem,
                     ContextCompat.getColorStateList(getContext(), toBackgroundColor(s)));
+            binding.scoreItem.setTextColor(toTextColor(s));
         }
 
         if (mCallback != null) {
@@ -144,5 +148,12 @@ public class ScoresView extends LinearLayout {
             return score < 0 ? R.color.rejected : score > 0 ? R.color.approved : R.color.noscore;
         }
         return R.color.unscored;
+    }
+
+    private int toTextColor(int score) {
+        return score == mValue
+                ? Color.WHITE
+                : MaterialColors.getColor(
+                        this, com.google.android.material.R.attr.colorOnSurfaceVariant);
     }
 }
