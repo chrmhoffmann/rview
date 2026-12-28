@@ -31,7 +31,6 @@ import android.view.MenuItem;
 import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -332,23 +331,12 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
 
     private static class SubheaderViewHolder extends ViewHolder {
 
-        private float mMeasureHeight = -1;
+        private final int mFullHeight;
 
-        public SubheaderViewHolder(final RecyclerView.Adapter adapter,
-                LayoutInflater inflater, ViewGroup parent) {
+        public SubheaderViewHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.drawer_navigation_item_subheader, parent, false));
-            itemView.getViewTreeObserver().addOnGlobalLayoutListener(
-                    new ViewTreeObserver.OnGlobalLayoutListener() {
-                @Override
-                @SuppressLint("NotifyDataSetChanged")
-                public void onGlobalLayout() {
-                    itemView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                    if (itemView.getMeasuredHeight() != mMeasureHeight) {
-                        mMeasureHeight = itemView.getMeasuredHeight();
-                        adapter.notifyDataSetChanged();
-                    }
-                }
-            });
+            // The layout has a fixed height
+            mFullHeight = itemView.getLayoutParams().height;
         }
 
     }
@@ -442,7 +430,7 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             switch (viewType) {
                 case VIEW_TYPE_SUBHEADER:
-                    return new SubheaderViewHolder(this, mLayoutInflater, parent);
+                    return new SubheaderViewHolder(mLayoutInflater, parent);
                 case VIEW_TYPE_SEPARATOR:
                     return new SeparatorViewHolder(mLayoutInflater, parent);
                 case VIEW_TYPE_HEADER:
@@ -467,11 +455,9 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
                     if (mWithMiniDrawer) {
                         mMiniDrawerListener = offset -> {
                             holder.itemView.setAlpha(offset);
-                            float mMeasureHeight = ((SubheaderViewHolder) holder).mMeasureHeight;
-                            if (mMeasureHeight >= 0) {
-                                holder.itemView.getLayoutParams().height =
-                                        (int) (mMeasureHeight * mMiniDrawerOffset);
-                            }
+                            holder.itemView.getLayoutParams().height =
+                                    (int) (((SubheaderViewHolder) holder).mFullHeight
+                                            * mMiniDrawerOffset);
                         };
                     }
                     break;
