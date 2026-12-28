@@ -24,7 +24,6 @@ dependencies {
     api "androidx.legacy:legacy-support-v4:${libraries.androidx_legacy}"
     api "com.google.android.material:material:${libraries.material}"
     api project(':rx')
-    api "com.github.castorflex.smoothprogressbar:library:${libraries.smoothprogressbar}"
 }
 
 

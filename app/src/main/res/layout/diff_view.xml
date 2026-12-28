@@ -44,7 +44,7 @@
             app:mode="@{mode}"
             app:imageDiffModel="@{imageDiffModel}" />
 
-        <ProgressBar
+        <com.google.android.material.loadingindicator.LoadingIndicator
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:layout_gravity="center"

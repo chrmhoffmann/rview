@@ -31,15 +31,14 @@
         android:visibility="@{safeUnbox(mode) == DiffView.IMAGE_MODE ? View.VISIBLE : View.GONE}"
         android:orientation="horizontal">
 
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="0.5"
             android:layout_marginRight="8dp"
             android:layout_marginLeft="8dp"
             android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
-            app:cardElevation="3dp">
+            android:layout_marginEnd="8dp">
 
             <include
                 android:id="@+id/diff_left"
@@ -49,17 +48,16 @@
                 app:dimensions="@{imageDiffModel.dimensionsLeft}"
                 app:side="@{context.getString(com.ruesga.rview.R.string.options_base_left)}"/>
 
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="0.5"
             android:layout_marginRight="8dp"
             android:layout_marginLeft="8dp"
             android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
-            app:cardElevation="3dp">
+            android:layout_marginEnd="8dp">
 
             <include
                 android:id="@+id/diff_right"
@@ -69,7 +67,7 @@
                 app:dimensions="@{imageDiffModel.dimensionsRight}"
                 app:side="@{context.getString(com.ruesga.rview.R.string.options_base_right)}"/>
 
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 

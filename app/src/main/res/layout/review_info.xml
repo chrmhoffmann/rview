@@ -35,7 +35,7 @@
         <variable name="handlers" type="com.ruesga.rview.fragments.ChangeDetailsFragment.EventHandlers" />
     </data>
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:visibility="@{safeUnbox(hasData) &amp;&amp; safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}">
@@ -48,7 +48,6 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:paddingBottom="16dp"
-            android:background="@color/primaryBackgroundColor"
             android:orientation="vertical">
 
             <com.ruesga.rview.widget.StyleableTextView
@@ -102,17 +101,16 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         app:srcCompat="@drawable/ic_send"
-                        app:tint="?attr/colorAccent"
+                        app:tint="?attr/colorPrimary"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:onClick="@{handlers::onReviewPressed}"
                         android:scaleType="centerInside"
                         android:enabled="@{!safeUnbox(isLocked)}"
                         android:visibility="@{!safeUnbox(isProcessing) ? View.VISIBLE : View.GONE}"
                         tools:ignore="ContentDescription"/>
-                    <ProgressBar
+                    <com.google.android.material.loadingindicator.LoadingIndicator
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:padding="8dp"
                         android:layout_gravity="center"
                         android:visibility="@{safeUnbox(isProcessing) ? View.VISIBLE : View.GONE}"/>
                 </FrameLayout>
@@ -136,5 +134,5 @@
                 android:background="@drawable/bg_box" />
 
         </LinearLayout>
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 </layout>

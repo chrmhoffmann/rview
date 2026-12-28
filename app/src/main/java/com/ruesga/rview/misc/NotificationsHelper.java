@@ -209,7 +209,7 @@ public class NotificationsHelper {
                 .setCategory(NotificationCompat.CATEGORY_SOCIAL)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setDefaults(feedback ? NotificationCompat.DEFAULT_ALL : 0)
-                .setColor(ContextCompat.getColor(ctx, R.color.primaryDark))
+                .setColor(ContextCompat.getColor(ctx, R.color.md_primary))
                 .setContentIntent(
                         getViewAccountChangesPendingIntent(ctx, account, notificationId))
                 .setDeleteIntent(
@@ -239,7 +239,7 @@ public class NotificationsHelper {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setDefaults(feedback ? NotificationCompat.DEFAULT_ALL : 0)
                 .setWhen(entity.mWhen)
-                .setColor(ContextCompat.getColor(ctx, R.color.primaryDark))
+                .setColor(ContextCompat.getColor(ctx, R.color.md_primary))
                 .setContentIntent(getViewChangePendingIntent(ctx, entity))
                 .setDeleteIntent(getDeleteGroupNotificationPendingIntent(ctx, entity.mGroupId))
                 .setOnlyAlertOnce(true)
@@ -501,7 +501,7 @@ public class NotificationsHelper {
         channel.setDescription(context.getString(R.string.notifications_default_channel_description));
         channel.enableVibration(true);
         channel.enableLights(true);
-        channel.setLightColor(ContextCompat.getColor(context, R.color.primaryDark));
+        channel.setLightColor(ContextCompat.getColor(context, R.color.md_primary));
         channel.setShowBadge(true);
         channel.setGroup(account.getAccountHash());
         nm.createNotificationChannel(channel);

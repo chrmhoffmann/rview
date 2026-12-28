@@ -108,7 +108,7 @@ public class AccountChipView extends FrameLayout {
 
         setVisibility(View.VISIBLE);
         RviewImageHelper.bindAvatar(getContext(), account, mBinding.avatar,
-                RviewImageHelper.getDefaultAvatar(getContext(), R.color.primaryDarkForeground));
+                RviewImageHelper.getDefaultAvatar(getContext(), R.color.md_secondary));
         mBinding.setModel(account);
         return this;
     }

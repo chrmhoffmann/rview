@@ -52,13 +52,10 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
 
     private static class SystemBarsDrawable extends Drawable {
         private final Paint mPaint = new Paint();
-        private final int mStatusBarColor;
-        private final int mNavigationBarColor;
         private Insets mInsets = Insets.NONE;
 
-        private SystemBarsDrawable(int statusBarColor, int navigationBarColor) {
-            mStatusBarColor = statusBarColor;
-            mNavigationBarColor = navigationBarColor;
+        private SystemBarsDrawable(int color) {
+            mPaint.setColor(color);
         }
 
         private void setInsets(Insets insets) {
@@ -70,9 +67,7 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
         public void draw(@NonNull Canvas canvas) {
             final int w = getBounds().width();
             final int h = getBounds().height();
-            mPaint.setColor(mStatusBarColor);
             canvas.drawRect(0, 0, w, mInsets.top, mPaint);
-            mPaint.setColor(mNavigationBarColor);
             canvas.drawRect(0, h - mInsets.bottom, w, h, mPaint);
             canvas.drawRect(0, mInsets.top, mInsets.left, h - mInsets.bottom, mPaint);
             canvas.drawRect(w - mInsets.right, mInsets.top, w, h - mInsets.bottom, mPaint);
@@ -116,22 +111,22 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
             return;
         }
 
-        // Transparent bars with light icons. The content draws the colors behind them
+        // Transparent bars. The content draws the colors behind them, so the icons are dark
+        // only over the surface of the light theme
+        final boolean translucent = isTranslucent(activity);
         if (activity instanceof ComponentActivity) {
-            final SystemBarStyle style = SystemBarStyle.dark(Color.TRANSPARENT);
+            final SystemBarStyle style = translucent
+                    ? SystemBarStyle.dark(Color.TRANSPARENT)
+                    : SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT);
             EdgeToEdge.enable((ComponentActivity) activity, style, style);
         } else {
             WindowCompat.setDecorFitsSystemWindows(window, false);
         }
         window.setNavigationBarContrastEnforced(false);
 
-        final boolean translucent = isTranslucent(activity);
-        final int statusBarColor = ContextCompat.getColor(activity, translucent
-                ? R.color.translucentStatusBarColor : R.color.primaryDark);
-        final int navBarColor = translucent
-                ? ContextCompat.getColor(activity, R.color.translucentStatusBarColor)
-                : Color.BLACK;
-        final SystemBarsDrawable background = new SystemBarsDrawable(statusBarColor, navBarColor);
+        final int barsColor = ContextCompat.getColor(activity, translucent
+                ? R.color.translucentStatusBarColor : R.color.md_surface);
+        final SystemBarsDrawable background = new SystemBarsDrawable(barsColor);
         content.setBackground(background);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, windowInsets) -> {
             final Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()

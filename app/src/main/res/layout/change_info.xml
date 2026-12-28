@@ -45,7 +45,7 @@
         <variable name="serverInfo" type="com.ruesga.rview.gerrit.model.ServerInfo" />
     </data>
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:visibility="@{safeUnbox(hasData) ? View.VISIBLE : View.GONE}"
@@ -57,7 +57,6 @@
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
             android:paddingStart="16dp"
-            android:background="@color/primaryBackgroundColor"
             android:paddingEnd="16dp"
             android:orientation="vertical">
 
@@ -94,7 +93,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     app:srcCompat="@drawable/ic_share"
                     android:onClick="@{handlers::onSharePressed}"
-                    app:tint="?attr/colorAccent"
+                    app:tint="?attr/colorPrimary"
                     tools:ignore="ContentDescription" />
             </LinearLayout>
 
@@ -206,7 +205,7 @@
                     android:layout_height="16dp"
                     app:srcCompat="@drawable/ic_edit"
                     android:layout_marginStart="5dp"
-                    app:tint="@color/accent"
+                    app:tint="?attr/colorPrimary"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:onClick="@{handlers::onEditAssigneePressed}"
                     android:visibility="@{safeUnbox(isAuthenticated) &amp;&amp; actions[ModelHelper.ACTION_ASSIGNEE] != null ? View.VISIBLE : View.GONE}"
@@ -252,28 +251,26 @@
                         <com.ruesga.rview.widget.StyleableTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:padding="5dp"
+                            android:padding="8dp"
                             android:visibility="@{safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"
                             android:onClick="@{handlers::onAddReviewerPressed}"
-                            android:background="?attr/selectableItemBackground"
+                            android:background="@drawable/bg_text_action"
                             android:text="@string/change_details_add_reviewer"
                             android:textAppearance="?android:attr/textAppearanceSmall"
-                            android:textColor="?attr/colorAccent"
+                            android:textColor="?attr/colorPrimary"
                             android:textStyle="bold"
-                            app:allCaps="true"
                             android:textSize="12sp"/>
                         <com.ruesga.rview.widget.StyleableTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:padding="5dp"
+                            android:padding="8dp"
                             android:visibility="@{safeUnbox(isAuthenticated) &amp;&amp; !safeUnbox(isOwner) &amp;&amp; !safeUnbox(isReviewer) ? View.VISIBLE : View.GONE}"
                             android:onClick="@{handlers::onAddMeAsReviewerPressed}"
-                            android:background="?attr/selectableItemBackground"
+                            android:background="@drawable/bg_text_action"
                             android:text="@string/change_details_add_me_as_reviewer"
                             android:textAppearance="?android:attr/textAppearanceSmall"
-                            android:textColor="?attr/colorAccent"
+                            android:textColor="?attr/colorPrimary"
                             android:textStyle="bold"
-                            app:allCaps="true"
                             android:textSize="12sp"/>
                     </com.google.android.flexbox.FlexboxLayout>
                 </LinearLayout>
@@ -313,15 +310,14 @@
                     <com.ruesga.rview.widget.StyleableTextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:padding="5dp"
+                        android:padding="8dp"
                         android:visibility="@{safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"
                         android:onClick="@{handlers::onAddCCPressed}"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_text_action"
                         android:text="@string/change_details_add_cc"
                         android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:textColor="?attr/colorAccent"
+                        android:textColor="?attr/colorPrimary"
                         android:textStyle="bold"
-                        app:allCaps="true"
                         android:textSize="12sp"/>
                 </LinearLayout>
             </LinearLayout>
@@ -344,9 +340,9 @@
                     android:layout_marginStart="5dp"
                     android:text="@{model.project}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?attr/colorAccent"
+                    android:textColor="?attr/colorPrimary"
                     android:onClick="@{handlers::onApplyFilterPressed}"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_text_action"
                     android:textSize="12sp" />
             </LinearLayout>
             <LinearLayout
@@ -370,16 +366,16 @@
                     android:layout_marginStart="5dp"
                     android:text="@{model.branch}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?attr/colorAccent"
+                    android:textColor="?attr/colorPrimary"
                     android:onClick="@{handlers::onApplyFilterPressed}"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_text_action"
                     android:textSize="12sp" />
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     app:srcCompat="@drawable/ic_edit"
                     android:layout_marginStart="5dp"
-                    app:tint="@color/accent"
+                    app:tint="?attr/colorPrimary"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:onClick="@{handlers::onBranchEditPressed}"
                     app:bindToBoolean="@{safeUnbox(isAuthenticated) &amp;&amp; safeUnbox(isOwner) &amp;&amp; (model.status.equals(ChangeStatus.NEW) || model.status.equals(ChangeStatus.DRAFT))}"
@@ -409,16 +405,16 @@
                     android:text="@{model.topic}"
                     android:visibility="@{model.topic == null || model.topic.isEmpty() ? View.GONE : View.VISIBLE}"
                     android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?attr/colorAccent"
+                    android:textColor="?attr/colorPrimary"
                     android:onClick="@{handlers::onApplyFilterPressed}"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_text_action"
                     android:textSize="12sp" />
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     app:srcCompat="@drawable/ic_edit"
                     android:layout_marginStart="5dp"
-                    app:tint="@color/accent"
+                    app:tint="?attr/colorPrimary"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:onClick="@{handlers::onTopicEditPressed}"
                     android:visibility="@{safeUnbox(isAuthenticated) &amp;&amp; actions[ModelHelper.ACTION_TOPIC] != null ? View.VISIBLE : View.GONE}"
@@ -464,7 +460,7 @@
                         app:srcCompat="@drawable/ic_edit"
                         android:layout_marginStart="-21dp"
                         android:layout_toEndOf="@id/tags_labels"
-                        app:tint="@color/accent"
+                        app:tint="?attr/colorPrimary"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:onClick="@{handlers::onTagsEditPressed}"
                         android:layout_gravity="center_vertical"
@@ -551,7 +547,7 @@
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     app:srcCompat="@drawable/ic_warning"
-                    app:tint="@color/accent"
+                    app:tint="?attr/colorError"
                     android:layout_marginEnd="4dp"
                     tools:ignore="ContentDescription"/>
                 <com.ruesga.rview.widget.StyleableTextView
@@ -560,7 +556,7 @@
                     android:text="@string/change_merge_conflict"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textStyle="bold"
-                    android:textColor="?attr/colorAccent"
+                    android:textColor="?attr/colorError"
                     android:maxLines="1"
                     android:ellipsize="end"
                     app:allCaps="true"
@@ -656,5 +652,5 @@
             </LinearLayout>
 
         </LinearLayout>
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 </layout>

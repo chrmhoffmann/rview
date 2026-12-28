@@ -27,6 +27,7 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -666,7 +667,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
                 && (account.mRepository == null || !account.mRepository.mTrustAllCertificates)
                 && !ModelHelper.hasTemporaryTrustAllCertificatesAccessRequested(account)) {
             // Ask the user for temporary access
-            mDialog = new AlertDialog.Builder(this)
+            mDialog = new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.untrusted_connection_title)
                     .setMessage(R.string.untrusted_connection_message)
                     .setIcon(R.drawable.ic_warning)

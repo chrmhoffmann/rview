@@ -33,6 +33,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.databinding.DataBindingUtil;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.ruesga.rview.R;
@@ -301,7 +302,7 @@ public class DownloadDialogFragment extends RevealDialogFragment {
 
     private void askDownload(Request request) {
         //noinspection ConstantConditions
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getContext())
                 .setTitle(R.string.download_metered_network_title);
         if (request.mStatus == 1) {
             // No network available

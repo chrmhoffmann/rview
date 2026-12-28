@@ -40,7 +40,7 @@
                 android:layout_height="0dp"
                 android:layout_weight=".3"
                 android:orientation="horizontal"
-                android:background="?attr/colorPrimaryDark">
+                android:background="?attr/colorSurface">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -58,7 +58,7 @@
                         android:layout_weight="1"
                         android:maxLines="1"
                         android:ellipsize="end"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Large.Inverse"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
                         android:textSize="28sp"
                         android:text="@{workflow.title}"
                         tools:ignore="NestedWeights"/>
@@ -73,7 +73,8 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:visibility="@{!workflow.isInProgress &amp;&amp; workflow.hasPageOptionsMenu ? View.VISIBLE : View.GONE}"
                         android:onClick="@{handlers::onPageOptionsMenuPressed}"
-                        android:contentDescription="@null"/>
+                        android:contentDescription="@null"
+                        app:tint="?attr/colorOnSurfaceVariant"/>
                 </LinearLayout>
 
                 <androidx.legacy.widget.Space
@@ -87,7 +88,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight=".7"
-                android:background="?attr/colorPrimary"/>
+                android:background="?attr/colorSurface"/>
         </LinearLayout>
 
         <LinearLayout
@@ -113,19 +114,18 @@
                     android:layout_weight=".4"
                     tools:ignore="NestedWeights"/>
 
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight=".6"
-                    android:layout_marginEnd="96dp"
-                    app:cardElevation="5dp">
+                    android:layout_marginEnd="96dp">
 
                     <include layout="@layout/activity_wizard_content"
                              android:id="@+id/page_content_layout"
                              app:workflow="@{workflow}"
                              app:handlers="@{handlers}"/>
 
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>

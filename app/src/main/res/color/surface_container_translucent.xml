@@ -14,8 +14,6 @@
      See the License for the specific language governing permissions and
      limitations under the License.
  -->
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <color name="wizard_background">#fffafafa</color>
-    <color name="wizard_navbar">#e0e0e0</color>
-    <color name="wizard_text_secondary" tools:ignore="UnusedAttribute">@android:color/secondary_text_light</color>
-</resources>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.6" android:color="@color/md_surface_container" />
+</selector>

@@ -36,6 +36,7 @@ import android.view.SoundEffectConstants;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.WizardAccountPageFragmentBinding;
@@ -652,7 +653,7 @@ public class AccountPageFragment extends WizardPageFragment {
         refreshView();
 
         if (session.mSupportsTokens) {
-            new AlertDialog.Builder(requireContext())
+            new MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.account_wizard_account_page_token_title)
                     .setMessage(getString(R.string.account_wizard_account_page_token_message,
                             ModelHelper.getAccountDisplayName(session.mAccount),
@@ -879,7 +880,7 @@ public class AccountPageFragment extends WizardPageFragment {
         }
 
         //noinspection ConstantConditions
-        AlertDialog dialog = new AlertDialog.Builder(getContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(getContext())
                 .setTitle(R.string.menu_help)
                 .setMessage(R.string.account_wizard_account_page_help)
                 .setPositiveButton(R.string.action_close, null)

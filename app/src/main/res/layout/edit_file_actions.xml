@@ -34,15 +34,14 @@
             android:id="@+id/comment"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:padding="5dp"
+            android:padding="8dp"
             android:gravity="center"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="@drawable/bg_text_action"
             android:onClick="@{handlers::onShowFileDetailsPressed}"
             android:text="@string/change_action_details"
             android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="?attr/colorAccent"
-            app:fontFamilyType="condensed"
-            app:allCaps="true"
+            android:textColor="?attr/colorPrimary"
+            app:fontFamilyType="medium"
             android:textSize="12sp"/>
 
     </com.google.android.flexbox.FlexboxLayout>

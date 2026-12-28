@@ -14,8 +14,6 @@
      See the License for the specific language governing permissions and
      limitations under the License.
  -->
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <color name="attachmentSelectedItem" tools:ignore="UnusedAttribute">#e3e8f7</color>
-    <color name="attachmentItemTint">#a9a9a9</color>
+<resources>
     <color name="attachmentOverlay">#50000000</color>
 </resources>

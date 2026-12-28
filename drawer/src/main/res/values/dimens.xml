@@ -15,12 +15,12 @@
   ~ limitations under the License.
 -->
 <resources>
-    <dimen name="drawer_navigation_elevation">16dp</dimen>
+    <dimen name="drawer_navigation_elevation">1dp</dimen>
     <dimen name="drawer_navigation_max_width">280dp</dimen>
     <dimen name="drawer_navigation_separator_vertical_padding">8dp</dimen>
     <dimen name="drawer_navigation_padding_bottom">8dp</dimen>
-    <dimen name="drawer_navigation_icon_padding">32dp</dimen>
+    <dimen name="drawer_navigation_icon_padding">24dp</dimen>
     <dimen name="drawer_navigation_icon_size">24dp</dimen>
     <dimen name="text_size_body3">11sp</dimen>
-    <dimen name="drawer_mini_drawer_min_width">64dp</dimen>
+    <dimen name="drawer_mini_drawer_min_width">72dp</dimen>
 </resources>

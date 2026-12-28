@@ -67,7 +67,7 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 app:srcCompat="@drawable/ic_copy"
-                app:tint="@color/primaryDarkForeground"
+                app:tint="?attr/colorSecondary"
                 android:tag='@{type + "|" + command}'
                 android:onClick="@{handlers::onCommandCopyPressed}"
                 android:background="?attr/selectableItemBackgroundBorderless"

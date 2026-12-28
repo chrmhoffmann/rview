@@ -29,6 +29,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.ruesga.rview.BaseActivity;
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.NotificationItemBinding;
@@ -167,7 +168,7 @@ public class NotificationsFragment extends Fragment {
             itemViewHolder.mBinding.setHandlers(mHandlers);
             RviewImageHelper.bindAvatar(mContext, model.who,
                     itemViewHolder.mBinding.avatar,
-                    RviewImageHelper.getDefaultAvatar(mContext, R.color.primaryDarkForeground));
+                    RviewImageHelper.getDefaultAvatar(mContext, R.color.md_secondary));
         }
 
         @Override
@@ -302,7 +303,7 @@ public class NotificationsFragment extends Fragment {
                     return true;
                 } else if (itemId == R.id.menu_delete_all) {
                     //noinspection ConstantConditions
-                    mDialog = new AlertDialog.Builder(getActivity())
+                    mDialog = new MaterialAlertDialogBuilder(getActivity())
                             .setTitle(R.string.account_notifications_delete_title)
                             .setMessage(R.string.account_notifications_delete_message)
                             .setPositiveButton(R.string.action_yes,
@@ -380,8 +381,10 @@ public class NotificationsFragment extends Fragment {
 
     private void setupSwipeToRefresh() {
         //noinspection ConstantConditions
+        mBinding.refresh.setProgressBackgroundColorSchemeResource(
+                R.color.md_surface_container_high);
         mBinding.refresh.setColorSchemeColors(
-                ContextCompat.getColor(getContext(), R.color.accent));
+                ContextCompat.getColor(getContext(), R.color.md_primary));
         mBinding.refresh.setOnRefreshListener(() -> {
             mBinding.refresh.setRefreshing(false);
 

@@ -17,7 +17,10 @@
 <resources>
     <style name="Widget.Drawer.NavigationView" parent="">
         <item name="elevation">@dimen/drawer_navigation_elevation</item>
-        <item name="android:background">?android:attr/windowBackground</item>
+        <item name="android:background">?attr/colorSurfaceContainerLow</item>
+        <item name="itemIconTint">@color/drawer_navigation_item_icon</item>
+        <item name="itemTextColor">@color/drawer_navigation_item_text</item>
+        <item name="itemBackground">@drawable/drawer_navigation_item_background</item>
         <item name="android:fitsSystemWindows">true</item>
         <item name="android:maxWidth">@dimen/drawer_navigation_max_width</item>
     </style>

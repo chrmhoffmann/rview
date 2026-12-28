@@ -34,7 +34,7 @@
         <com.ruesga.rview.widget.FixedSizeImageView
             android:layout_width="20dp"
             android:layout_height="20dp"
-            app:tint="@color/primaryDarkForeground"
+            app:tint="?attr/colorSecondary"
             app:reviewerKind="@{isGroup}"
             tools:ignore="ContentDescription"/>
         <com.ruesga.rview.widget.StyleableTextView

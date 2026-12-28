@@ -28,7 +28,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@{safeUnbox(even) ? @color/selectedItem : @android:color/transparent}"
+        android:background="@{safeUnbox(even) ? @color/md_surface_container_high : @android:color/transparent}"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 

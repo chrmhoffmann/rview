@@ -23,6 +23,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.ruesga.rview.attachments.AttachmentsProvider;
 import com.ruesga.rview.attachments.AttachmentsProviderFactory;
 import com.ruesga.rview.attachments.AuthenticationInfo;
@@ -147,7 +148,7 @@ public class ProviderChooserFragment extends DialogFragment {
     @NonNull
     @Override
     public final Dialog onCreateDialog(Bundle savedInstanceState) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getContext());
         buildDialog(builder);
         return builder.create();
     }
@@ -192,7 +193,7 @@ public class ProviderChooserFragment extends DialogFragment {
     }
 
     private void onProviderSignoff(Provider provider) {
-        mDialog = new AlertDialog.Builder(getContext())
+        mDialog = new MaterialAlertDialogBuilder(getContext())
                 .setTitle(R.string.attachment_dialog_signoff_title)
                 .setMessage(R.string.attachment_dialog_signoff_message)
                 .setPositiveButton(R.string.attachment_dialog_chooser_continue,

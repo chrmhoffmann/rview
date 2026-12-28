@@ -49,6 +49,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import androidx.core.util.Pair;
+import androidx.core.widget.TextViewCompat;
 import androidx.databinding.BindingAdapter;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
@@ -90,6 +91,7 @@ public abstract class WizardActivity extends AppCompatActivity {
                     null,
                     button.getId() == R.id.page_action_forward ? drawable : null,
                     null);
+            TextViewCompat.setCompoundDrawableTintList(button, button.getTextColors());
         }
     }
 

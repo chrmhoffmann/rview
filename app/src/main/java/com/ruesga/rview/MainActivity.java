@@ -52,6 +52,7 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.core.os.BundleCompat;
 import androidx.core.content.IntentCompat;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.mikepenz.aboutlibraries.LibsBuilder;
 import com.ruesga.rview.analytics.AnalyticsManagerImpl;
@@ -759,7 +760,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
             MenuItem item = otherAccountsSubMenu.add(group.getGroupId(), id, Menu.NONE, title);
 
             RviewImageHelper.bindAvatar(this, account, account.mAccount, item,
-                    RviewImageHelper.getDefaultAvatar(this, R.color.primaryDarkForeground));
+                    RviewImageHelper.getDefaultAvatar(this, R.color.md_secondary));
             i++;
         }
 
@@ -775,7 +776,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         mHeaderDrawerBinding.executePendingBindings();
 
         RviewImageHelper.bindAvatar(this, mAccount.mAccount, mHeaderDrawerBinding.accountAvatar,
-                RviewImageHelper.getDefaultAvatar(this, android.R.color.white));
+                RviewImageHelper.getDefaultAvatar(this, R.color.md_secondary));
     }
 
     @SuppressLint("RestrictedApi")
@@ -821,7 +822,7 @@ public class MainActivity extends ChangeListBaseActivity implements Reloadable {
         if (account == null) {
             return;
         }
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.account_deletion_title)
                 .setMessage(R.string.account_deletion_message)
                 .setPositiveButton(R.string.action_delete, (dialogInterface, i) ->

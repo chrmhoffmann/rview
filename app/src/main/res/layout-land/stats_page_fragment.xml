@@ -36,15 +36,14 @@
             android:orientation="horizontal">
 
             <!-- Details -->
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="0.4"
                 android:layout_marginLeft="4dp"
                 android:layout_marginRight="4dp"
                 android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
-                app:cardElevation="3dp">
+                android:layout_marginEnd="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -68,18 +67,17 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"/>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Stats -->
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="0.6"
                 android:layout_marginLeft="4dp"
                 android:layout_marginRight="4dp"
                 android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
-                app:cardElevation="3dp">
+                android:layout_marginEnd="4dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -130,7 +128,7 @@
                             android:layout_width="match_parent"
                             android:visibility="@{!safeUnbox(loading)  &amp;&amp; !safeUnbox(empty) ? View.VISIBLE : View.INVISIBLE}"
                             app:charLineColor="@color/stats_open"
-                            app:charLineTextColor="@color/stats_line_text"
+                            app:charLineTextColor="?attr/colorOnSurfaceVariant"
                             android:layout_height="96dp"/>
 
                         <com.ruesga.rview.widget.StyleableTextView
@@ -144,7 +142,7 @@
                             android:textStyle="bold"
                             android:textSize="12sp" />
 
-                        <ProgressBar
+                        <com.google.android.material.loadingindicator.LoadingIndicator
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:visibility="@{safeUnbox(loading) ? View.VISIBLE : View.GONE}"
@@ -187,7 +185,7 @@
                             android:textStyle="bold"
                             android:textSize="12sp" />
 
-                        <ProgressBar
+                        <com.google.android.material.loadingindicator.LoadingIndicator
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:visibility="@{safeUnbox(loading) ? View.VISIBLE : View.GONE}"
@@ -226,7 +224,7 @@
                             android:textStyle="bold"
                             android:textSize="12sp" />
 
-                        <ProgressBar
+                        <com.google.android.material.loadingindicator.LoadingIndicator
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:visibility="@{safeUnbox(loading) ? View.VISIBLE : View.GONE}"
@@ -234,7 +232,7 @@
                             android:indeterminate="true"/>
                     </FrameLayout>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

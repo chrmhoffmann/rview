@@ -22,5 +22,6 @@
         android:icon="@drawable/ic_dashboard"
         android:title="@string/menu_dashboard"
         app:showAsAction="always"
+        app:iconTint="?attr/colorControlNormal"
         tools:ignore="AppCompatResource"/>
 </menu>

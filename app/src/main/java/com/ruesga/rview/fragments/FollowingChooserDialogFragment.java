@@ -101,7 +101,7 @@ public class FollowingChooserDialogFragment extends ListDialogFragment<AccountIn
             itemViewHolder.mBinding.setModel(model);
             itemViewHolder.mBinding.setHandlers(mEventHandlers);
             RviewImageHelper.bindAvatar(mContext, model, itemViewHolder.mBinding.avatar,
-                    RviewImageHelper.getDefaultAvatar(mContext, R.color.primaryDarkForeground));
+                    RviewImageHelper.getDefaultAvatar(mContext, R.color.md_secondary));
         }
 
         @Override

@@ -47,7 +47,8 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_margin="4dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="4dp"
                         android:orientation="horizontal"
                         android:baselineAligned="false">
                         <include
@@ -55,43 +56,54 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="0.5"
-                            android:layout_marginEnd="2dp"
                             android:layout_marginBottom="2dp"
-                            layout="@layout/patch_set_info" />
+                            layout="@layout/patch_set_info"
+                            android:layout_marginStart="12dp"
+                            android:layout_marginEnd="4dp" />
                         <include
                             android:id="@+id/change_info"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="0.5"
-                            android:layout_marginStart="2dp"
                             android:layout_marginBottom="2dp"
-                            layout="@layout/change_info" />
+                            layout="@layout/change_info"
+                            android:layout_marginStart="4dp"
+                            android:layout_marginEnd="12dp" />
                     </LinearLayout>
                     <include
                         android:id="@+id/file_info"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:layout_margin="4dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="4dp"
                         app:model="@{model.filesListModel}"
                         app:handlers="@{handlers}"
                         app:id='@{"files"}'
                         app:supportSearch="@{java.lang.Boolean.TRUE}"
-                        layout="@layout/list_with_header" />
+                        layout="@layout/list_with_header"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp" />
                     <include
                         android:id="@+id/message_info"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:layout_margin="4dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="4dp"
                         app:model="@{model.msgListModel}"
                         app:handlers="@{handlers}"
                         app:id='@{"messages"}'
-                        layout="@layout/list_with_header" />
+                        layout="@layout/list_with_header"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp" />
                     <include
                         android:id="@+id/review_info"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_margin="4dp"
-                        layout="@layout/review_info" />
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="4dp"
+                        layout="@layout/review_info"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp" />
                 </LinearLayout>
             </androidx.core.widget.NestedScrollView>
 

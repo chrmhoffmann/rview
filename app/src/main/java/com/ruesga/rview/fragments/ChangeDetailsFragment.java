@@ -40,6 +40,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.ruesga.rview.BaseActivity;
 import com.ruesga.rview.R;
@@ -747,10 +748,10 @@ public class ChangeDetailsFragment extends Fragment implements
 
             List<Attachment> attachments = StringHelper.extractAllAttachments(message);
             RviewImageHelper.bindAvatar(context, message.author, holder.mBinding.avatar,
-                    RviewImageHelper.getDefaultAvatar(context, R.color.primaryDarkForeground));
+                    RviewImageHelper.getDefaultAvatar(context, R.color.md_secondary));
             if (ModelHelper.isOnBehalfOf(message)) {
                 RviewImageHelper.bindAvatar(context, message.realAuthor, holder.mBinding.onBehalfOfAvatar,
-                        RviewImageHelper.getDefaultAvatar(context, R.color.primaryDarkForeground));
+                        RviewImageHelper.getDefaultAvatar(context, R.color.md_secondary));
             }
             holder.mBinding.setIsAuthenticated(mIsAuthenticated);
             holder.mBinding.setIndex(position);
@@ -2467,8 +2468,10 @@ public class ChangeDetailsFragment extends Fragment implements
 
     private void setupSwipeToRefresh() {
         //noinspection ConstantConditions
+        mBinding.refresh.setProgressBackgroundColorSchemeResource(
+                R.color.md_surface_container_high);
         mBinding.refresh.setColorSchemeColors(
-                ContextCompat.getColor(getContext(), R.color.accent));
+                ContextCompat.getColor(getContext(), R.color.md_primary));
         mBinding.refresh.setOnRefreshListener(this::forceRefresh);
     }
 
@@ -3236,7 +3239,7 @@ public class ChangeDetailsFragment extends Fragment implements
                 mActionLoader.restart(ModelHelper.ACTION_PUBLISH_DRAFT, null);
             } else if (id == R.id.delete_change) {
                 //noinspection ConstantConditions
-                AlertDialog dialog = new AlertDialog.Builder(getContext())
+                AlertDialog dialog = new MaterialAlertDialogBuilder(getContext())
                         .setTitle(R.string.delete_draft_change_title)
                         .setMessage(R.string.delete_draft_change_confirm)
                         .setPositiveButton(R.string.action_delete, (dialog1, which) -> {

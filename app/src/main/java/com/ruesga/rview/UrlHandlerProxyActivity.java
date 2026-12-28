@@ -22,6 +22,7 @@ import android.util.Log;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.ruesga.rview.gerrit.filter.ChangeQuery;
 import com.ruesga.rview.gerrit.filter.antlr.QueryParseException;
 import com.ruesga.rview.gerrit.model.DashboardInfo;
@@ -117,7 +118,7 @@ public class UrlHandlerProxyActivity extends AppCompatActivity {
                     adapter.add(name);
                 }
 
-                AlertDialog dialog = new AlertDialog.Builder(this)
+                AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.account_choose_title)
                         .setSingleChoiceItems(adapter, -1, (d, which) -> {
                             d.dismiss();

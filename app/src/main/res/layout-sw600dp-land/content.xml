@@ -39,35 +39,28 @@
             <com.google.android.material.appbar.AppBarLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:elevation="0dp"
+                app:liftOnScroll="false"
                 tools:ignore="UnusedAttribute">
 
-                <androidx.appcompat.widget.Toolbar
+                <com.google.android.material.appbar.MaterialToolbar
                     android:id="@+id/toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="?attr/actionBarSize"
-                    android:minHeight="?attr/actionBarSize"
-                    android:background="?attr/colorPrimaryDark"
-                    android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-                    app:popupTheme="@style/ThemeOverlay.AppCompat.Light">
+                    android:minHeight="?attr/actionBarSize">
 
                     <FrameLayout
                         android:layout_width="wrap_content"
                         android:layout_height="?attr/actionBarSize"
                         android:layout_gravity="bottom"
                         android:layout_marginStart="32dp"
-                        android:background="?attr/colorPrimaryDark"
+                        android:background="?attr/colorSurface"
                         android:visibility="@{(model.hasTabs || model.hasPages) ? View.VISIBLE : View.GONE}">
                         <com.google.android.material.tabs.TabLayout
                             android:id="@+id/tabs"
                             android:layout_width="wrap_content"
                             android:layout_height="match_parent"
-                            android:background="?attr/colorPrimaryDark"
                             android:visibility="@{model.hasTabs ? View.VISIBLE : View.GONE}"
-                            app:tabTextColor="@color/tab_text"
-                            app:tabSelectedTextColor="@color/tab_selected_text"
-                            app:tabIndicatorColor="@color/tab_indicator"
-                            app:tabIndicatorHeight="3dp"/>
+                            android:background="@android:color/transparent"/>
                         <com.ruesga.rview.widget.PagerControllerLayout
                             android:id="@+id/pagerController"
                             android:layout_width="wrap_content"
@@ -76,7 +69,7 @@
                             android:visibility="@{model.hasPages ? View.VISIBLE : View.GONE}" />
                     </FrameLayout>
 
-                </androidx.appcompat.widget.Toolbar>
+                </com.google.android.material.appbar.MaterialToolbar>
             </com.google.android.material.appbar.AppBarLayout>
 
             <com.ruesga.rview.drawer.MiniDrawerLayout
@@ -91,7 +84,6 @@
                     android:layout_width="320dp"
                     android:layout_height="match_parent"
                     android:layout_gravity="start"
-                    android:theme="@style/AppTheme.DrawerMenu"
                     android:visibility="@{model.hasMiniDrawer ? View.VISIBLE : View.GONE}"
                     app:menu="@menu/drawer">
                 </com.ruesga.rview.drawer.DrawerNavigationView>
@@ -99,90 +91,56 @@
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@color/primaryBackgroundColor">
+                    android:background="?attr/colorSurface">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:baselineAligned="false">
+                        <FrameLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            app:bindLayoutWeight="@{model.useTowPane ? 0.35f : 1f}"
+                            tools:ignore="Suspicious0dp">
+
+                            <FrameLayout
+                                android:id="@+id/content"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"/>
+
+                            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                                android:id="@+id/fab"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="bottom|end"
+                                android:layout_margin="16dp"
+                                android:contentDescription="@string/create_new_change_title"
+                                android:visibility="@{model.hasFab ? View.VISIBLE : View.GONE}"
+                                android:onClick="@{handlers::onFabPressed}"
+                                app:srcCompat="@drawable/ic_add"/>
+                        </FrameLayout>
 
                         <View
-                            android:layout_width="5dp"
+                            android:layout_width="1dp"
                             android:layout_height="match_parent"
-                            android:paddingStart="3dp"
-                            android:background="@drawable/bg_shadow_end"
+                            android:background="?attr/colorOutlineVariant"
+                            android:visibility="@{model.useTowPane ? View.VISIBLE : View.GONE}"/>
+
+                        <FrameLayout
+                            android:id="@+id/details"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            app:bindLayoutWeight="@{model.useTowPane ? 0.65f : 0f}"
                             android:visibility="@{model.useTowPane ? View.VISIBLE : View.GONE}"
-                            tools:ignore="RtlSymmetry"/>
-
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:orientation="horizontal"
-                            android:baselineAligned="false">
-                            <FrameLayout
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                app:bindLayoutWeight="@{model.useTowPane ? 0.35f : 1f}"
-                                tools:ignore="Suspicious0dp">
-
-                                <FrameLayout
-                                    android:id="@+id/content"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"/>
-
-                                <com.google.android.material.floatingactionbutton.FloatingActionButton
-                                    android:id="@+id/fab"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="bottom|end"
-                                    android:layout_margin="16dp"
-                                    android:contentDescription="@string/create_new_change_title"
-                                    android:visibility="@{model.hasFab ? View.VISIBLE : View.GONE}"
-                                    android:onClick="@{handlers::onFabPressed}"
-                                    app:backgroundTint="?attr/colorPrimaryDark"
-                                    app:srcCompat="@drawable/ic_add"/>
-                            </FrameLayout>
-
-                            <View
-                                android:layout_width="5dp"
-                                android:layout_height="match_parent"
-                                android:paddingStart="3dp"
-                                android:background="@drawable/bg_shadow_end"
-                                android:visibility="@{model.useTowPane ? View.VISIBLE : View.GONE}"
-                                tools:ignore="RtlSymmetry"/>
-
-                            <FrameLayout
-                                android:id="@+id/details"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                app:bindLayoutWeight="@{model.useTowPane ? 0.65f : 0f}"
-                                android:visibility="@{model.useTowPane ? View.VISIBLE : View.GONE}"
-                                tools:ignore="InconsistentLayout"/>
-                        </LinearLayout>
+                            tools:ignore="InconsistentLayout"/>
                     </LinearLayout>
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="5dp"
-                        android:background="@drawable/bg_shadow_top"
-                        tools:ignore="RtlSymmetry"/>
-
-                    <fr.castorflex.android.smoothprogressbar.SmoothProgressBar
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        style="@style/Widget.Rview.ProgressIndicator"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:indeterminate="true"
-                        android:layout_marginTop="-5dp"
-                        app:spb_sections_count="4"
-                        app:spb_color="?attr/colorAccent"
-                        app:spb_speed="1.5"
-                        app:spb_stroke_width="4dp"
-                        app:spb_stroke_separator_length="8dp"
-                        app:spb_reversed="false"
-                        app:spb_mirror_mode="false"
-                        app:spb_progressiveStart_activated="false"
-                        app:spb_progressiveStart_speed="1.5"
-                        app:spb_progressiveStop_speed="3.4"
                         android:visibility="@{model.isInProgress ? View.VISIBLE : View.INVISIBLE}" />
                 </FrameLayout>
 
@@ -196,7 +154,6 @@
             android:layout_height="match_parent"
             android:maxWidth="320dp"
             android:layout_gravity="end"
-            android:theme="@style/AppTheme.DrawerMenu"
             app:headerLayout="@layout/options_header">
         </com.ruesga.rview.drawer.DrawerNavigationView>
 

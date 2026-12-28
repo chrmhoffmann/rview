@@ -14,6 +14,10 @@
      See the License for the specific language governing permissions and
      limitations under the License.
  -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient android:angle="0" android:startColor="#55000000" android:endColor="#00000000" />
-</shape>
+<selector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@color/action_icon_tint">
+    <item android:state_enabled="false" android:alpha="0.38" android:color="?attr/colorOnSurface" />
+    <item android:color="?attr/colorPrimary" />
+</selector>

@@ -35,8 +35,7 @@
             android:id="@+id/page_header"
             android:layout_width="match_parent"
             android:layout_height="@dimen/wizard_actionbar_size"
-            android:background="?attr/colorPrimaryDark"
-            android:elevation="4dp"
+            android:background="?attr/colorSurface"
             android:gravity="bottom"
             android:orientation="horizontal"
             tools:ignore="UnusedAttribute">
@@ -46,7 +45,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textAppearance="@style/TextAppearance.AppCompat.Large.Inverse"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:text="@{workflow.title}"
@@ -64,7 +63,8 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:visibility="@{!workflow.isInProgress &amp;&amp; workflow.hasPageOptionsMenu ? View.VISIBLE : View.GONE}"
                 android:onClick="@{handlers::onPageOptionsMenuPressed}"
-                android:contentDescription="@null"/>
+                android:contentDescription="@null"
+                app:tint="?attr/colorOnSurfaceVariant"/>
         </LinearLayout>
 
         <include layout="@layout/activity_wizard_content"

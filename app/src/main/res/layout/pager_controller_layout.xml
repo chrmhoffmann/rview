@@ -45,7 +45,7 @@
                 android:layout_width="@dimen/pager_controller_chevron_size"
                 android:layout_height="@dimen/pager_controller_chevron_size"
                 app:srcCompat="@drawable/ic_chevron_left"
-                app:tint="@android:color/white"
+                app:tint="?attr/colorOnSurfaceVariant"
                 tools:ignore="ContentDescription" />
             <com.ruesga.rview.widget.StyleableTextView
                 android:layout_width="0dp"
@@ -53,7 +53,7 @@
                 android:layout_weight="1"
                 android:layout_gravity="center_vertical"
                 android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textColor="@android:color/white"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="@dimen/pager_controller_text_size"
                 android:gravity="start"
                 android:ellipsize="end"
@@ -82,7 +82,7 @@
                 android:layout_weight="1"
                 android:layout_gravity="center_vertical"
                 android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textColor="@android:color/white"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:text="@{model.next}"
                 android:textSize="@dimen/pager_controller_text_size"
                 android:gravity="end"
@@ -93,7 +93,7 @@
                 android:layout_width="@dimen/pager_controller_chevron_size"
                 android:layout_height="@dimen/pager_controller_chevron_size"
                 app:srcCompat="@drawable/ic_chevron_right"
-                app:tint="@android:color/white"
+                app:tint="?attr/colorOnSurfaceVariant"
                 tools:ignore="ContentDescription" />
         </LinearLayout>
     </LinearLayout>

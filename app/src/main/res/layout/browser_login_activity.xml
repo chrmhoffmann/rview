@@ -21,27 +21,23 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimaryDark"
-        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+        android:layout_height="?attr/actionBarSize" />
 
-    <ProgressBar
+    <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress"
-        style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="4dp" />
+        android:layout_height="wrap_content" />
 
     <TextView
         android:id="@+id/notice"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/alert"
+        android:background="?attr/colorTertiaryContainer"
         android:padding="12dp"
-        android:textColor="@android:color/white"
+        android:textColor="?attr/colorOnTertiaryContainer"
         android:visibility="gone" />
 
     <FrameLayout

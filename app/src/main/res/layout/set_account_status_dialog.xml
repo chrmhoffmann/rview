@@ -48,7 +48,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     app:srcCompat="@drawable/ic_tag_faces"
-                    app:tint="?attr/colorAccent"
+                    app:tint="?attr/colorPrimary"
                     android:visibility="@{!safeUnbox(model.isSuggestion) ? View.VISIBLE : View.INVISIBLE}"
                     android:contentDescription="@null"/>
                 <ImageView
@@ -82,7 +82,7 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 app:srcCompat="@drawable/ic_close"
-                app:tint="?attr/colorAccent"
+                app:tint="?attr/colorPrimary"
                 android:visibility="@{!TextUtils.isEmpty(model.description) ? View.VISIBLE : View.INVISIBLE}"
                 android:onClick="@{handlers::onClearPressed}"
                 android:contentDescription="@null"/>
@@ -104,7 +104,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="@color/primaryDarkForeground"
+                android:textColor="?attr/colorPrimary"
                 android:textSize="14sp"
                 android:text="@string/account_status_suggestions_title"
                 app:fontFamilyType="boldCondensed"

@@ -34,7 +34,7 @@
         android:paddingEnd="8dp"
         android:background="@drawable/bg_toast"
         android:textAppearance="?android:attr/textAppearanceSmall"
-        android:textColor="@color/toastTextColor"
+        android:textColor="?attr/colorOnSurfaceInverse"
         android:gravity="center"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"

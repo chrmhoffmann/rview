@@ -39,7 +39,7 @@
             android:layout_height="match_parent"
             android:layout_margin="3dp"
             android:layout_gravity="center"
-            android:background="@color/empty_background"
+            android:background="?attr/colorSurfaceContainerHighest"
             tools:ignore="ContentDescription"/>
 
         <ImageView

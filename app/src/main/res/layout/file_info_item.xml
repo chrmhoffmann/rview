@@ -95,7 +95,7 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 app:srcCompat="@drawable/ic_comment"
-                app:tint="@color/primaryDarkForeground"
+                app:tint="?attr/colorSecondary"
                 android:visibility="@{model.inlineComments &gt; 0 ? View.VISIBLE : View.GONE}"
                 tools:ignore="ContentDescription" />
             <com.ruesga.rview.widget.StyleableTextView
@@ -112,7 +112,7 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 app:srcCompat="@drawable/ic_draft"
-                app:tint="?attr/colorAccent"
+                app:tint="?attr/colorPrimary"
                 android:visibility="@{model.draftComments &gt; 0 ? View.VISIBLE : View.GONE}"
                 tools:ignore="ContentDescription" />
             <com.ruesga.rview.widget.StyleableTextView

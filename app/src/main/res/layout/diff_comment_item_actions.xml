@@ -47,7 +47,7 @@
                 android:layout_marginStart="3dp"
                 android:layout_marginEnd="3dp"
                 app:srcCompat="@drawable/ic_robot_details"
-                app:tint="?attr/colorAccent"
+                app:tint="?attr/colorPrimary"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:tag='@{safeUnbox(model instanceof RobotCommentInfo) ? ((RobotCommentInfo)model).url : null}'
                 android:onClick="@{handlers::onRobotDetailPressed}"
@@ -66,7 +66,7 @@
                 android:layout_marginStart="3dp"
                 android:layout_marginEnd="3dp"
                 app:srcCompat="@drawable/ic_reply"
-                app:tint="?attr/colorAccent"
+                app:tint="?attr/colorPrimary"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:visibility="@{safeUnbox(isDraft) ? View.GONE : View.VISIBLE}"
                 android:tag='@{model.patchSet + "/" + model.id + "/" + model.line}'
@@ -79,7 +79,7 @@
                 android:layout_marginStart="3dp"
                 android:layout_marginEnd="3dp"
                 app:srcCompat="@drawable/ic_quote"
-                app:tint="?attr/colorAccent"
+                app:tint="?attr/colorPrimary"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:visibility="@{safeUnbox(isDraft) ? View.GONE : View.VISIBLE}"
                 android:tag='@{model.patchSet + "/" + model.id + "/" + model.line}'
@@ -94,7 +94,7 @@
                 android:layout_marginLeft="3dp"
                 android:layout_marginRight="3dp"
                 app:srcCompat="@drawable/ic_done"
-                app:tint="?attr/colorAccent"
+                app:tint="?attr/colorPrimary"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:visibility="@{safeUnbox(isDraft) ? View.GONE : View.VISIBLE}"
                 android:tag='@{model.patchSet + "/" + model.id + "/" + model.line}'
@@ -109,7 +109,7 @@
                 android:layout_marginLeft="3dp"
                 android:layout_marginRight="3dp"
                 app:srcCompat="@drawable/ic_thumb_up"
-                app:tint="?attr/colorAccent"
+                app:tint="?attr/colorPrimary"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:visibility="@{safeUnbox(isDraft) ? View.GONE : View.VISIBLE}"
                 android:tag='@{model.patchSet + "/" + model.id + "/" + model.line}'
@@ -124,7 +124,7 @@
                 android:layout_marginLeft="3dp"
                 android:layout_marginRight="3dp"
                 app:srcCompat="@drawable/ic_edit"
-                app:tint="?attr/colorAccent"
+                app:tint="?attr/colorPrimary"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:visibility="@{safeUnbox(isDraft) ? View.VISIBLE : View.GONE}"
                 android:tag='@{model.patchSet + "/" + model.id + "/" + safeUnbox(model.unresolved) + "/" + (model.inReplyTo == null ? "" : model.inReplyTo) + "/" + model.line}'
@@ -139,13 +139,13 @@
                 android:layout_marginLeft="3dp"
                 android:layout_marginRight="3dp"
                 app:srcCompat="@drawable/ic_delete"
-                app:tint="?attr/colorAccent"
+                app:tint="?attr/colorPrimary"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:visibility="@{safeUnbox(isDraft) ? View.VISIBLE : View.GONE}"
                 android:onClick="@{handlers::onDeletePressed}"
                 android:tag='@{model.patchSet + "/" + model.id}'
                 tools:ignore="ContentDescription"/>
-            <androidx.appcompat.widget.SwitchCompat
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/unresolved"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

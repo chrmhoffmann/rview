@@ -31,6 +31,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.JsonParseException;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
@@ -923,7 +924,7 @@ public class EditorFragment extends Fragment
 
     private void performRestore() {
         //noinspection ConstantConditions
-        AlertDialog dialog = new AlertDialog.Builder(getContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(getContext())
             .setTitle(R.string.change_edit_restore_file_title)
             .setMessage(R.string.change_edit_restore_file_message)
             .setPositiveButton(R.string.action_restore, (dialogInterface, i) -> restoreFile())
@@ -934,7 +935,7 @@ public class EditorFragment extends Fragment
 
     private void performCancelEdit() {
         //noinspection ConstantConditions
-        AlertDialog dialog = new AlertDialog.Builder(getContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(getContext())
             .setTitle(R.string.change_edit_discard_title)
             .setMessage(R.string.change_edit_discard_message)
             .setPositiveButton(R.string.action_discard, (dialogInterface, i) -> {
@@ -950,7 +951,7 @@ public class EditorFragment extends Fragment
     private void performPublishEdit() {
         readFileContent(() -> {
             //noinspection ConstantConditions
-            AlertDialog dialog = new AlertDialog.Builder(getContext())
+            AlertDialog dialog = new MaterialAlertDialogBuilder(getContext())
                     .setTitle(R.string.change_edit_publish_title)
                     .setMessage(R.string.change_edit_publish_message)
                     .setPositiveButton(R.string.action_publish,

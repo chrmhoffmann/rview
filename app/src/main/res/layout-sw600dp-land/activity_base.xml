@@ -26,17 +26,14 @@
         <com.google.android.material.appbar.AppBarLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:elevation="4dp"
+            app:liftOnScroll="false"
             tools:ignore="UnusedAttribute">
 
-            <androidx.appcompat.widget.Toolbar
+            <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                android:minHeight="?attr/actionBarSize"
-                android:background="?attr/colorPrimaryDark"
-                android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-                app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+                android:minHeight="?attr/actionBarSize" />
 
         </com.google.android.material.appbar.AppBarLayout>
 
@@ -50,12 +47,11 @@
                 android:layout_height="match_parent"
                 android:layout_weight=".15"/>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/content"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight=".7"
-                app:cardElevation="3dp"/>
+                android:layout_weight=".7"/>
 
             <androidx.legacy.widget.Space
                 android:layout_width="0dp"

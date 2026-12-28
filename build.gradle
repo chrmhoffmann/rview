@@ -41,7 +41,6 @@ ext {
         rxandroid                   : '2.1.1',
         commons_io                  : '2.22.0',
         antlrv3                     : '3.5.3',
-        smoothprogressbar           : '1.1.0',
         glide                       : '5.0.10',
         prettytime                  : '5.0.9.Final',
         flexboxlayout               : '3.0.0',

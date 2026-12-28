@@ -51,7 +51,7 @@
                 android:layout_height="30dp"
                 android:layout_marginStart="8dp"
                 app:bindAttachmentResourceDrawable="@{icon}"
-                app:tint="@color/attachmentItemTint"
+                app:tint="?attr/colorOnSurfaceVariant"
                 android:visibility="@{safeUnbox(icon) == 0 ? View.INVISIBLE : View.VISIBLE}"
                 tools:ignore="ContentDescription" />
             <LinearLayout
@@ -89,7 +89,7 @@
                 android:layout_marginEnd="5dp"
                 android:padding="3dp"
                 app:srcCompat="@drawable/ic_logout"
-                app:tint="@color/attachmentItemTint"
+                app:tint="?attr/colorOnSurfaceVariant"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:visibility="@{account == null ? View.GONE : View.VISIBLE}"
                 android:onClick="@{handlers::onProviderSignoff}"

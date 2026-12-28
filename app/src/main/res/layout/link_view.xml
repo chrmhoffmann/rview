@@ -28,7 +28,7 @@
         android:layout_marginEnd="8dp"
         android:text="@{link}"
         android:textAppearance="?android:attr/textAppearanceSmall"
-        android:textColor="?attr/colorAccent"
+        android:textColor="?attr/colorPrimary"
         android:background="?attr/selectableItemBackground"
         android:textSize="12sp" />
 </layout>

@@ -115,9 +115,7 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
 
         final int BG_START = Color.TRANSPARENT;
         //noinspection ConstantConditions
-        final int BG_END = ContextCompat.getColor(getContext(), R.color.primaryDark);
-        final int FG_START = obtainColorStyle(android.R.attr.textColorPrimary);
-        final int FG_END = obtainColorStyle(android.R.attr.textColorPrimaryInverse);
+        final int BG_END = ContextCompat.getColor(getContext(), R.color.md_surface_container_high);
 
         // Don't allow rotation on tablets while on BottomSheet (because dual panel).
         // Note: targetSdk 36+ ignores setRequestedOrientation() on large screens (sw >= 600dp).
@@ -170,9 +168,7 @@ public abstract class BottomSheetBaseFragment extends BottomSheetDialogFragment 
                 @Override
                 public void onSlide(@NonNull View bottomSheet, float slideOffset) {
                     int bgColor = ((Integer) INTERPOLATOR.evaluate(slideOffset, BG_START, BG_END));
-                    int fgColor = ((Integer) INTERPOLATOR.evaluate(slideOffset, FG_START, FG_END));
                     mBinding.setBackgroundColor(bgColor);
-                    mBinding.setForegroundColor(fgColor);
                     mBinding.executePendingBindings();
                 }
             });

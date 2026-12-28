@@ -22,11 +22,13 @@
         android:icon="@drawable/ic_start_follow_person"
         android:title="@string/start_following_title"
         app:showAsAction="ifRoom|withText"
+        app:iconTint="?attr/colorControlNormal"
         tools:ignore="AppCompatResource"/>
     <item
         android:id="@+id/menu_following"
         android:icon="@drawable/ic_follow_person"
         android:title="@string/menu_following"
         app:showAsAction="ifRoom|withText"
+        app:iconTint="?attr/colorControlNormal"
         tools:ignore="AppCompatResource"/>
 </menu>

@@ -36,7 +36,7 @@
             android:tag="camera"
             android:onClick="@{handlers::onAttachmentChooser}"
             app:srcCompat="@drawable/ic_camera"
-            app:bindImageTintList="@{com.ruesga.rview.R.color.color_accent}"
+            app:bindImageTintList="@{com.ruesga.rview.R.color.action_icon_tint}"
             app:bindEnable="@{attachmentsSupport.supportsCamera() &amp;&amp; attachmentsSupport.isProviderSupported()}"
             android:background="?attr/selectableItemBackgroundBorderless"
             tools:ignore="ContentDescription"/>
@@ -47,7 +47,7 @@
             android:tag="media"
             android:onClick="@{handlers::onAttachmentChooser}"
             app:srcCompat="@drawable/ic_image"
-            app:bindImageTintList="@{com.ruesga.rview.R.color.color_accent}"
+            app:bindImageTintList="@{com.ruesga.rview.R.color.action_icon_tint}"
             app:bindEnable="@{attachmentsSupport.isProviderSupported()}"
             android:background="?attr/selectableItemBackgroundBorderless"
             tools:ignore="ContentDescription"/>
@@ -58,7 +58,7 @@
             android:tag="link"
             android:onClick="@{handlers::onAttachmentChooser}"
             app:srcCompat="@drawable/ic_link"
-            app:bindImageTintList="@{com.ruesga.rview.R.color.color_accent}"
+            app:bindImageTintList="@{com.ruesga.rview.R.color.action_icon_tint}"
             app:bindEnable="@{attachmentsSupport.isProviderSupported()}"
             android:background="?attr/selectableItemBackgroundBorderless"
             tools:ignore="ContentDescription"/>
@@ -69,7 +69,7 @@
             android:tag="file"
             android:onClick="@{handlers::onAttachmentChooser}"
             app:srcCompat="@drawable/ic_attach"
-            app:bindImageTintList="@{com.ruesga.rview.R.color.color_accent}"
+            app:bindImageTintList="@{com.ruesga.rview.R.color.action_icon_tint}"
             app:bindEnable="@{attachmentsSupport.isProviderSupported()}"
             android:background="?attr/selectableItemBackgroundBorderless"
             tools:ignore="ContentDescription"/>
@@ -80,7 +80,7 @@
             android:tag="code"
             android:onClick="@{handlers::onAttachmentChooser}"
             app:srcCompat="@drawable/ic_code"
-            app:bindImageTintList="@{com.ruesga.rview.R.color.color_accent}"
+            app:bindImageTintList="@{com.ruesga.rview.R.color.action_icon_tint}"
             app:bindEnable="@{attachmentsSupport.isProviderSupported()}"
             android:background="?attr/selectableItemBackgroundBorderless"
             tools:ignore="ContentDescription"/>
@@ -91,7 +91,7 @@
             android:tag="settings"
             android:onClick="@{handlers::onAttachmentChooser}"
             app:srcCompat="@drawable/ic_settings"
-            app:tint="?attr/colorPrimaryDark"
+            app:tint="?attr/colorPrimary"
             android:background="?attr/selectableItemBackgroundBorderless"
             tools:ignore="ContentDescription"/>
     </com.google.android.flexbox.FlexboxLayout>

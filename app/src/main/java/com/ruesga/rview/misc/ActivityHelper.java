@@ -95,7 +95,7 @@ public class ActivityHelper {
             CustomTabsIntent.Builder builder = new CustomTabsIntent.Builder();
             builder.setShowTitle(true);
             builder.setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder()
-                    .setToolbarColor(ContextCompat.getColor(activity, R.color.primaryDark))
+                    .setToolbarColor(ContextCompat.getColor(activity, R.color.md_surface))
                     .build());
             CustomTabsIntent intent = builder.build();
 

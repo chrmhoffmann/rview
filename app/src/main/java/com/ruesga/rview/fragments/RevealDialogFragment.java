@@ -28,6 +28,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.core.os.BundleCompat;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 // https://github.com/codepath/android_guides/wiki/Circular-Reveal-Animation
 public abstract class RevealDialogFragment extends DialogFragment {
@@ -68,7 +69,7 @@ public abstract class RevealDialogFragment extends DialogFragment {
     @Override
     public final Dialog onCreateDialog(Bundle savedInstanceState) {
         //noinspection ConstantConditions
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getContext());
         buildDialog(builder, savedInstanceState);
         onDialogCreated(savedInstanceState);
         Dialog dialog = builder.create();

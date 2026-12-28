@@ -19,7 +19,7 @@
           android:layout_height="?attr/listPreferredItemHeightSmall"
           android:gravity="center_vertical|start"
           android:maxLines="1"
-          android:paddingStart="?attr/listPreferredItemPaddingLeft"
-          android:paddingEnd="?attr/listPreferredItemPaddingRight"
+          android:paddingStart="24dp"
+          android:paddingEnd="24dp"
           android:textAppearance="@style/TextAppearance.AppCompat.Body2"
           android:textColor="?android:textColorSecondary"/>

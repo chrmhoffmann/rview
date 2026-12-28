@@ -164,7 +164,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
                 itemViewHolder.mBinding.setModel(item);
                 itemViewHolder.mBinding.setHandlers(mHandlers);
                 RviewImageHelper.bindAvatar(mContext, item.owner, itemViewHolder.mBinding.avatar,
-                        RviewImageHelper.getDefaultAvatar(mContext, R.color.primaryDarkForeground));
+                        RviewImageHelper.getDefaultAvatar(mContext, R.color.md_secondary));
             }
         }
 
@@ -438,8 +438,10 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
 
     private void setupSwipeToRefresh() {
         //noinspection ConstantConditions
+        mBinding.refresh.setProgressBackgroundColorSchemeResource(
+                R.color.md_surface_container_high);
         mBinding.refresh.setColorSchemeColors(
-                ContextCompat.getColor(getContext(), R.color.accent));
+                ContextCompat.getColor(getContext(), R.color.md_primary));
         mBinding.refresh.setOnRefreshListener(() -> {
             mBinding.refresh.setRefreshing(false);
 

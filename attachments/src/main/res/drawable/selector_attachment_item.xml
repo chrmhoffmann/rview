@@ -17,6 +17,11 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:tools="http://schemas.android.com/tools"
         tools:ignore="UnusedResources">
-    <item android:state_selected="true" android:drawable="@color/attachmentSelectedItem" />
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorSecondaryContainer" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
     <item android:drawable="@android:color/transparent" />
 </selector>

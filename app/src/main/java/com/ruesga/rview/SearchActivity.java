@@ -733,7 +733,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
             }
             final StyleSpan bold = new StyleSpan(android.graphics.Typeface.BOLD);
             final ForegroundColorSpan color = new ForegroundColorSpan(
-                    ContextCompat.getColor(this, R.color.accent));
+                    ContextCompat.getColor(this, R.color.md_primary));
             span.setSpan(bold, pos, pos + length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             span.setSpan(color, pos, pos + length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             pos += length;

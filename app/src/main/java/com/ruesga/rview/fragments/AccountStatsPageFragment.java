@@ -151,7 +151,7 @@ public class AccountStatsPageFragment extends StatsPageFragment<AccountDetailInf
     @Override
     public void bindDetails(AccountDetailInfo result) {
         RviewImageHelper.bindAvatar(getContext(), result, mBinding.avatar,
-                RviewImageHelper.getDefaultAvatar(getContext(), R.color.primaryDarkForeground));
+                RviewImageHelper.getDefaultAvatar(getContext(), R.color.md_secondary));
         mBinding.setModel(result);
         Account account = Preferences.getAccount(getContext());
         mBinding.setFollow(Preferences.isAccountFollowingState(getContext(), account, result));

@@ -30,7 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:minHeight="?attr/actionBarSize"
-            android:background="?attr/colorPrimaryDark"
+            android:background="?attr/colorSurface"
             android:visibility="invisible"
             android:layout_marginTop="2dp"
             android:layout_marginBottom="2dp" />

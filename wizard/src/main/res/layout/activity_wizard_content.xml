@@ -28,7 +28,6 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/wizard_background"
         android:orientation="vertical">
         <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:id="@+id/page_content_root_view"
@@ -48,44 +47,32 @@
                 android:visibility="@{workflow.isInProgress ? View.VISIBLE : View.GONE}"/>
         </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-        <fr.castorflex.android.smoothprogressbar.SmoothProgressBar
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
             android:id="@+id/page_progress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:indeterminate="true"
-            app:spb_sections_count="4"
-            app:spb_color="?attr/colorAccent"
-            app:spb_speed="1.5"
-            app:spb_stroke_width="4dp"
-            app:spb_stroke_separator_length="8dp"
-            app:spb_reversed="false"
-            app:spb_mirror_mode="false"
-            app:spb_progressiveStart_activated="true"
-            app:spb_progressiveStart_speed="1.5"
-            app:spb_progressiveStop_speed="3.4"
             android:visibility="@{workflow.isInProgress ? View.VISIBLE : View.INVISIBLE}"/>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_gravity="bottom"
-            android:background="@color/wizard_navbar"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
             <Button
+                style="?attr/borderlessButtonStyle"
                 android:id="@+id/page_action_back"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="8dp"
                 android:layout_marginStart="16dp"
                 android:maxLines="1"
                 android:text="@{workflow.backLabel}"
                 app:srcDrawable="@{workflow.backDrawable}"
                 android:visibility="@{workflow.hasBack ? View.VISIBLE : View.GONE}"
                 android:enabled="@{!workflow.isInProgress &amp;&amp; workflow.isBackEnabled}"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:textColor="@color/wizard_action_text"
                 android:onClick="@{handlers::onActionPressed}"
                 tools:ignore="RtlSymmetry"/>
 
@@ -95,17 +82,15 @@
                 android:layout_weight="1"/>
 
             <Button
+                style="?attr/borderlessButtonStyle"
                 android:id="@+id/page_action_cancel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="8dp"
                 android:layout_marginEnd="16dp"
                 android:maxLines="1"
                 android:text="@android:string/cancel"
                 android:visibility="@{workflow.hasCancel ? View.VISIBLE : View.GONE}"
                 android:enabled="@{!workflow.isInProgress}"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:textColor="@color/wizard_action_text"
                 android:onClick="@{handlers::onActionPressed}"
                 tools:ignore="ButtonOrder,RtlSymmetry"/>
 
@@ -113,15 +98,12 @@
                 android:id="@+id/page_action_forward"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="8dp"
                 android:layout_marginEnd="16dp"
                 android:maxLines="1"
                 android:text="@{workflow.forwardLabel}"
                 app:srcDrawable="@{workflow.forwardDrawable}"
                 android:visibility="@{workflow.hasForward ? View.VISIBLE : View.GONE}"
                 android:enabled="@{!workflow.isInProgress &amp;&amp; workflow.isForwardEnabled}"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:textColor="@color/wizard_action_text"
                 android:onClick="@{handlers::onActionPressed}"
                 tools:ignore="RtlSymmetry"/>
         </LinearLayout>

@@ -50,7 +50,7 @@
                     android:layout_height="wrap_content"
                     android:text="@{model.message}"
                     android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                    android:textColor="@color/wizard_text_secondary"/>
+                    android:textColor="?attr/colorOnSurfaceVariant"/>
                 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -72,10 +72,10 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                            android:textColor="@color/wizard_text_secondary"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             android:text="@string/account_wizard_account_page_authenticated_access"/>
 
-                        <androidx.appcompat.widget.SwitchCompat
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/access_mode_switcher"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -89,13 +89,11 @@
                         android:layout_marginTop="8dp"
                         android:layout_marginBottom="8dp"
                         android:text="@string/account_wizard_account_page_browser_login"
-                        android:textColor="@android:color/white"
-                        app:backgroundTint="?attr/colorPrimary"
                         android:enabled="@{!model.signingIn}"
                         android:onClick="@{handlers::onBrowserLoginPressed}"
                         android:visibility="@{model.authenticatedAccess &amp;&amp; model.browserSupported &amp;&amp; !model.hasSession() ? View.VISIBLE : View.GONE}"/>
 
-                    <ProgressBar
+                    <com.google.android.material.loadingindicator.LoadingIndicator
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_horizontal"
@@ -107,18 +105,17 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                        android:textColor="@color/wizard_text_secondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:text="@{model.sessionMessage}"
                         android:visibility="@{model.authenticatedAccess &amp;&amp; model.hasSession() ? View.VISIBLE : View.GONE}"/>
 
                     <Button
+                        style="?attr/borderlessButtonStyle"
                         android:id="@+id/account_discard_session"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
                         android:text="@string/account_wizard_account_page_discard_session"
-                        android:textColor="?attr/colorAccent"
                         android:enabled="@{!model.signingIn}"
                         android:onClick="@{handlers::onDiscardSessionPressed}"
                         android:visibility="@{model.authenticatedAccess &amp;&amp; model.hasSession() ? View.VISIBLE : View.GONE}"/>

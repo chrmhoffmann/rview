@@ -35,9 +35,10 @@ import android.view.View;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.loadingindicator.LoadingIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.ruesga.rview.R;
 
@@ -74,16 +75,16 @@ public class AndroidHelper {
     public static void showErrorSnackbar(Context context, @NonNull View parent,
             @StringRes int message) {
         Snackbar snackbar = Snackbar.make(parent, message, Snackbar.LENGTH_LONG);
-        View v = snackbar.getView();
-        v.setBackgroundColor(ContextCompat.getColor(context, R.color.accent));
+        snackbar.setBackgroundTint(ContextCompat.getColor(context, R.color.md_error_container));
+        snackbar.setTextColor(ContextCompat.getColor(context, R.color.md_on_error_container));
         snackbar.show();
     }
 
     public static void showWarningSnackbar(Context context, @NonNull View parent,
             @StringRes int message) {
         Snackbar snackbar = Snackbar.make(parent, message, Snackbar.LENGTH_LONG);
-        View v = snackbar.getView();
-        v.setBackgroundColor(ContextCompat.getColor(context, R.color.alert));
+        snackbar.setBackgroundTint(ContextCompat.getColor(context, R.color.md_tertiary_container));
+        snackbar.setTextColor(ContextCompat.getColor(context, R.color.md_on_tertiary_container));
         snackbar.show();
     }
 
@@ -116,7 +117,7 @@ public class AndroidHelper {
     }
 
     public static void configureTaskDescription(Activity activity) {
-        final int color = ContextCompat.getColor(activity, R.color.primaryDark);
+        final int color = ContextCompat.getColor(activity, R.color.md_surface);
         final TaskDescription taskDesc;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             taskDesc = new TaskDescription.Builder()
@@ -184,7 +185,7 @@ public class AndroidHelper {
      * the deprecated ProgressDialog.
      */
     public static AlertDialog createProgressDialog(Context context, CharSequence message) {
-        final AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        final AlertDialog.Builder builder = new MaterialAlertDialogBuilder(context);
         final Context ctx = builder.getContext();
         final float density = ctx.getResources().getDisplayMetrics().density;
         final int padding = (int) (24 * density);
@@ -193,7 +194,7 @@ public class AndroidHelper {
         layout.setOrientation(LinearLayout.HORIZONTAL);
         layout.setGravity(Gravity.CENTER_VERTICAL);
         layout.setPadding(padding, padding, padding, padding);
-        layout.addView(new ProgressBar(ctx));
+        layout.addView(new LoadingIndicator(ctx));
         TextView text = new TextView(ctx);
         text.setText(message);
         text.setPaddingRelative(padding, 0, 0, 0);

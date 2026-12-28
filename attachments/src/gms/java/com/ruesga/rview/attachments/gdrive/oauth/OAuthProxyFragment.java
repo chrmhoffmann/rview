@@ -27,7 +27,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -38,6 +37,8 @@ import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.common.Scopes;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.loadingindicator.LoadingIndicator;
 import com.ruesga.rview.attachments.AuthenticationException;
 import com.ruesga.rview.attachments.AuthenticationInfo;
 import com.ruesga.rview.attachments.Provider;
@@ -307,7 +308,7 @@ public class OAuthProxyFragment extends Fragment {
      * the deprecated ProgressDialog.
      */
     private static AlertDialog createProgressDialog(Context context, CharSequence message) {
-        final AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        final AlertDialog.Builder builder = new MaterialAlertDialogBuilder(context);
         final Context ctx = builder.getContext();
         final float density = ctx.getResources().getDisplayMetrics().density;
         final int padding = (int) (24 * density);
@@ -316,7 +317,7 @@ public class OAuthProxyFragment extends Fragment {
         layout.setOrientation(LinearLayout.HORIZONTAL);
         layout.setGravity(Gravity.CENTER_VERTICAL);
         layout.setPadding(padding, padding, padding, padding);
-        layout.addView(new ProgressBar(ctx));
+        layout.addView(new LoadingIndicator(ctx));
         TextView text = new TextView(ctx);
         text.setText(message);
         text.setPaddingRelative(padding, 0, 0, 0);

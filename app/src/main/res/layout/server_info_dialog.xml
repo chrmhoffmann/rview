@@ -160,10 +160,9 @@
                 android:visibility="@{safeUnbox(fetching) || !safeUnbox(hasPlugins) ? View.GONE : View.VISIBLE}"
                 android:scrollbars="vertical">
             </androidx.recyclerview.widget.RecyclerView>
-            <ProgressBar
+            <com.google.android.material.loadingindicator.LoadingIndicator
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:paddingTop="8dp"
                 android:visibility="@{safeUnbox(fetching)? View.VISIBLE : View.GONE}"
                 android:layout_gravity="top|center_horizontal"/>
             <com.ruesga.rview.widget.StyleableTextView

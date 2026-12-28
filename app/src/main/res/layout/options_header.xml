@@ -23,8 +23,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/options_header_height"
-        android:background="?attr/colorPrimaryDark"
-        android:elevation="4dp"
+        android:background="?attr/colorSurfaceContainerLow"
         android:paddingTop="@dimen/drawer_header_margin_top"
         tools:ignore="UnusedAttribute">
 
@@ -40,7 +39,7 @@
             android:gravity="bottom"
             android:layout_gravity="bottom"
             android:textAppearance="?android:attr/textAppearanceMedium"
-            android:textColor="?android:attr/textColorPrimaryInverse"
+            android:textColor="?attr/colorOnSurface"
             android:text="@string/menu_options" />
     </FrameLayout>
 </layout>

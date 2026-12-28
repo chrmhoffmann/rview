@@ -16,35 +16,56 @@
  -->
 
 <resources>
-    <color name="primary">#05668d</color>
-    <color name="primaryDark">#044c69</color>
-    <color name="primaryDarkForeground">#4fc3f7</color>
-    <color name="accent">#ef5350</color>
-    <color name="alert">#f57f17</color>
-    <color name="secondaryIconColor">#a0a0a0</color>
+    <!-- Material 3 color roles, generated from the brand color (#05668d) -->
+    <color name="md_primary">#91cef5</color>
+    <color name="md_on_primary">#00344b</color>
+    <color name="md_primary_container">#004c6b</color>
+    <color name="md_on_primary_container">#c6e7ff</color>
+    <color name="md_inverse_primary">#206487</color>
+    <color name="md_secondary">#b6c9d8</color>
+    <color name="md_on_secondary">#21333e</color>
+    <color name="md_secondary_container">#374955</color>
+    <color name="md_on_secondary_container">#d2e5f4</color>
+    <color name="md_tertiary">#ccc1e9</color>
+    <color name="md_on_tertiary">#332c4c</color>
+    <color name="md_tertiary_container">#4a4263</color>
+    <color name="md_on_tertiary_container">#e8deff</color>
+    <color name="md_error">#ffb4ab</color>
+    <color name="md_on_error">#690005</color>
+    <color name="md_error_container">#93000a</color>
+    <color name="md_on_error_container">#ffdad6</color>
+    <color name="md_surface">#0f1417</color>
+    <color name="md_on_surface">#dfe3e7</color>
+    <color name="md_surface_variant">#41484d</color>
+    <color name="md_on_surface_variant">#c1c7ce</color>
+    <color name="md_inverse_surface">#dfe3e7</color>
+    <color name="md_inverse_on_surface">#2c3134</color>
+    <color name="md_outline">#8b9298</color>
+    <color name="md_outline_variant">#41484d</color>
+    <color name="md_surface_dim">#0f1417</color>
+    <color name="md_surface_bright">#353a3d</color>
+    <color name="md_surface_container_lowest">#0a0f12</color>
+    <color name="md_surface_container_low">#181c1f</color>
+    <color name="md_surface_container">#1c2024</color>
+    <color name="md_surface_container_high">#262b2e</color>
+    <color name="md_surface_container_highest">#313539</color>
+
     <!-- The text on these colors is always white -->
     <color name="approved">#388e3c</color>
     <color name="rejected">#d32f2f</color>
     <color name="noscore">#ff616161</color>
     <color name="unscored">#ff303030</color>
-    <color name="search_background">#1e1e1e</color>
-    <color name="primaryBackgroundColor">#2c2c2c</color>
-    <color name="selectedItem">#1e3340</color>
-    <color name="boxBorderColor">#383838</color>
-    <color name="empty_background">#383838</color>
     <color name="statusEmojiTextColor">#deffffff</color>
 
     <color name="messageWithPositiveReview">#2e66bb6a</color>
     <color name="messageWithNegativeReview">#2eef5350</color>
 
-    <color name="diffLineBackgroundColor">#1e1e1e</color>
     <color name="diffAddedBackgroundColor">#3366bb6a</color>
     <color name="diffAddedDueRebaseBackgroundColor">#264dd0e1</color>
     <color name="diffDeletedBackgroundColor">#33ef5350</color>
     <color name="diffDeletedDueRebaseBackgroundColor">#26ffb74d</color>
     <color name="diffAddedForegroundColor">#6666bb6a</color>
     <color name="diffDeletedForegroundColor">#66ef5350</color>
-    <color name="diffSkipBackgroundColor">#1c2a36</color>
     <color name="diffNoDiffBackgroundColor">#3a1e1e</color>
     <color name="diffCommentBackgroundColor">#3d3816</color>
     <color name="diffHighlightColor">#ef5350</color>
@@ -52,14 +73,7 @@
     <color name="stats_open">#05668d</color>
     <color name="stats_merged">#558b2f</color>
     <color name="stats_abandoned">#c62828</color>
-    <color name="stats_line_text">#b3ffffff</color>
-
-    <color name="tab_text">#b3ffffff</color>
-    <color name="tab_selected_text">@android:color/white</color>
-    <color name="tab_indicator">@android:color/white</color>
 
     <color name="starred">#ffd54f</color>
-
-    <color name="quote">#40ffffff</color>
 
 </resources>

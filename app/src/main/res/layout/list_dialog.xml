@@ -86,9 +86,11 @@
                     android:onClick="@{handlers::onClearFilter}"
                     tools:ignore="ContentDescription"/>
 
-                <ProgressBar
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    style="@style/Widget.Rview.CircularProgressIndicator.Small"
+                    android:indeterminate="true"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     android:visibility="@{safeUnbox(loading) ? View.VISIBLE : View.GONE}"
                     android:layout_gravity="center"/>
@@ -126,9 +128,11 @@
                 android:gravity="center"
                 android:orientation="horizontal"
                 android:layout_marginTop="16dp">
-                <ProgressBar
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    style="@style/Widget.Rview.CircularProgressIndicator.Small"
+                    android:indeterminate="true"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:layout_margin="5dp"/>
                 <com.ruesga.rview.widget.StyleableTextView

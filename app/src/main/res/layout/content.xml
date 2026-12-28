@@ -39,37 +39,30 @@
             <com.google.android.material.appbar.AppBarLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:elevation="4dp"
+                app:liftOnScroll="false"
                 tools:ignore="UnusedAttribute">
 
-                <androidx.appcompat.widget.Toolbar
+                <com.google.android.material.appbar.MaterialToolbar
                     android:id="@+id/toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="?attr/actionBarSize"
                     android:minHeight="?attr/actionBarSize"
-                    android:background="?attr/colorPrimaryDark"
-                    android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-                    app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
                     app:layout_collapseMode="pin"
                     app:toolbarScrollFlags="@{model.hasTabs}" />
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="?attr/actionBarSize"
+                    android:layout_height="48dp"
                     android:layout_gravity="bottom"
-                    android:background="?attr/colorPrimaryDark"
+                    android:background="?attr/colorSurface"
                     android:visibility="@{(model.hasTabs || model.hasPages) ? View.VISIBLE : View.GONE}"
                     app:layout_collapseMode="pin">
                     <com.google.android.material.tabs.TabLayout
                         android:id="@+id/tabs"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="?attr/colorPrimaryDark"
                         android:visibility="@{model.hasTabs ? View.VISIBLE : View.GONE}"
-                        app:tabTextColor="@color/tab_text"
-                        app:tabSelectedTextColor="@color/tab_selected_text"
-                        app:tabIndicatorColor="@color/tab_indicator"
-                        app:tabIndicatorHeight="3dp"/>
+                        android:background="@android:color/transparent"/>
                     <com.ruesga.rview.widget.PagerControllerLayout
                         android:id="@+id/pagerController"
                         android:layout_width="match_parent"
@@ -87,24 +80,14 @@
                 <FrameLayout
                     android:id="@+id/content"
                     android:layout_width="match_parent"
-                    android:background="@color/primaryBackgroundColor"
+                    android:background="?attr/colorSurface"
                     android:layout_height="match_parent"/>
 
-                <fr.castorflex.android.smoothprogressbar.SmoothProgressBar
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    style="@style/Widget.Rview.ProgressIndicator"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:indeterminate="true"
-                    android:layout_marginTop="-2dp"
-                    app:spb_sections_count="4"
-                    app:spb_color="?attr/colorAccent"
-                    app:spb_speed="1.5"
-                    app:spb_stroke_width="4dp"
-                    app:spb_stroke_separator_length="8dp"
-                    app:spb_reversed="false"
-                    app:spb_mirror_mode="false"
-                    app:spb_progressiveStart_activated="false"
-                    app:spb_progressiveStart_speed="1.5"
-                    app:spb_progressiveStop_speed="3.4"
                     android:visibility="@{model.isInProgress ? View.VISIBLE : View.INVISIBLE}" />
             </FrameLayout>
 
@@ -117,7 +100,6 @@
                 android:contentDescription="@string/create_new_change_title"
                 android:visibility="@{model.hasFab ? View.VISIBLE : View.GONE}"
                 android:onClick="@{handlers::onFabPressed}"
-                app:backgroundTint="?attr/colorPrimaryDark"
                 app:layout_behavior="com.ruesga.rview.widget.ScrollAwareFloatingActionButtonBehavior"
                 app:srcCompat="@drawable/ic_add"/>
 
@@ -129,7 +111,6 @@
             android:layout_height="match_parent"
             android:maxWidth="320dp"
             android:layout_gravity="start"
-            android:theme="@style/AppTheme.DrawerMenu"
             app:menu="@menu/drawer">
         </com.ruesga.rview.drawer.DrawerNavigationView>
 
@@ -139,7 +120,6 @@
             android:layout_height="match_parent"
             android:maxWidth="320dp"
             android:layout_gravity="end"
-            android:theme="@style/AppTheme.DrawerMenu"
             app:headerLayout="@layout/options_header">
         </com.ruesga.rview.drawer.DrawerNavigationView>
 

@@ -74,7 +74,7 @@
                     android:layout_gravity="center_horizontal"
                     app:bindDrawable="@{model.status.equals(ChangeStatus.MERGED) ? @drawable/ic_merged : model.status.equals(ChangeStatus.ABANDONED) ? @drawable/ic_abandoned : model.status.equals(ChangeStatus.DRAFT) ? @drawable/ic_draft : null}"
                     android:visibility="@{model.status.equals(ChangeStatus.MERGED) || model.status.equals(ChangeStatus.ABANDONED) || model.status.equals(ChangeStatus.DRAFT) ? View.VISIBLE : View.GONE}"
-                    app:tint="@color/primaryDarkForeground"
+                    app:tint="?attr/colorSecondary"
                     android:contentDescription="@null"/>
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="wrap_content"
@@ -177,7 +177,7 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         app:srcCompat="@drawable/ic_folder"
-                        app:tint="@color/secondaryIconColor"
+                        app:tint="?attr/colorOnSurfaceVariant"
                         android:layout_marginEnd="4dp"
                         tools:ignore="ContentDescription"/>
                     <com.ruesga.rview.widget.StyleableTextView
@@ -201,7 +201,7 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         app:srcCompat="@drawable/ic_branch"
-                        app:tint="@color/secondaryIconColor"
+                        app:tint="?attr/colorOnSurfaceVariant"
                         android:layout_marginEnd="4dp"
                         tools:ignore="ContentDescription"/>
                     <com.ruesga.rview.widget.StyleableTextView
@@ -225,7 +225,7 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         app:srcCompat="@drawable/ic_stats"
-                        app:tint="@color/secondaryIconColor"
+                        app:tint="?attr/colorOnSurfaceVariant"
                         android:layout_marginEnd="4dp"
                         tools:ignore="ContentDescription"/>
                     <com.ruesga.rview.widget.StyleableTextView
@@ -260,7 +260,7 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         app:srcCompat="@drawable/ic_warning"
-                        app:tint="@color/accent"
+                        app:tint="?attr/colorError"
                         android:layout_marginEnd="4dp"
                         tools:ignore="ContentDescription"/>
                     <com.ruesga.rview.widget.StyleableTextView
@@ -269,7 +269,7 @@
                         android:text="@string/change_merge_conflict"
                         android:textAppearance="?android:attr/textAppearanceSmall"
                         android:textStyle="bold"
-                        android:textColor="?attr/colorAccent"
+                        android:textColor="?attr/colorError"
                         android:maxLines="1"
                         android:ellipsize="end"
                         app:allCaps="true"

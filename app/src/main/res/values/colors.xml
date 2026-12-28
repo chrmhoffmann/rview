@@ -15,20 +15,45 @@
      limitations under the License.
  -->
 <resources>
-    <color name="primary">#05668d</color>
-    <color name="primaryDark">#044c69</color>
-    <color name="primaryDarkForeground">@color/primaryDark</color>
-    <color name="accent">#8d2205</color>
-    <color name="alert">#ceab56</color>
+    <!-- Material 3 color roles, generated from the brand color (#05668d) -->
+    <color name="md_primary">#206487</color>
+    <color name="md_on_primary">#ffffff</color>
+    <color name="md_primary_container">#c6e7ff</color>
+    <color name="md_on_primary_container">#004c6b</color>
+    <color name="md_inverse_primary">#91cef5</color>
+    <color name="md_secondary">#4f616d</color>
+    <color name="md_on_secondary">#ffffff</color>
+    <color name="md_secondary_container">#d2e5f4</color>
+    <color name="md_on_secondary_container">#374955</color>
+    <color name="md_tertiary">#62597c</color>
+    <color name="md_on_tertiary">#ffffff</color>
+    <color name="md_tertiary_container">#e8deff</color>
+    <color name="md_on_tertiary_container">#4a4263</color>
+    <color name="md_error">#ba1a1a</color>
+    <color name="md_on_error">#ffffff</color>
+    <color name="md_error_container">#ffdad6</color>
+    <color name="md_on_error_container">#93000a</color>
+    <color name="md_surface">#f6fafe</color>
+    <color name="md_on_surface">#181c1f</color>
+    <color name="md_surface_variant">#dde3ea</color>
+    <color name="md_on_surface_variant">#41484d</color>
+    <color name="md_inverse_surface">#2c3134</color>
+    <color name="md_inverse_on_surface">#eef1f6</color>
+    <color name="md_outline">#71787e</color>
+    <color name="md_outline_variant">#c1c7ce</color>
+    <color name="md_surface_dim">#d7dadf</color>
+    <color name="md_surface_bright">#f6fafe</color>
+    <color name="md_surface_container_lowest">#ffffff</color>
+    <color name="md_surface_container_low">#f0f4f8</color>
+    <color name="md_surface_container">#ebeef3</color>
+    <color name="md_surface_container_high">#e5e8ed</color>
+    <color name="md_surface_container_highest">#dfe3e7</color>
+
     <color name="overlay">#90000000</color>
-    <color name="secondaryIconColor">#757575</color>
     <color name="approved">#388e3c</color>
     <color name="rejected">#d32f2f</color>
     <color name="noscore">#757575</color>
     <color name="unscored">#cecece</color>
-    <color name="search_background">#ffffff</color>
-    <color name="primaryBackgroundColor">#e0e0e0</color>
-    <color name="selectedItem">#e3e8f7</color>
     <color name="translucentStatusBarColor">#50000000</color>
     <color name="adaptiveIconBackground">#77b3d4</color>
 
@@ -40,7 +65,6 @@
     <color name="messageWithPositiveReview">#becce2cd</color>
     <color name="messageWithNegativeReview">#bee2cccc</color>
 
-    <color name="diffLineBackgroundColor">#f5f5f5</color>
     <color name="diffAddedBackgroundColor">#cce2cd</color>
     <color name="diffAddedDueRebaseBackgroundColor">#eefeff</color>
     <color name="diffDeletedBackgroundColor">#e2cccc</color>
@@ -49,7 +73,6 @@
     <color name="diffAddedDueRebaseForegroundColor">#a47ddfdf</color>
     <color name="diffDeletedForegroundColor">#e48787</color>
     <color name="diffDeletedDueRebaseForegroundColor">#a4cc8d4e</color>
-    <color name="diffSkipBackgroundColor">#ddeeff</color>
     <color name="diffNoDiffBackgroundColor">#ef9a9a</color>
     <color name="diffCommentBackgroundColor">#fffecc</color>
     <color name="diffHighlightColor">#d32f2f</color>
@@ -57,28 +80,20 @@
     <color name="stats_open">#90caf9</color>
     <color name="stats_merged">#aed581</color>
     <color name="stats_abandoned">#a1887f</color>
-    <color name="stats_line_text">@android:color/black</color>
 
-    <color name="tab_text">#b3ffffff</color>
-    <color name="tab_selected_text">@android:color/white</color>
-    <color name="tab_indicator">@android:color/white</color>
-
-    <color name="toastTextColor">@android:color/white</color>
-    <color name="toastBackgroundColor">#b24d4c4c</color>
-
-    <color name="boxBorderColor">#e6e6e6</color>
     <color name="statusEmojiTextColor">@android:color/black</color>
 
     <color name="starred">#d9b864</color>
-
-    <color name="quote">#9e9e9e</color>
-
-    <color name="empty_state">#9e9e9e</color>
-    <color name="empty_background">#d2d2d2</color>
 
     <color name="mime_type_word">#295598</color>
     <color name="mime_type_excel">#1f6f43</color>
     <color name="mime_type_powerpoint">#d04323</color>
     <color name="mime_type_pdf">#c30b15</color>
     <color name="mime_type_default">#47454c</color>
+
+    <!-- Neutral surfaces, shared by the light and the dark themes -->
+    <color name="quote">@color/md_outline</color>
+    <color name="empty_state">@color/md_outline</color>
+    <color name="diffLineBackgroundColor">@color/md_surface_container</color>
+    <color name="diffSkipBackgroundColor">@color/md_secondary_container</color>
 </resources>

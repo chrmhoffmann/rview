@@ -59,7 +59,7 @@ class AceActivityHelper {
 
     private static void setToolbarColor(Context context, CustomTabsIntent.Builder builder) {
         TypedValue typedValue = new TypedValue();
-        if (context.getTheme().resolveAttribute(R.attr.colorPrimaryDark, typedValue, true)) {
+        if (context.getTheme().resolveAttribute(com.google.android.material.R.attr.colorSurface, typedValue, true)) {
             builder.setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder()
                     .setToolbarColor(typedValue.data)
                     .build());

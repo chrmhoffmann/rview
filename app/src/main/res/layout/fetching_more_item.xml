@@ -26,9 +26,10 @@
         android:padding="16dp"
         android:gravity="center_horizontal"
         android:orientation="horizontal">
-        <ProgressBar
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:indeterminate="true"/>
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            style="@style/Widget.Rview.CircularProgressIndicator.Small"
+            android:indeterminate="true"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
     </LinearLayout>
 </layout>
