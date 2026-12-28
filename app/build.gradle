@@ -169,6 +169,12 @@ abstract class AddActivityAliasesTask extends DefaultTask {
 }
 
 androidComponents {
+    // Compile with the versions of the dependencies that are packaged. They are also the ones
+    // that the about screen displays
+    onVariants(selector().all()) { variant ->
+        variant.compileConfiguration.shouldResolveConsistentlyWith(variant.runtimeConfiguration)
+    }
+
     onVariants(selector().withFlavor(new kotlin.Pair("privacy", "gms"))) { variant ->
         def putRes = { String type, String name, String value ->
             variant.resValues.put(
