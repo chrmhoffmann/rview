@@ -150,17 +150,18 @@
                 android:paddingBottom="5dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
+                <com.ruesga.rview.widget.StyleableTextView
+                    android:layout_width="@dimen/label_min_width"
+                    android:layout_height="wrap_content"
+                    android:text="@string/change_details_owner"
+                    android:textAppearance="?android:attr/textAppearanceSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
                 <com.ruesga.rview.widget.AccountChipView
                     android:id="@+id/owner"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"/>
-                <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:text="@string/change_details_owner"
-                    android:textAppearance="?attr/textAppearanceLabelMedium"
-                    android:textColor="?attr/colorOnSurfaceVariant"/>
+                    android:layout_marginStart="5dp"/>
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -174,6 +175,8 @@
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="@dimen/label_min_width"
                     android:layout_height="wrap_content"
+                    android:minHeight="32dp"
+                    android:gravity="center_vertical"
                     android:text="@string/change_details_assignee"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?attr/colorOnSurfaceVariant"
@@ -203,6 +206,8 @@
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="@dimen/label_min_width"
                     android:layout_height="wrap_content"
+                    android:minHeight="32dp"
+                    android:gravity="center_vertical"
                     android:text="@string/change_details_reviewers"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?attr/colorOnSurfaceVariant"
@@ -210,12 +215,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
                     android:orientation="vertical">
                     <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:minHeight="16dp">
+                        android:layout_height="wrap_content">
                         <com.ruesga.rview.widget.ReviewersView
                             android:id="@+id/reviewers"
                             android:layout_width="match_parent"
@@ -236,7 +240,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
-                            android:layout_marginBottom="8dp"
+                            android:layout_marginBottom="@dimen/chips_margin"
                             android:onClick="@{handlers::onAddReviewerPressed}"
                             android:text="@string/change_details_add_reviewer"
                             android:visibility="@{safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"/>
@@ -245,7 +249,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
-                            android:layout_marginBottom="8dp"
+                            android:layout_marginBottom="@dimen/chips_margin"
                             android:onClick="@{handlers::onAddMeAsReviewerPressed}"
                             android:text="@string/change_details_add_me_as_reviewer"
                             android:visibility="@{safeUnbox(isAuthenticated) &amp;&amp; !safeUnbox(isOwner) &amp;&amp; !safeUnbox(isReviewer) ? View.VISIBLE : View.GONE}"/>
@@ -263,6 +267,8 @@
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="@dimen/label_min_width"
                     android:layout_height="wrap_content"
+                    android:minHeight="32dp"
+                    android:gravity="center_vertical"
                     android:text="@string/change_details_cc"
                     android:textAppearance="?android:attr/textAppearanceSmall"
                     android:textColor="?attr/colorOnSurfaceVariant"
@@ -270,12 +276,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
                     android:orientation="vertical">
                     <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:minHeight="16dp">
+                        android:layout_height="wrap_content">
                         <com.ruesga.rview.widget.ReviewersView
                             android:id="@+id/cc"
                             android:layout_width="match_parent"
@@ -289,7 +294,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
-                        android:layout_marginBottom="8dp"
+                        android:layout_marginBottom="@dimen/chips_margin"
                         android:onClick="@{handlers::onAddCCPressed}"
                         android:text="@string/change_details_add_cc"
                         android:visibility="@{safeUnbox(isAuthenticated) ? View.VISIBLE : View.GONE}"/>
