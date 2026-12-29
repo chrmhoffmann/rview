@@ -286,6 +286,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         actions.getMenu().clear();
         provider.onCreateMenu(actions.getMenu(), getMenuInflater());
         actions.setOnMenuItemClickListener(provider::onMenuItemSelected);
+        updateRepositoryName();
         mSectionMenuProvider = provider;
         owner.getLifecycle().addObserver(new DefaultLifecycleObserver() {
             @Override
@@ -294,9 +295,20 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
                 if (mSectionMenuProvider == provider) {
                     actions.getMenu().clear();
                     mSectionMenuProvider = null;
+                    updateRepositoryName();
                 }
             }
         });
+    }
+
+    // The actions of the page and the title need the room, so then only the logo is displayed
+    private void updateRepositoryName() {
+        final View pill = getContentBinding().repositoryPill;
+        final boolean hasActions = getContentBinding().sectionActions.getMenu().size() > 0;
+        getContentBinding().repositoryName.setVisibility(hasActions ? View.GONE : View.VISIBLE);
+        pill.setPaddingRelative(pill.getPaddingStart(), pill.getPaddingTop(),
+                hasActions ? pill.getPaddingStart() : getResources().getDimensionPixelSize(
+                        R.dimen.repository_pill_padding_end), pill.getPaddingBottom());
     }
 
     /**

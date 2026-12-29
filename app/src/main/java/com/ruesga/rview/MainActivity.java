@@ -680,6 +680,7 @@ public class MainActivity extends ChangeListBaseActivity
             return;
         }
         mBinding.repositoryName.setText(mAccount.getRepositoryDisplayName());
+        mBinding.repositoryPill.setContentDescription(mAccount.getRepositoryDisplayName());
         RepositoryLogoHelper.bindLogo(this, mAccount, mBinding.repositoryLogo);
         mBinding.repositoryPill.setOnClickListener(v -> openAccountMenu());
         mBinding.repositoryPill.setVisibility(View.VISIBLE);
