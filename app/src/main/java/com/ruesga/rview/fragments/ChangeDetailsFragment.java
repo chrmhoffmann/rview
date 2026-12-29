@@ -2036,7 +2036,32 @@ public class ChangeDetailsFragment extends Fragment implements
                     .withReviewerStatus(ReviewerStatus.CC)
                     .from(response.mChange);
         }
+
+        // The server could have a label with the result of the jobs. Don't show them twice.
+        List<ContinuousIntegrationInfo> ci = response.mCI;
+        String ciLabel = null;
+        final boolean showLabels = response.mSubmitType != null
+                && mCurrentRevision.equals(response.mChange.currentRevision);
+        if (ci != null && showLabels) {
+            ciLabel = ContinuousIntegrationHelper.findContinuousIntegrationLabel(response.mChange);
+            if (ciLabel != null && ci.isEmpty()) {
+                ci = null;
+                ciLabel = null;
+            } else if (ciLabel != null) {
+                final Repository repository =
+                        ModelHelper.findRepositoryForAccount(getActivity(), mAccount);
+                if (repository != null && ContinuousIntegrationHelper.canReplaceVotes(
+                        response.mChange.labels.get(ciLabel), ci, repository)) {
+                    ci = null;
+                } else {
+                    ciLabel = null;
+                }
+            }
+        }
+
         mBinding.changeInfo.labels
+                .withContinuousIntegration(ciLabel, response.mCI)
+                .listenOn(mOnContinuousIntegrationPressed)
                 .withRemovableReviewers(mAccount.hasAuthenticatedAccessMode() &&
                         open && supportVotes, response.mChange.removableReviewers)
                 .listenOn(mOnAccountChipClickedListener)
@@ -2054,10 +2079,10 @@ public class ChangeDetailsFragment extends Fragment implements
         mBinding.changeInfo.setIsTwoPane(getResources().getBoolean(R.bool.config_is_two_pane));
         mBinding.changeInfo.setIsCurrentRevision(
                 mCurrentRevision.equals(response.mChange.currentRevision));
-        mBinding.changeInfo.setCii(response.mCI);
+        mBinding.changeInfo.setCii(ci);
         mBinding.changeInfo.ci
                 .listenOn(mOnContinuousIntegrationPressed)
-                .from(response.mCI);
+                .from(ci);
     }
 
     private void updateReviewInfo(DataResponse response) {

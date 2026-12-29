@@ -15,7 +15,8 @@
      limitations under the License.
  -->
 <layout
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
         <variable name="label" type="java.lang.String" />
@@ -41,6 +42,16 @@
             android:id="@+id/scores"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="3dp"/>
+            android:layout_marginStart="5dp"/>
+
+        <!-- Replaces the scores in the label of the continuous integration -->
+        <com.ruesga.rview.widget.ContinuousIntegrationView
+            android:id="@+id/ci"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:visibility="gone"
+            app:flexDirection="column"
+            app:alignItems="flex_start" />
     </LinearLayout>
 </layout>

@@ -25,6 +25,7 @@ import com.google.android.flexbox.FlexboxLayout;
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.CiItemBinding;
 import com.ruesga.rview.model.ContinuousIntegrationInfo;
+import com.ruesga.rview.preferences.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,8 +61,6 @@ public class ContinuousIntegrationView extends FlexboxLayout {
     private final EventHandlers mEventHandlers;
 
     private final LayoutInflater mInflater;
-    private final ColorStateList mSuccessColor, mFailureColor, mSkippedColor,
-            mRunningColor, mUnknownColor;
 
     public ContinuousIntegrationView(Context context) {
         this(context, null);
@@ -75,12 +74,6 @@ public class ContinuousIntegrationView extends FlexboxLayout {
         super(context, attrs, defStyleAttr);
         mEventHandlers = new EventHandlers(this);
         mInflater = LayoutInflater.from(context);
-
-        mSuccessColor = ContextCompat.getColorStateList(getContext(), R.color.success);
-        mFailureColor = ContextCompat.getColorStateList(getContext(), R.color.failure);
-        mSkippedColor = ContextCompat.getColorStateList(getContext(), R.color.skipped);
-        mRunningColor = ContextCompat.getColorStateList(getContext(), R.color.running);
-        mUnknownColor = ContextCompat.getColorStateList(getContext(), R.color.unscored);
     }
 
     public ContinuousIntegrationView from(List<ContinuousIntegrationInfo> ci) {
@@ -98,7 +91,7 @@ public class ContinuousIntegrationView extends FlexboxLayout {
             final ContinuousIntegrationInfo info = ci.get(i);
             CiItemBinding binding = mBindings.get(i);
             binding.setModel(info);
-            setChipBackgroundColor(binding, info);
+            setStatus(binding, info);
             binding.setHandlers(mEventHandlers);
             binding.getRoot().setVisibility(View.VISIBLE);
         }
@@ -115,29 +108,23 @@ public class ContinuousIntegrationView extends FlexboxLayout {
         return this;
     }
 
-    private void setChipBackgroundColor(CiItemBinding binding, ContinuousIntegrationInfo ci) {
-        final ColorStateList color;
-        if (ci.mStatus != null) {
-            switch (ci.mStatus) {
-                case SUCCESS:
-                    color = mSuccessColor;
-                    break;
-                case FAILURE:
-                    color = mFailureColor;
-                    break;
-                case SKIPPED:
-                    color = mSkippedColor;
-                    break;
-                case RUNNING:
-                default:
-                    color = mRunningColor;
-                    break;
-            }
-        } else {
-            color = mUnknownColor;
-        }
+    // The same look as the scores of the labels
+    private void setStatus(CiItemBinding binding, ContinuousIntegrationInfo ci) {
+        final boolean success = ci.mStatus == ContinuousIntegrationInfo.BuildStatus.SUCCESS;
+        final boolean failure = ci.mStatus == ContinuousIntegrationInfo.BuildStatus.FAILURE;
+        final int background = success ? R.color.score_approved_container
+                : failure ? R.color.md_error_container : R.color.md_surface_container_highest;
+        final ColorStateList text = ContextCompat.getColorStateList(getContext(),
+                success ? R.color.score_on_approved_container
+                        : failure ? R.color.md_on_error_container : R.color.md_on_surface_variant);
 
-        ViewCompat.setBackgroundTintList(binding.ciLayout, color);
+        binding.ciScore.setText(success ? Constants.APPROVED : failure ? Constants.REJECTED : null);
+        binding.ciScore.setVisibility(success || failure ? View.VISIBLE : View.GONE);
+        binding.ciIcon.setVisibility(success || failure ? View.GONE : View.VISIBLE);
+        binding.ciScore.setTextColor(text);
+        binding.ciIcon.setImageTintList(text);
+        ViewCompat.setBackgroundTintList(binding.ciStatus,
+                ContextCompat.getColorStateList(getContext(), background));
     }
 
     private void dispatchOnContinuousIntegrationPressed(ContinuousIntegrationInfo ci) {

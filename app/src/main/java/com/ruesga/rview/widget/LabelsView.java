@@ -26,6 +26,7 @@ import com.ruesga.rview.databinding.LabelItemBinding;
 import com.ruesga.rview.gerrit.model.AccountInfo;
 import com.ruesga.rview.gerrit.model.ChangeInfo;
 import com.ruesga.rview.misc.ModelHelper;
+import com.ruesga.rview.model.ContinuousIntegrationInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +35,7 @@ import androidx.databinding.DataBindingUtil;
 
 import static com.ruesga.rview.widget.AccountChipView.OnAccountChipClickedListener;
 import static com.ruesga.rview.widget.AccountChipView.OnAccountChipRemovedListener;
+import static com.ruesga.rview.widget.ContinuousIntegrationView.OnContinuousIntegrationPressed;
 
 public class LabelsView extends LinearLayout {
     private List<LabelItemBinding> mBindings = new ArrayList<>();
@@ -41,6 +43,9 @@ public class LabelsView extends LinearLayout {
     private AccountInfo[] mRemovableReviewers;
     private OnAccountChipClickedListener mOnAccountChipClickedListener;
     private OnAccountChipRemovedListener mOnAccountChipRemovedListener;
+    private String mCiLabel;
+    private List<ContinuousIntegrationInfo> mCi;
+    private OnContinuousIntegrationPressed mOnContinuousIntegrationPressed;
 
     public LabelsView(Context context) {
         this(context, null);
@@ -71,6 +76,19 @@ public class LabelsView extends LinearLayout {
         return this;
     }
 
+    public LabelsView listenOn(OnContinuousIntegrationPressed cb) {
+        mOnContinuousIntegrationPressed = cb;
+        return this;
+    }
+
+    /** Shows the jobs in the row of a label, instead of its scores. No label shows no jobs */
+    public LabelsView withContinuousIntegration(
+            String label, List<ContinuousIntegrationInfo> ci) {
+        mCiLabel = label;
+        mCi = ci;
+        return this;
+    }
+
     public LabelsView from(ChangeInfo change) {
         LayoutInflater layoutInflater = LayoutInflater.from(getContext());
         List<String> labels = ModelHelper.sortLabels(change.labels);
@@ -94,6 +112,12 @@ public class LabelsView extends LinearLayout {
                     .listenOn(mOnAccountChipRemovedListener)
                     .withTag(labels.get(i))
                     .from(change.owner, change.labels.get(labels.get(i)));
+            final boolean showJobs = labels.get(i).equals(mCiLabel);
+            if (showJobs) {
+                binding.ci.listenOn(mOnContinuousIntegrationPressed).from(mCi);
+            }
+            binding.scores.setVisibility(showJobs ? View.GONE : View.VISIBLE);
+            binding.ci.setVisibility(showJobs ? View.VISIBLE : View.GONE);
             binding.getRoot().setVisibility(View.VISIBLE);
         }
         for (int i = count; i < children; i++) {

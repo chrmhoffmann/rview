@@ -564,33 +564,34 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:orientation="horizontal"
                 android:layout_marginBottom="16dp"
                 app:bindNull="@{cii}">
 
-
                 <com.ruesga.rview.widget.StyleableTextView
-                    android:layout_width="match_parent"
+                    android:layout_width="@dimen/label_min_width"
                     android:layout_height="wrap_content"
+                    android:minHeight="32dp"
+                    android:gravity="center_vertical"
                     android:text="@string/change_details_continuous_integration"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="14sp" />
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.ruesga.rview.widget.ContinuousIntegrationView
                     android:id="@+id/ci"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginStart="5dp"
                     app:bindEmptyCollection="@{cii}"
-                    app:flexWrap="wrap"
-                    app:alignItems="flex_start"
-                    app:alignContent="flex_start" />
+                    app:flexDirection="column"
+                    app:alignItems="flex_start" />
 
                 <com.ruesga.rview.widget.StyleableTextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginStart="5dp"
+                    android:minHeight="32dp"
+                    android:gravity="center_vertical"
                     android:text="@string/change_details_continuous_integration_empty"
                     app:bindNotEmptyCollection="@{cii}"
                     android:textAppearance="?android:attr/textAppearanceSmall"

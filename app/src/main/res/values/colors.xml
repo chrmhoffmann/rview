@@ -65,10 +65,6 @@
     <color name="translucentStatusBarColor">#50000000</color>
     <color name="adaptiveIconBackground">#77b3d4</color>
 
-    <color name="success">#c88bc34a</color>
-    <color name="failure">#c8ed7067</color>
-    <color name="skipped">#c8cccccc</color>
-    <color name="running">#c8fcf286</color>
 
     <color name="messageWithPositiveReview">#becce2cd</color>
     <color name="messageWithNegativeReview">#bee2cccc</color>

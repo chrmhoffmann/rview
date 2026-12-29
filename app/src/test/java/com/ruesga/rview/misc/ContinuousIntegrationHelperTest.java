@@ -17,7 +17,11 @@ package com.ruesga.rview.misc;
 
 import com.google.gson.reflect.TypeToken;
 import com.ruesga.rview.TestUtils;
+import com.ruesga.rview.gerrit.model.AccountInfo;
+import com.ruesga.rview.gerrit.model.ApprovalInfo;
+import com.ruesga.rview.gerrit.model.ChangeInfo;
 import com.ruesga.rview.gerrit.model.ChangeMessageInfo;
+import com.ruesga.rview.gerrit.model.LabelInfo;
 import com.ruesga.rview.model.ContinuousIntegrationInfo;
 import com.ruesga.rview.model.Repository;
 
@@ -33,11 +37,15 @@ import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 
 import androidx.annotation.Nullable;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(PowerMockRunner.class)
 @PrepareForTest({android.util.Log.class, android.text.TextUtils.class})
@@ -171,6 +179,53 @@ public class ContinuousIntegrationHelperTest {
         assertEquals(8, cis.size());
         assertEquals("Check Backport", cis.get(0).mName);
         assertEquals(ContinuousIntegrationInfo.BuildStatus.SUCCESS, cis.get(0).mStatus);
+    }
+
+    @Test
+    public void testFindContinuousIntegrationLabel() {
+        ChangeInfo change = new ChangeInfo();
+        assertNull(ContinuousIntegrationHelper.findContinuousIntegrationLabel(change));
+
+        change.labels = new HashMap<>();
+        change.labels.put("Code-Review", new LabelInfo());
+        change.labels.put("Verified", new LabelInfo());
+        assertNull(ContinuousIntegrationHelper.findContinuousIntegrationLabel(change));
+
+        change.labels.put("CI", new LabelInfo());
+        assertEquals("CI", ContinuousIntegrationHelper.findContinuousIntegrationLabel(change));
+    }
+
+    @Test
+    public void testCanReplaceVotes() throws Exception {
+        Repository repository = findRepositoryById("LineageOS");
+        ContinuousIntegrationInfo job = new ContinuousIntegrationInfo("GitHub Actions",
+                "https://github.com/", ContinuousIntegrationInfo.BuildStatus.SUCCESS);
+        ContinuousIntegrationInfo jobWithoutUrl = new ContinuousIntegrationInfo("job",
+                null, ContinuousIntegrationInfo.BuildStatus.SUCCESS);
+        ApprovalInfo bot = createVote("github-actions-no-perms", 1);
+        ApprovalInfo reviewer = createVote("Somebody", 1);
+        ApprovalInfo noVote = createVote("Somebody", 0);
+
+        LabelInfo label = new LabelInfo();
+        label.all = new ApprovalInfo[]{noVote, bot};
+        assertTrue(ContinuousIntegrationHelper.canReplaceVotes(
+                label, Collections.singletonList(job), repository));
+        assertFalse(ContinuousIntegrationHelper.canReplaceVotes(
+                label, Collections.singletonList(jobWithoutUrl), repository));
+        assertFalse(ContinuousIntegrationHelper.canReplaceVotes(
+                label, Collections.emptyList(), repository));
+
+        label.all = new ApprovalInfo[]{bot, reviewer};
+        assertFalse(ContinuousIntegrationHelper.canReplaceVotes(
+                label, Collections.singletonList(job), repository));
+    }
+
+    private ApprovalInfo createVote(String name, int value) {
+        ApprovalInfo approval = new ApprovalInfo();
+        approval.owner = new AccountInfo();
+        approval.owner.name = name;
+        approval.value = value;
+        return approval;
     }
 
     private List<ContinuousIntegrationInfo> extractContinuousIntegrationInfo(

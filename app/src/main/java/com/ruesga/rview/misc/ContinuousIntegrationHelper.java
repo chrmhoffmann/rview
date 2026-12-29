@@ -21,7 +21,10 @@ import android.util.Log;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.ruesga.rview.gerrit.model.ApprovalInfo;
+import com.ruesga.rview.gerrit.model.ChangeInfo;
 import com.ruesga.rview.gerrit.model.ChangeMessageInfo;
+import com.ruesga.rview.gerrit.model.LabelInfo;
 import com.ruesga.rview.model.ContinuousIntegrationInfo;
 import com.ruesga.rview.model.ContinuousIntegrationInfo.BuildStatus;
 import com.ruesga.rview.model.Repository;
@@ -61,6 +64,9 @@ public class ContinuousIntegrationHelper {
     private static final Pattern GITHUB_ACTIONS_PATTERN = Pattern.compile(
             "https://github\\.com/[^/\\s]+/[^/\\s]+/actions/runs/\\d+");
     private static final String GITHUB_ACTIONS_NAME = "GitHub Actions";
+
+    private static final Pattern CI_LABEL_PATTERN = Pattern.compile(
+            "CI|Continuous[- ]?Integration", Pattern.CASE_INSENSITIVE);
 
     public static List<ContinuousIntegrationInfo> getContinuousIntegrationStatus(
             Repository repository, String changeId, int revisionNumber) {
@@ -259,6 +265,42 @@ public class ContinuousIntegrationHelper {
             ci.clear();
         }
         return sort(ci);
+    }
+
+    /** Returns the label where the server saves the result of the continuous integration */
+    public static String findContinuousIntegrationLabel(ChangeInfo change) {
+        if (change.labels != null) {
+            for (String label : change.labels.keySet()) {
+                if (CI_LABEL_PATTERN.matcher(label).matches()) {
+                    return label;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Returns whether the jobs have the same information as the label, so they can replace
+     * its votes. The votes of the people aren't in the jobs.
+     */
+    public static boolean canReplaceVotes(
+            LabelInfo label, List<ContinuousIntegrationInfo> ci, Repository repository) {
+        boolean hasBuild = false;
+        for (ContinuousIntegrationInfo info : ci) {
+            hasBuild |= !TextUtils.isEmpty(info.mUrl);
+        }
+        if (!hasBuild) {
+            return false;
+        }
+        if (label.all != null) {
+            for (ApprovalInfo approval : label.all) {
+                if (approval.value != null && approval.value != 0
+                        && !ModelHelper.isCIAccount(approval.owner, repository)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static boolean extractBuildFromVote(

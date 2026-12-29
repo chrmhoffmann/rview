@@ -24,40 +24,60 @@
         <variable name="handlers" type="com.ruesga.rview.widget.ContinuousIntegrationView.EventHandlers" />
     </data>
 
+    <!-- The same look as the scores of the labels and their reviewers -->
     <LinearLayout
-        android:id="@+id/ciLayout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:layout_marginEnd="3dp"
-        android:layout_marginBottom="3dp"
-        android:tag="@{model}"
-        android:onClick="@{handlers::onContinuousIntegrationPressed}"
-        android:background="@drawable/bg_tag"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="@dimen/chips_margin"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_gravity="center_horizontal"
-            app:buildStatus="@{model.mStatus}"
-            tools:ignore="ContentDescription"/>
+        <FrameLayout
+            android:id="@+id/ci_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="40dp"
+            android:minHeight="24dp"
+            android:background="@drawable/bg_tag">
+
+            <com.ruesga.rview.widget.StyleableTextView
+                android:id="@+id/ci_score"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                app:fontFamilyType="bold"
+                android:textSize="12sp"
+                tools:ignore="SmallSp"/>
+
+            <ImageView
+                android:id="@+id/ci_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_gravity="center"
+                app:buildStatus="@{model.mStatus}"
+                tools:ignore="ContentDescription"/>
+        </FrameLayout>
 
         <com.ruesga.rview.widget.StyleableTextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
+            android:layout_marginStart="3dp"
+            android:minHeight="32dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_chip"
+            android:tag="@{model}"
+            android:onClick="@{handlers::onContinuousIntegrationPressed}"
             android:text="@{model.mName}"
             android:maxLines="1"
             android:ellipsize="end"
             android:textAppearance="?android:attr/textAppearanceSmall"
-            app:fontFamilyType="boldCondensed"
-            android:textSize="12sp" />
+            android:textColor="?attr/colorOnSecondaryContainer"
+            app:fontFamilyType="medium"
+            android:textSize="14sp" />
 
     </LinearLayout>
 </layout>
