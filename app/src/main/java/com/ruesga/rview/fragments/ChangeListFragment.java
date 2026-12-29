@@ -39,6 +39,7 @@ import com.ruesga.rview.misc.ExceptionHelper;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.RviewImageHelper;
 import com.ruesga.rview.misc.SerializationManager;
+import com.ruesga.rview.model.Account;
 import com.ruesga.rview.model.EmptyState;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
@@ -120,6 +121,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
         final List<ChangeInfo> mData = new ArrayList<>();
         private final ItemEventHandlers mHandlers;
         private final Context mContext;
+        private final Account mAccount;
 
         private int mChangeId = NO_SELECTION;
 
@@ -127,6 +129,8 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
             setHasStableIds(true);
             mHandlers = new ItemEventHandlers(fragment);
             mContext = fragment.getContext();
+            // It's expensive, so don't obtain it for every change
+            mAccount = Preferences.getAccount(mContext);
         }
 
         private void clear() {
@@ -166,8 +170,11 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
                 itemViewHolder.mBinding.scores.setScores(item.labels);
                 itemViewHolder.mBinding.setModel(item);
                 itemViewHolder.mBinding.setHandlers(mHandlers);
-                RviewImageHelper.bindAvatar(mContext, item.owner, itemViewHolder.mBinding.avatar,
+                RviewImageHelper.bindAvatar(mContext, mAccount, item.owner,
+                        itemViewHolder.mBinding.avatar,
                         RviewImageHelper.getDefaultAvatar(mContext, R.color.md_secondary));
+                // Otherwise the item is measured again in the next frame
+                itemViewHolder.mBinding.executePendingBindings();
             }
         }
 
