@@ -21,6 +21,12 @@
         android:key="account_display_category"
         android:title="@string/account_settings_display_category">
 
+        <Preference
+            android:key="account_server_icon"
+            android:title="@string/account_settings_server_icon"
+            android:summary="@string/account_settings_server_icon_summary"
+            android:persistent="false" />
+
         <ListPreference
             android:key="account_home_page"
             android:title="@string/account_settings_home_page"

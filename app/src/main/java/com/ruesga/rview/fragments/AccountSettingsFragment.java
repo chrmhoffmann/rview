@@ -16,7 +16,10 @@
 package com.ruesga.rview.fragments;
 
 import android.Manifest;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -25,6 +28,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.ruesga.rview.R;
 import com.ruesga.rview.attachments.AttachmentsProviderFactory;
 import com.ruesga.rview.gerrit.GerritApi;
@@ -33,6 +37,7 @@ import com.ruesga.rview.gerrit.model.Features;
 import com.ruesga.rview.misc.ActivityHelper;
 import com.ruesga.rview.misc.EdgeToEdgeHelper;
 import com.ruesga.rview.misc.ModelHelper;
+import com.ruesga.rview.misc.RepositoryLogoHelper;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.model.CustomFilter;
 import com.ruesga.rview.model.Repository;
@@ -42,12 +47,14 @@ import com.ruesga.rview.rx.RxLoader;
 import com.ruesga.rview.rx.RxLoaderManager;
 import com.ruesga.rview.rx.RxLoaderObserver;
 import com.ruesga.rview.rx.SafeObservable;
+import com.ruesga.rview.tasks.BackgroundTask;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
 import androidx.preference.ListPreference;
@@ -74,6 +81,7 @@ import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_MESSAGES_CATEG
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_NOTIFICATIONS_ADVISE;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_NOTIFICATIONS_CATEGORY;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_SEARCH_CLEAR;
+import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_SERVER_ICON;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_TOGGLE_CI_MESSAGES;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_TOGGLE_TAGGED_MESSAGES;
 
@@ -83,6 +91,13 @@ public class AccountSettingsFragment extends PreferenceFragmentCompat
     // The notifications are just not shown if the user doesn't grant the permission
     private final ActivityResultLauncher<String> mNotificationsPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+            });
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> mServerIconLauncher =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), image -> {
+                if (image != null) {
+                    updateServerIcon(image);
+                }
             });
 
     public static AccountSettingsFragment newInstance() {
@@ -106,6 +121,7 @@ public class AccountSettingsFragment extends PreferenceFragmentCompat
 
     private Account mAccount;
 
+    private Preference mServerIcon;
     private ListPreference mHomePage;
     private Preference mSearchHistoryClear;
     private PreferenceCategory mNotificationsCategory;
@@ -148,6 +164,9 @@ public class AccountSettingsFragment extends PreferenceFragmentCompat
             Toast.makeText(getContext(), R.string.account_settings_search_clear_message,
                     Toast.LENGTH_SHORT).show();
             return true;
+        } else if (preference.equals(mServerIcon)) {
+            changeServerIcon();
+            return true;
         }
         return false;
     }
@@ -169,6 +188,7 @@ public class AccountSettingsFragment extends PreferenceFragmentCompat
 
         setPreferencesFromResource(R.xml.account_preferences, rootKey);
 
+        configureServerIcon();
         configureHomePage();
         configureDisplayStatuses();
         configureToggleTagged();
@@ -180,6 +200,74 @@ public class AccountSettingsFragment extends PreferenceFragmentCompat
         configureHandleLinks();
         configureAttachments();
         configureContinuousIntegration();
+    }
+
+    private void configureServerIcon() {
+        mServerIcon = findPreference(PREF_ACCOUNT_SERVER_ICON);
+        mServerIcon.setOnPreferenceClickListener(this);
+        bindServerIcon();
+    }
+
+    private void bindServerIcon() {
+        RepositoryLogoHelper.bindLogo(requireContext(), mAccount, mServerIcon,
+                getResources().getDimensionPixelSize(R.dimen.server_icon_size));
+    }
+
+    private void changeServerIcon() {
+        if (!RepositoryLogoHelper.hasCustomLogo(requireContext(), mAccount)) {
+            chooseServerIcon();
+            return;
+        }
+        final CharSequence[] options = {
+                getString(R.string.account_settings_server_icon_choose),
+                getString(R.string.account_settings_server_icon_default)};
+        final View title = RevealDialogFragment.createHeroTitle(requireContext(),
+                getString(R.string.account_settings_server_icon), R.drawable.ic_image);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setCustomTitle(title)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        chooseServerIcon();
+                    } else {
+                        RepositoryLogoHelper.removeCustomLogo(requireContext(), mAccount);
+                        bindServerIcon();
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+        RevealDialogFragment.animateHeroShape(title.findViewById(R.id.hero_shape));
+    }
+
+    private void chooseServerIcon() {
+        try {
+            mServerIconLauncher.launch(new PickVisualMediaRequest.Builder()
+                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                    .build());
+        } catch (ActivityNotFoundException ex) {
+            Toast.makeText(getContext(), R.string.account_settings_server_icon_error,
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void updateServerIcon(Uri image) {
+        final Context context = requireContext().getApplicationContext();
+        final Account account = mAccount;
+        new BackgroundTask<Boolean>() {
+            @Override
+            protected Boolean doInBackground() {
+                return RepositoryLogoHelper.setCustomLogo(context, account, image);
+            }
+
+            @Override
+            protected void onPostExecute(Boolean updated) {
+                if (!updated) {
+                    Toast.makeText(context, R.string.account_settings_server_icon_error,
+                            Toast.LENGTH_SHORT).show();
+                } else if (isAdded()) {
+                    bindServerIcon();
+                }
+            }
+        }.execute();
     }
 
     private void configureHomePage() {

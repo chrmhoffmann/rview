@@ -15,6 +15,7 @@
  */
 package com.ruesga.rview.fragments;
 
+import android.content.Context;
 import android.animation.Animator;
 import android.app.Dialog;
 import android.graphics.Rect;
@@ -72,17 +73,21 @@ public abstract class RevealDialogFragment extends DialogFragment {
             return;
         }
 
-        final View header = LayoutInflater.from(builder.getContext()).inflate(
-                R.layout.dialog_hero_title, null);
+        final View header = createHeroTitle(builder.getContext(), title, icon);
+        mHeroShape = header.findViewById(R.id.hero_shape);
+        builder.setCustomTitle(header);
+    }
+
+    static View createHeroTitle(Context context, CharSequence title, @DrawableRes int icon) {
+        final View header = LayoutInflater.from(context).inflate(R.layout.dialog_hero_title, null);
         ((TextView) header.findViewById(R.id.hero_title)).setText(title);
         ((ImageView) header.findViewById(R.id.hero_icon)).setImageResource(icon);
-        mHeroShape = header.findViewById(R.id.hero_shape);
-        setHeroShape(mHeroShape);
+        setHeroShape(header.findViewById(R.id.hero_shape));
         // The keyboard needs the room in the small screens
         header.findViewById(R.id.hero).setVisibility(
-                getResources().getConfiguration().screenHeightDp < MIN_HERO_SCREEN_HEIGHT_DP
+                context.getResources().getConfiguration().screenHeightDp < MIN_HERO_SCREEN_HEIGHT_DP
                         ? View.GONE : View.VISIBLE);
-        builder.setCustomTitle(header);
+        return header;
     }
 
     static void setHeroShape(View view) {

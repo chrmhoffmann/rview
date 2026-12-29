@@ -128,6 +128,7 @@ public class Constants {
     public static final String PREF_ACCOUNT_MESSAGES_CATEGORY = "account_messages_category";
     public static final String PREF_ACCOUNT_ATTACHMENTS_CATEGORY = "account_attachments_category";
     public static final String PREF_ACCOUNT_CI_CATEGORY = "account_ci_category";
+    public static final String PREF_ACCOUNT_SERVER_ICON = "account_server_icon";
     public static final String PREF_ACCOUNT_HOME_PAGE = "account_home_page";
     public static final String PREF_ACCOUNT_FETCHED_ITEMS = "account_fetched_items";
     public static final String PREF_ACCOUNT_DISPLAY_FORMAT = "account_display_format";
