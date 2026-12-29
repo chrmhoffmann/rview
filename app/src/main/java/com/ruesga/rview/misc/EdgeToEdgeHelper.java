@@ -132,7 +132,9 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
 
         // The pages draw their lists behind the navigation bar, so its buttons need some
         // contrast. The rest of the screens end above the bar.
-        final View page = content.findViewById(R.id.page_content_layout);
+        // The wizards also have a view with this id, but they aren't one of these pages.
+        final View page = content.findViewById(R.id.app_bar) != null
+                ? content.findViewById(R.id.page_content_layout) : null;
         window.setNavigationBarContrastEnforced(page != null);
 
         // The search shows the bars of the previous activity
