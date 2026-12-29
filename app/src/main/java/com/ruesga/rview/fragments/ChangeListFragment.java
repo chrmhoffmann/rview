@@ -368,7 +368,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        if (((BaseActivity) requireActivity()).hasSearchBar()) {
+        if (((BaseActivity) requireActivity()).hasScrollingHeader()) {
             // The gap of the progress bar, that must scroll with the list
             mBinding.list.setPadding(mBinding.list.getPaddingLeft(),
                     getResources().getDimensionPixelSize(R.dimen.content_padding_top),

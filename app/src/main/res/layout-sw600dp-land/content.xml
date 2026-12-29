@@ -117,7 +117,7 @@
 
                             <FrameLayout
                                 android:id="@+id/content"
-                                android:paddingTop="@{model.hasSearchBar ? 0f : @dimen/content_padding_top}"
+                                android:paddingTop="@{model.hasScrollingHeader ? 0f : @dimen/content_padding_top}"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"/>
 

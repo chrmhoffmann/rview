@@ -90,6 +90,7 @@ public class ChangeListByFilterActivity extends ChangeListBaseActivity implement
         setUseTwoPanel(false);
         setForceSinglePanel(true);
         setupActivity();
+        setupScrollingHeader();
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle(title);
             getSupportActionBar().setSubtitle(filter);

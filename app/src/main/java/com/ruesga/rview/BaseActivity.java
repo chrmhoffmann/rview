@@ -123,6 +123,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         public boolean hasForceSinglePanel = false;
         public boolean hasFab = false;
         public boolean hasSearchBar = false;
+        public boolean hasScrollingHeader = false;
 
         public Model() {
         }
@@ -136,6 +137,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
             hasForceSinglePanel = in.readByte() != 0;
             hasFab = in.readByte() != 0;
             hasSearchBar = in.readByte() != 0;
+            hasScrollingHeader = in.readByte() != 0;
         }
 
         @Override
@@ -148,6 +150,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
             dest.writeByte((byte) (hasForceSinglePanel ? 1 : 0));
             dest.writeByte((byte) (hasFab ? 1 : 0));
             dest.writeByte((byte) (hasSearchBar ? 1 : 0));
+            dest.writeByte((byte) (hasScrollingHeader ? 1 : 0));
         }
 
         @Override
@@ -261,7 +264,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
     /** Shows the search pill in the toolbar. The title could be moved below the toolbar */
     protected void setupSearchBar() {
         mModel.hasSearchBar = true;
-        getContentBinding().setModel(mModel);
+        setupScrollingHeader();
         if (getContentBinding().sectionHeader != null) {
             getContentBinding().toolbar.setContentInsetStartWithNavigation(0);
             if (getSupportActionBar() != null) {
@@ -293,6 +296,16 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
                 }
             }
         });
+    }
+
+    /** Scrolls the whole header away with the list, that is displayed behind the status bar */
+    protected void setupScrollingHeader() {
+        mModel.hasScrollingHeader = true;
+        getContentBinding().setModel(mModel);
+    }
+
+    public boolean hasScrollingHeader() {
+        return mModel.hasScrollingHeader;
     }
 
     public boolean hasSearchBar() {
