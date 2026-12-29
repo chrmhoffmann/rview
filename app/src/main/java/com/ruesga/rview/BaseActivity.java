@@ -491,7 +491,9 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
                     }
                 }
 
-                // Show fab if necessary
+                // Show the header and the fab if necessary. The new page could be too short to
+                // scroll them back.
+                expandHeader();
                 showFab();
             }
 
@@ -513,6 +515,10 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         mModel.hasTabs = false;
         getContentBinding().pagerController.listenOn(null).with(null);
         getContentBinding().setModel(mModel);
+    }
+
+    protected void expandHeader() {
+        getContentBinding().appBar.setExpanded(true, true);
     }
 
     private void showFab() {

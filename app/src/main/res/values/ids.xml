@@ -26,6 +26,8 @@
 
     <item name="tag_key" type="id"/>
     <item name="tag_bottom_inset" type="id"/>
+    <item name="tag_top_inset" type="id"/>
+    <item name="tag_scrolls_behind" type="id"/>
 
     <!-- more actions -->
     <item name="cherrypick" type="id"/>

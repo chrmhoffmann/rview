@@ -24,6 +24,7 @@ import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +32,7 @@ import android.view.Window;
 
 import java.util.function.IntConsumer;
 
+import com.google.android.material.appbar.AppBarLayout;
 import com.mikepenz.aboutlibraries.ui.LibsActivity;
 import com.ruesga.rview.R;
 import com.ruesga.rview.SearchActivity;
@@ -42,6 +44,7 @@ import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -90,6 +93,25 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
         @SuppressWarnings("deprecation") // Abstract in Drawable, so it must be implemented
         public int getOpacity() {
             return PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    // Fades the page behind the icons of the status bar. The header has the same color.
+    private static class StatusBarProtectionDrawable extends GradientDrawable {
+        private final int mHeight;
+
+        private StatusBarProtectionDrawable(int color, int height) {
+            super(Orientation.TOP_BOTTOM, new int[]{
+                    ColorUtils.setAlphaComponent(color, 0xf2),
+                    ColorUtils.setAlphaComponent(color, 0xd9),
+                    ColorUtils.setAlphaComponent(color, 0)});
+            // The fade ends below the icons
+            mHeight = height * 4 / 3;
+        }
+
+        @Override
+        public void setBounds(int left, int top, int right, int bottom) {
+            super.setBounds(left, top, right, top + mHeight);
         }
     }
 
@@ -162,7 +184,12 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
         if (page != null) {
             ViewCompat.setOnApplyWindowInsetsListener(page, (v, windowInsets) -> {
                 final Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-                v.setPadding(insets.left, insets.top, insets.right, 0);
+                final AppBarLayout appBar = v.findViewById(R.id.app_bar);
+                v.setPadding(insets.left, 0, insets.right, 0);
+                appBar.setTag(R.id.tag_top_inset, insets.top);
+                updateTopInset(appBar);
+                v.setForeground(new StatusBarProtectionDrawable(
+                        ContextCompat.getColor(activity, R.color.md_surface), insets.top));
                 return withInsets(windowInsets, Insets.of(0, 0, 0, insets.bottom));
             });
         }
@@ -175,6 +202,31 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
                 .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
                 .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
                 .build();
+    }
+
+    /** Whether the header scrolls away completely, so the page is displayed behind the status bar */
+    @BindingAdapter("scrollsBehindStatusBar")
+    public static void setScrollsBehindStatusBar(AppBarLayout appBar, boolean scrollsBehind) {
+        appBar.setTag(R.id.tag_scrolls_behind, scrollsBehind);
+        updateTopInset(appBar);
+    }
+
+    // The padding is always visible, and the margin of the first view is scrolled with it
+    private static void updateTopInset(AppBarLayout appBar) {
+        final Object inset = appBar.getTag(R.id.tag_top_inset);
+        final int top = inset != null ? (int) inset : 0;
+        final boolean scrollsBehind = Boolean.TRUE.equals(appBar.getTag(R.id.tag_scrolls_behind));
+        appBar.setPadding(appBar.getPaddingLeft(), scrollsBehind ? 0 : top,
+                appBar.getPaddingRight(), appBar.getPaddingBottom());
+
+        final View child = appBar.getChildAt(0);
+        final ViewGroup.MarginLayoutParams params =
+                (ViewGroup.MarginLayoutParams) child.getLayoutParams();
+        final int margin = scrollsBehind ? top : 0;
+        if (params.topMargin != margin) {
+            params.topMargin = margin;
+            child.setLayoutParams(params);
+        }
     }
 
     /** Lets a view scroll behind the navigation bar, with its last item ending above it */
