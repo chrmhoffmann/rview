@@ -45,6 +45,7 @@ import static com.ruesga.rview.preferences.Constants.DEFAULT_ANONYMOUS_HOME;
 import static com.ruesga.rview.preferences.Constants.DEFAULT_AUTHENTICATED_HOME;
 import static com.ruesga.rview.preferences.Constants.DEFAULT_DISPLAY_FORMAT;
 import static com.ruesga.rview.preferences.Constants.DEFAULT_FETCHED_ITEMS;
+import static com.ruesga.rview.preferences.Constants.DEFAULT_LIST_DENSITY;
 import static com.ruesga.rview.preferences.Constants.HIGHLIGHT_SCORED_MESSAGE_MESSAGE;
 import static com.ruesga.rview.preferences.Constants.MAX_SEARCH_HISTORY;
 import static com.ruesga.rview.preferences.Constants.MY_FILTERS_GROUP_BASE_ID;
@@ -69,6 +70,7 @@ import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_HIGHLIGHT_INTR
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_HIGHLIGHT_TABS;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_HIGHLIGHT_TRAILING_WHITESPACES;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_HIGHLIGHT_UNREVIEWED;
+import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_LIST_DENSITY;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_HOME_PAGE;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_INLINE_COMMENT_IN_MESSAGES;
 import static com.ruesga.rview.preferences.Constants.PREF_ACCOUNT_MESSAGES_FOLDED;
@@ -317,6 +319,14 @@ public class Preferences {
         }
         return getAccountPreferences(context, account).getString(
                 PREF_ACCOUNT_DISPLAY_FORMAT, DEFAULT_DISPLAY_FORMAT);
+    }
+
+    public static String getAccountListDensity(Context context, Account account) {
+        if (account == null) {
+            return DEFAULT_LIST_DENSITY;
+        }
+        return getAccountPreferences(context, account).getString(
+                PREF_ACCOUNT_LIST_DENSITY, DEFAULT_LIST_DENSITY);
     }
 
     public static boolean isAccountAnimatedAvatars(Context context, Account account) {

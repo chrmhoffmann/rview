@@ -64,6 +64,11 @@ public class Constants {
     public static final String DEFAULT_ANONYMOUS_HOME = "menu_open";
     public static final String DEFAULT_FETCHED_ITEMS = "25";
     public static final String DEFAULT_DISPLAY_FORMAT = "name";
+    public static final String DEFAULT_LIST_DENSITY = "sparse";
+
+    public static final String ACCOUNT_LIST_DENSITY_DENSE = "dense";
+    public static final String ACCOUNT_LIST_DENSITY_MEDIUM = "medium";
+    public static final String ACCOUNT_LIST_DENSITY_SPARSE = "sparse";
 
     public static final String ACCOUNT_DISPLAY_FORMAT_NAME = "name";
     public static final String ACCOUNT_DISPLAY_FORMAT_EMAIL = "email";
@@ -131,6 +136,7 @@ public class Constants {
     public static final String PREF_ACCOUNT_SERVER_ICON = "account_server_icon";
     public static final String PREF_ACCOUNT_HOME_PAGE = "account_home_page";
     public static final String PREF_ACCOUNT_FETCHED_ITEMS = "account_fetched_items";
+    public static final String PREF_ACCOUNT_LIST_DENSITY = "account_list_density";
     public static final String PREF_ACCOUNT_DISPLAY_FORMAT = "account_display_format";
     public static final String PREF_ACCOUNT_ANIMATED_AVATARS = "account_animated_avatars";
     public static final String PREF_ACCOUNT_DISPLAY_STATUSES = "account_display_statuses";

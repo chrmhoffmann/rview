@@ -19,6 +19,7 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.text.format.DateUtils;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -129,6 +130,17 @@ public class Formatter {
     public static void toBulletDateTime(TextView view, Date date) {
         view.setText(date == null ? null : view.getContext().getString(
                 R.string.bullet_format, getPrettyTime(view.getContext()).format(date)));
+    }
+
+    /** The short format is the time of the changes of today, and the day of the other ones */
+    @BindingAdapter({"bulletDateTime", "shortDateTime"})
+    public static void toBulletDateTime(TextView view, Date date, boolean shortFormat) {
+        if (date == null || !shortFormat) {
+            toBulletDateTime(view, date);
+            return;
+        }
+        view.setText(view.getContext().getString(R.string.bullet_format,
+                DateUtils.getRelativeTimeSpanString(view.getContext(), date.getTime())));
     }
 
     @BindingAdapter("changeMessageAccount")

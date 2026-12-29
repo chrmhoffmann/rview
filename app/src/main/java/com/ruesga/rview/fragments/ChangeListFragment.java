@@ -17,6 +17,8 @@ package com.ruesga.rview.fragments;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.Resources;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -24,12 +26,17 @@ import android.os.Message;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
+import com.google.android.flexbox.FlexboxLayout;
+import com.google.android.material.divider.MaterialDividerItemDecoration;
+import com.ruesga.rview.BR;
 import com.ruesga.rview.BaseActivity;
 import com.ruesga.rview.OnChangeItemListener;
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.ChangesFragmentBinding;
 import com.ruesga.rview.databinding.ChangesItemBinding;
+import com.ruesga.rview.databinding.ChangesItemCompactBinding;
 import com.ruesga.rview.databinding.FetchingMoreItemBinding;
 import com.ruesga.rview.gerrit.filter.ChangeQuery;
 import com.ruesga.rview.gerrit.model.AccountInfo;
@@ -47,6 +54,7 @@ import com.ruesga.rview.rx.RxLoader2;
 import com.ruesga.rview.rx.RxLoaderManager;
 import com.ruesga.rview.rx.RxLoaderObserver;
 import com.ruesga.rview.widget.EndlessRecyclerViewScrollListener;
+import com.ruesga.rview.widget.ScoreLabelsView;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,6 +65,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.databinding.DataBindingUtil;
+import androidx.databinding.ViewDataBinding;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -75,11 +84,74 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
     private static final String EXTRA_CHANGE_ID = "changeId";
 
     public static class ItemViewHolder extends RecyclerView.ViewHolder {
-        private final ChangesItemBinding mBinding;
+        private final ViewDataBinding mBinding;
+        private final ImageView mAvatar;
+        private final ScoreLabelsView mScores;
+
         ItemViewHolder(ChangesItemBinding binding) {
             super(binding.getRoot());
             mBinding = binding;
+            mAvatar = binding.avatar;
+            mScores = binding.scores;
             binding.executePendingBindings();
+        }
+
+        ItemViewHolder(ChangesItemCompactBinding binding, boolean dense) {
+            super(binding.getRoot());
+            mBinding = binding;
+            mAvatar = binding.avatar;
+            mScores = binding.scores;
+            binding.setDense(dense);
+            if (dense) {
+                removeCard(binding);
+            }
+            binding.executePendingBindings();
+        }
+
+        private void removeCard(ChangesItemCompactBinding binding) {
+            final Resources res = itemView.getResources();
+            final ViewGroup.MarginLayoutParams params =
+                    (ViewGroup.MarginLayoutParams) binding.item.getLayoutParams();
+            params.setMargins(0, 0, 0, 0);
+            params.setMarginStart(0);
+            params.setMarginEnd(0);
+            binding.item.setRadius(0);
+            binding.item.setCardBackgroundColor(ContextCompat.getColorStateList(
+                    itemView.getContext(), R.color.change_row_background));
+
+            final int horizontal = res.getDimensionPixelSize(R.dimen.change_row_horizontal_padding);
+            final int vertical = res.getDimensionPixelSize(R.dimen.change_row_vertical_padding);
+            binding.content.setPadding(horizontal, vertical, horizontal, vertical);
+            binding.subject.setMaxLines(1);
+
+            final FlexboxLayout.LayoutParams scoresParams =
+                    (FlexboxLayout.LayoutParams) binding.scores.getLayoutParams();
+            scoresParams.topMargin = 0;
+            scoresParams.setMarginStart(
+                    res.getDimensionPixelSize(R.dimen.change_row_scores_margin));
+            scoresParams.setFlexGrow(0f);
+            scoresParams.setFlexShrink(0f);
+            // Leave room for the owner
+            scoresParams.setMaxWidth(
+                    res.getDimensionPixelSize(R.dimen.change_row_scores_max_width));
+            binding.metadata.removeView(binding.scores);
+            binding.header.addView(binding.scores, scoresParams);
+
+            // Only displays the metadata that fits in a line
+            binding.metadata.getLayoutParams().height =
+                    res.getDimensionPixelSize(R.dimen.change_row_metadata_height);
+            // Move the other lines away, so they don't peek out
+            final GradientDrawable gap = new GradientDrawable();
+            gap.setSize(1, binding.metadata.getLayoutParams().height);
+            binding.metadata.setDividerDrawableHorizontal(gap);
+            binding.metadata.setShowDividerHorizontal(FlexboxLayout.SHOW_DIVIDER_MIDDLE);
+        }
+
+        private void bind(ChangeInfo item, ItemEventHandlers handlers) {
+            itemView.setTag(item);
+            mScores.setScores(item.labels);
+            mBinding.setVariable(BR.model, item);
+            mBinding.setVariable(BR.handlers, handlers);
         }
     }
 
@@ -122,6 +194,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
         private final ItemEventHandlers mHandlers;
         private final Context mContext;
         private final Account mAccount;
+        private final String mDensity;
 
         private int mChangeId = NO_SELECTION;
 
@@ -131,6 +204,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
             mContext = fragment.getContext();
             // It's expensive, so don't obtain it for every change
             mAccount = Preferences.getAccount(mContext);
+            mDensity = Preferences.getAccountListDensity(mContext, mAccount);
         }
 
         private void clear() {
@@ -154,8 +228,13 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
                     return new FetchingMoreViewHolder(DataBindingUtil.inflate(
                             inflater, R.layout.fetching_more_item, parent, false));
                 case CHANGE_ITEM_VIEW:
+                    if (Constants.ACCOUNT_LIST_DENSITY_SPARSE.equals(mDensity)) {
+                        return new ItemViewHolder(DataBindingUtil.inflate(
+                                inflater, R.layout.changes_item, parent, false));
+                    }
                     return new ItemViewHolder(DataBindingUtil.inflate(
-                            inflater, R.layout.changes_item, parent, false));
+                            inflater, R.layout.changes_item_compact, parent, false),
+                            Constants.ACCOUNT_LIST_DENSITY_DENSE.equals(mDensity));
             }
             return null;
         }
@@ -166,12 +245,9 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
                 ChangeInfo item = mData.get(position);
                 ItemViewHolder itemViewHolder = (ItemViewHolder) holder;
                 itemViewHolder.itemView.setSelected(mChangeId == item.legacyChangeId);
-                itemViewHolder.mBinding.item.setTag(item);
-                itemViewHolder.mBinding.scores.setScores(item.labels);
-                itemViewHolder.mBinding.setModel(item);
-                itemViewHolder.mBinding.setHandlers(mHandlers);
+                itemViewHolder.bind(item, mHandlers);
                 RviewImageHelper.bindAvatar(mContext, mAccount, item.owner,
-                        itemViewHolder.mBinding.avatar,
+                        itemViewHolder.mAvatar,
                         RviewImageHelper.getDefaultAvatar(mContext, R.color.md_secondary));
                 // Otherwise the item is measured again in the next frame
                 itemViewHolder.mBinding.executePendingBindings();
@@ -402,6 +478,9 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
 
             mBinding.list.setLayoutManager(new LinearLayoutManager(
                     getActivity(), RecyclerView.VERTICAL, false));
+            if (Constants.ACCOUNT_LIST_DENSITY_DENSE.equals(mAdapter.mDensity)) {
+                addDividers();
+            }
             mBinding.list.setAdapter(mAdapter);
             mEndlessScroller = new EndlessRecyclerViewScrollListener(
                     mBinding.list.getLayoutManager()) {
@@ -445,6 +524,15 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
         super.onSaveInstanceState(outState);
         outState.putInt(EXTRA_CHANGE_ID, mAdapter != null ? mAdapter.mChangeId : NO_SELECTION);
         outState.putInt(Constants.EXTRA_EMPTY_STATE, mEmptyState.state);
+    }
+
+    private void addDividers() {
+        final MaterialDividerItemDecoration divider = new MaterialDividerItemDecoration(
+                requireContext(), MaterialDividerItemDecoration.VERTICAL);
+        divider.setDividerColorResource(requireContext(), R.color.md_surface_container_highest);
+        divider.setDividerInsetStartResource(requireContext(), R.dimen.change_row_divider_inset);
+        divider.setLastItemDecorated(false);
+        mBinding.list.addItemDecoration(divider);
     }
 
     void setupLoaders(RxLoaderManager loaderManager) {

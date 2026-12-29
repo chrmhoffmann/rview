@@ -181,6 +181,17 @@
         <item>100</item>
     </string-array>
 
+    <string-array name="account_list_density_labels" translatable="false">
+        <item>@string/account_settings_list_density_dense</item>
+        <item>@string/account_settings_list_density_medium</item>
+        <item>@string/account_settings_list_density_sparse</item>
+    </string-array>
+    <string-array name="account_list_density_values" translatable="false">
+        <item>dense</item>
+        <item>medium</item>
+        <item>sparse</item>
+    </string-array>
+
     <string-array name="account_display_format_labels" translatable="false">
         <item>@string/account_settings_display_format_name</item>
         <item>@string/account_settings_display_format_email</item>

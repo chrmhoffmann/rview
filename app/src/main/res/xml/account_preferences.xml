@@ -41,6 +41,15 @@
             app:iconSpaceReserved="false" />
 
         <ListPreference
+            android:key="account_list_density"
+            android:title="@string/account_settings_list_density"
+            android:summary="%s"
+            android:entries="@array/account_list_density_labels"
+            android:entryValues="@array/account_list_density_values"
+            android:defaultValue="sparse"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
             android:key="account_display_format"
             android:title="@string/account_settings_display_format"
             android:summary="%s"
