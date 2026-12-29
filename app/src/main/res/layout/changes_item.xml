@@ -108,10 +108,15 @@
                     app:alignItems="flex_start"
                     app:alignContent="flex_start">
                     <LinearLayout
+                        android:id="@+id/project"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:layout_marginEnd="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:onClick="@{handlers::onFilterPressed}"
+                        android:tag="@{model}"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <ImageView
@@ -126,7 +131,7 @@
                             android:layout_height="wrap_content"
                             android:text='@{model.project.replace("/", " / ")}'
                             android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textColor="?attr/colorPrimary"
                             android:letterSpacing="0"
                             android:maxLines="1"
                             android:ellipsize="middle"
@@ -134,11 +139,15 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/branch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:layout_marginEnd="12dp"
-                        android:activated="@{model.topic != null}"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:onClick="@{handlers::onFilterPressed}"
+                        android:tag="@{model}"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <ImageView
@@ -146,14 +155,46 @@
                             android:layout_height="16dp"
                             android:layout_marginEnd="6dp"
                             app:srcCompat="@drawable/ic_branch"
-                            app:tint="@color/change_topic_text"
+                            app:tint="?attr/colorOnSurfaceVariant"
                             tools:ignore="ContentDescription"/>
                         <com.ruesga.rview.widget.StyleableTextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text='@{model.branch + (model.topic != null ? " (" + model.topic + ")" : "")}'
+                            android:text="@{model.branch}"
                             android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="@color/change_topic_text"
+                            android:textColor="?attr/colorPrimary"
+                            android:letterSpacing="0"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="13sp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/topic"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:onClick="@{handlers::onFilterPressed}"
+                        android:tag="@{model}"
+                        android:visibility="@{model.topic != null ? View.VISIBLE : View.GONE}"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_marginEnd="6dp"
+                            app:srcCompat="@drawable/ic_topic"
+                            app:tint="?attr/colorOnSurfaceVariant"
+                            tools:ignore="ContentDescription"/>
+                        <com.ruesga.rview.widget.StyleableTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@{model.topic}"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorPrimary"
                             android:letterSpacing="0"
                             android:maxLines="1"
                             android:ellipsize="end"
@@ -163,8 +204,9 @@
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:layout_marginEnd="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
                         android:activated="@{ModelHelper.isLargeChange(model)}"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
@@ -191,8 +233,9 @@
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:layout_marginEnd="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
                         android:visibility="@{model.status.equals(ChangeStatus.MERGED) || model.status.equals(ChangeStatus.ABANDONED) || model.status.equals(ChangeStatus.DRAFT) ? View.VISIBLE : View.GONE}"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
@@ -219,8 +262,9 @@
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:layout_marginEnd="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
                         android:visibility="@{model.trendingScore &gt; 0 ? View.VISIBLE : View.GONE}"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
@@ -247,8 +291,9 @@
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:layout_marginEnd="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
                         android:visibility="@{!safeUnbox(model.isWorkInProgress) &amp;&amp; Boolean.FALSE.equals(model.mergeable) &amp;&amp; !model.status.equals(ChangeStatus.MERGED) &amp;&amp; !model.status.equals(ChangeStatus.ABANDONED) ? View.VISIBLE : View.GONE}"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">

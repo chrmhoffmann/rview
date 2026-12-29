@@ -107,6 +107,10 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
             AccountInfo account = (AccountInfo) view.getTag();
             mFragment.onAvatarClick(account);
         }
+
+        public void onFilterPressed(View view) {
+            mFragment.onFilterClick(view.getId(), (ChangeInfo) view.getTag());
+        }
     }
 
     private static class ChangesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -492,6 +496,23 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
         String extra = SerializationManager.getInstance().toJson(account);
         ActivityHelper.openStatsActivity(getContext(), title, displayName,
                 StatsFragment.ACCOUNT_STATS, String.valueOf(account.accountId), filter, extra);
+    }
+
+    private void onFilterClick(int id, ChangeInfo item) {
+        final int title;
+        final ChangeQuery filter;
+        if (id == R.id.project) {
+            title = R.string.change_details_project;
+            filter = new ChangeQuery().project(item.project);
+        } else if (id == R.id.branch) {
+            title = R.string.change_details_branch;
+            filter = new ChangeQuery().branch(item.branch);
+        } else {
+            title = R.string.change_details_topic;
+            filter = new ChangeQuery().topic(item.topic);
+        }
+        ActivityHelper.openChangeListByFilterActivity(
+                getActivity(), getString(title), filter, false, false);
     }
 
     private void notifyItemRestored() {
