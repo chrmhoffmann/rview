@@ -519,7 +519,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
             filter = new ChangeQuery().project(item.project);
         } else if (id == R.id.branch) {
             title = R.string.change_details_branch;
-            filter = new ChangeQuery().branch(item.branch);
+            filter = new ChangeQuery().project(item.project).branch(item.branch);
         } else {
             title = R.string.change_details_topic;
             filter = new ChangeQuery().topic(item.topic);

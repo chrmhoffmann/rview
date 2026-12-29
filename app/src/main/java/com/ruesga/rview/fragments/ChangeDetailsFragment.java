@@ -3283,7 +3283,8 @@ public class ChangeDetailsFragment extends Fragment implements
             return;
         } else if (viewId == R.id.branch) {
             title = getString(R.string.change_details_branch);
-            filter = new ChangeQuery().branch(((TextView) v).getText().toString());
+            filter = new ChangeQuery().project(mResponse.mChange.project)
+                    .branch(((TextView) v).getText().toString());
         } else if (viewId == R.id.topic) {
             title = getString(R.string.change_details_topic);
             filter = new ChangeQuery().topic(((TextView) v).getText().toString());

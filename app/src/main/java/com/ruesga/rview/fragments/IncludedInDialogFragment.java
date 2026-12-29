@@ -65,6 +65,8 @@ public class IncludedInDialogFragment extends RevealDialogFragment {
         }
     };
 
+    private static final String EXTRA_PROJECT = "project";
+
     @Keep
     public static class Model {
         public boolean loading;
@@ -76,11 +78,13 @@ public class IncludedInDialogFragment extends RevealDialogFragment {
         IncludedInDialogFragment fragment = new IncludedInDialogFragment();
         Bundle arguments = new Bundle();
         arguments.putInt(Constants.EXTRA_LEGACY_CHANGE_ID, change.legacyChangeId);
+        arguments.putString(EXTRA_PROJECT, change.project);
         fragment.setArguments(arguments);
         return fragment;
     }
 
     private int mLegacyChangeId;
+    private String mProject;
     private Model mModel;
 
     private IncludedInDialogBinding mBinding;
@@ -91,6 +95,7 @@ public class IncludedInDialogFragment extends RevealDialogFragment {
         super.onCreate(savedInstanceState);
         //noinspection ConstantConditions
         mLegacyChangeId = getArguments().getInt(Constants.EXTRA_LEGACY_CHANGE_ID);
+        mProject = getArguments().getString(EXTRA_PROJECT);
         mModel = new Model();
     }
 
@@ -117,7 +122,7 @@ public class IncludedInDialogFragment extends RevealDialogFragment {
         mBinding.branches.listenTo(link ->  {
             if (getActivity() != null) {
                 String title = getString(R.string.change_details_branch);
-                ChangeQuery filter = new ChangeQuery().branch(link);
+                ChangeQuery filter = new ChangeQuery().project(mProject).branch(link);
                 ActivityHelper.openChangeListByFilterActivity(
                         getActivity(), title, filter, false, false);
             }
