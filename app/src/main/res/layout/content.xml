@@ -28,8 +28,7 @@
     <com.ruesga.rview.drawer.ExactlyMeasuredDrawerLayout
         android:id="@+id/drawer_layout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fitsSystemWindows="true">
+        android:layout_height="match_parent">
 
         <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:id="@+id/page_content_layout"
@@ -162,6 +161,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|end"
                 android:layout_margin="16dp"
+                app:marginBottomInset="@{true}"
                 android:contentDescription="@string/create_new_change_title"
                 android:visibility="@{model.hasFab ? View.VISIBLE : View.GONE}"
                 android:onClick="@{handlers::onFabPressed}"

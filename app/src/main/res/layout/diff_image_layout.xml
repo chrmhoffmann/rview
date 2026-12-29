@@ -27,6 +27,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
+        app:paddingBottomInset="@{true}"
         android:layout_height="match_parent"
         android:visibility="@{safeUnbox(mode) == DiffView.IMAGE_MODE ? View.VISIBLE : View.GONE}"
         android:orientation="vertical">

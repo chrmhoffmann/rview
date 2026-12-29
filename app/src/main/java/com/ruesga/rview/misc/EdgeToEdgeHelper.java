@@ -26,7 +26,10 @@ import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
+
+import java.util.function.IntConsumer;
 
 import com.mikepenz.aboutlibraries.ui.LibsActivity;
 import com.ruesga.rview.R;
@@ -43,6 +46,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.databinding.BindingAdapter;
 
 /**
  * Starting with SDK 35, the windows of the applications are always laid out edge-to-edge and the
@@ -125,7 +129,11 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
         } else {
             WindowCompat.setDecorFitsSystemWindows(window, false);
         }
-        window.setNavigationBarContrastEnforced(false);
+
+        // The pages draw their lists behind the navigation bar, so its buttons need some
+        // contrast. The rest of the screens end above the bar.
+        final View page = content.findViewById(R.id.page_content_layout);
+        window.setNavigationBarContrastEnforced(page != null);
 
         // The search shows the bars of the previous activity
         final int barsColor = inPlace ? Color.TRANSPARENT : ContextCompat.getColor(activity, translucent
@@ -136,12 +144,86 @@ public class EdgeToEdgeHelper implements Application.ActivityLifecycleCallbacks 
             final Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
             final Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(insets.left, insets.top, insets.right,
-                    Math.max(insets.bottom, ime.bottom));
             background.setInsets(insets);
-            return WindowInsetsCompat.CONSUMED;
+            if (page == null) {
+                v.setPadding(insets.left, insets.top, insets.right,
+                        Math.max(insets.bottom, ime.bottom));
+                return WindowInsetsCompat.CONSUMED;
+            }
+
+            // The drawers use the whole height of the window, and the page handles its own insets
+            final boolean hasIme = ime.bottom > insets.bottom;
+            v.setPadding(0, 0, 0, hasIme ? ime.bottom : 0);
+            return withInsets(windowInsets, Insets.of(insets.left, insets.top, insets.right,
+                    hasIme ? 0 : insets.bottom));
         });
+        if (page != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(page, (v, windowInsets) -> {
+                final Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(insets.left, insets.top, insets.right, 0);
+                return withInsets(windowInsets, Insets.of(0, 0, 0, insets.bottom));
+            });
+        }
         ViewCompat.requestApplyInsets(content);
+    }
+
+    private static WindowInsetsCompat withInsets(WindowInsetsCompat windowInsets, Insets insets) {
+        return new WindowInsetsCompat.Builder(windowInsets)
+                .setInsets(WindowInsetsCompat.Type.systemBars(), insets)
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
+                .build();
+    }
+
+    /** Lets a view scroll behind the navigation bar, with its last item ending above it */
+    @BindingAdapter("paddingBottomInset")
+    public static void setPaddingBottomInset(View view, boolean enabled) {
+        if (!enabled || view.getTag(R.id.tag_bottom_inset) != null) {
+            return;
+        }
+        final int padding = view.getPaddingBottom();
+        if (view instanceof ViewGroup) {
+            ((ViewGroup) view).setClipToPadding(false);
+        }
+        listenToBottomInset(view, bottom -> view.setPadding(view.getPaddingLeft(),
+                view.getPaddingTop(), view.getPaddingRight(), padding + bottom));
+    }
+
+    /** Keeps a floating view above the navigation bar */
+    @BindingAdapter("marginBottomInset")
+    public static void setMarginBottomInset(View view, boolean enabled) {
+        if (!enabled || view.getTag(R.id.tag_bottom_inset) != null) {
+            return;
+        }
+        final int margin = ((ViewGroup.MarginLayoutParams) view.getLayoutParams()).bottomMargin;
+        listenToBottomInset(view, bottom -> {
+            final ViewGroup.MarginLayoutParams params =
+                    (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+            params.bottomMargin = margin + bottom;
+            view.setLayoutParams(params);
+        });
+    }
+
+    private static void listenToBottomInset(View view, IntConsumer cb) {
+        view.setTag(R.id.tag_bottom_inset, Boolean.TRUE);
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, windowInsets) -> {
+            cb.accept(windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom);
+            return windowInsets;
+        });
+        // The pages are added after the insets were dispatched
+        view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(@NonNull View v) {
+                ViewCompat.requestApplyInsets(v);
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(@NonNull View v) {
+            }
+        });
+        if (view.isAttachedToWindow()) {
+            ViewCompat.requestApplyInsets(view);
+        }
     }
 
     private static boolean isTranslucent(Activity activity) {

@@ -40,6 +40,7 @@
                 android:paddingTop="6dp"
                 android:paddingBottom="88dp"
                 android:clipToPadding="false"
+                app:paddingBottomInset="@{true}"
                 android:scrollbars="vertical">
             </androidx.recyclerview.widget.RecyclerView>
 

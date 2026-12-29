@@ -26,7 +26,7 @@
     </style>
 
     <style name="Widget.Drawer.DrawerScrimInsetsFrameLayout" parent="">
-        <item name="insetForeground">#4000</item>
+        <item name="insetForeground">@null</item>
     </style>
 
     <style name="TextAppearance.AppCompat.Body3" parent="Base.TextAppearance.AppCompat.Body2">

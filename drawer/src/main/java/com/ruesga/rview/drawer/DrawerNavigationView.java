@@ -24,6 +24,7 @@ import android.os.Parcel;
 import android.os.Parcelable;
 import android.util.AttributeSet;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -48,6 +49,7 @@ import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.appcompat.view.menu.MenuItemImpl;
 import androidx.appcompat.widget.TintTypedArray;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.customview.view.AbsSavedState;
@@ -244,6 +246,17 @@ public class DrawerNavigationView extends DrawerScrimInsetsFrameLayout {
 
     @Override
     protected void onInsetsChanged(WindowInsetsCompat insets) {
+        // Only the drawers touch the sides of the window, and only the one where they are placed
+        final Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                | WindowInsetsCompat.Type.displayCutout());
+        boolean left = false, right = false;
+        if (getLayoutParams() instanceof DrawerLayout.LayoutParams) {
+            final int gravity = Gravity.getAbsoluteGravity(
+                    ((DrawerLayout.LayoutParams) getLayoutParams()).gravity, getLayoutDirection());
+            left = (gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.LEFT;
+            right = (gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.RIGHT;
+        }
+        setPadding(left ? bars.left : 0, bars.top, right ? bars.right : 0, 0);
         mPresenter.dispatchApplyWindowInsets(insets);
     }
 

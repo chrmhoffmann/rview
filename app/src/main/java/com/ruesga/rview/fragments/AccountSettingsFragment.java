@@ -31,6 +31,7 @@ import com.ruesga.rview.gerrit.GerritApi;
 import com.ruesga.rview.gerrit.model.CloudNotificationsConfigInfo;
 import com.ruesga.rview.gerrit.model.Features;
 import com.ruesga.rview.misc.ActivityHelper;
+import com.ruesga.rview.misc.EdgeToEdgeHelper;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.model.Account;
 import com.ruesga.rview.model.CustomFilter;
@@ -156,6 +157,7 @@ public class AccountSettingsFragment extends PreferenceFragmentCompat
         // Remove the divider
         View v = super.onCreateView(inflater, container, savedInstanceState);
         setDivider(null);
+        EdgeToEdgeHelper.setPaddingBottomInset(getListView(), true);
         return v;
     }
 

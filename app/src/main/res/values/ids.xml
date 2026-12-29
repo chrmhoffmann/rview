@@ -25,6 +25,7 @@
     <item name="menu_edits" type="id"/>
 
     <item name="tag_key" type="id"/>
+    <item name="tag_bottom_inset" type="id"/>
 
     <!-- more actions -->
     <item name="cherrypick" type="id"/>

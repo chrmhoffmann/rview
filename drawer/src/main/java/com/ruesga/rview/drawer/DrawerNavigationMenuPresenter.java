@@ -81,12 +81,6 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
     private OnMenuButtonClickListener mOnMenuButtonClickListener;
 
     /**
-     * Padding to be inserted at the top of the list to avoid the first menu item
-     * from being placed underneath the status bar.
-     */
-    private int mPaddingTopDefault;
-
-    /**
      * Padding for separators between items
      */
     private int mPaddingSeparator;
@@ -243,7 +237,7 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
     public void removeHeaderView(@NonNull View view) {
         mHeaderLayout.removeView(view);
         if (mHeaderLayout.getChildCount() == 0) {
-            mMenuView.setPadding(0, mPaddingTopDefault, 0, mMenuView.getPaddingBottom());
+            mMenuView.setPadding(0, 0, 0, mMenuView.getPaddingBottom());
         }
     }
 
@@ -298,14 +292,11 @@ class DrawerNavigationMenuPresenter implements MenuPresenter {
     }
 
     public void dispatchApplyWindowInsets(WindowInsetsCompat insets) {
-        int top = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                | WindowInsetsCompat.Type.displayCutout()).top;
-        if (mPaddingTopDefault != top) {
-            mPaddingTopDefault = top;
-            if (mHeaderLayout.getChildCount() == 0) {
-                mMenuView.setPadding(0, mPaddingTopDefault, 0, mMenuView.getPaddingBottom());
-            }
-        }
+        // The other sides are handled by the DrawerNavigationView
+        int bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                | WindowInsetsCompat.Type.displayCutout()).bottom;
+        mMenuView.setPadding(0, mMenuView.getPaddingTop(), 0, bottom + mMenuView.getResources()
+                .getDimensionPixelSize(R.dimen.drawer_navigation_padding_bottom));
         ViewCompat.dispatchApplyWindowInsets(mHeaderLayout, insets);
     }
 
