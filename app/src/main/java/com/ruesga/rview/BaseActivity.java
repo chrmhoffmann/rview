@@ -183,6 +183,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
     private final Set<Fragment> mRefreshingFragments = new HashSet<>();
 
     private MenuProvider mSectionMenuProvider;
+    private View.OnClickListener mSectionPickerListener;
 
     private AlertDialog mDialog;
 
@@ -296,6 +297,46 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
                 }
             }
         });
+    }
+
+    /**
+     * Displays the subtitle as a button that lets the user choose the content of the page.
+     *
+     * @return false if the title is in the toolbar, that has no room for the button
+     */
+    public boolean setSectionPicker(View.OnClickListener listener, LifecycleOwner owner) {
+        final View picker = getContentBinding().sectionPicker;
+        if (!mModel.hasSearchBar || picker == null) {
+            return false;
+        }
+
+        mSectionPickerListener = listener;
+        picker.setOnClickListener(listener);
+        updateSectionSubtitle();
+        owner.getLifecycle().addObserver(new DefaultLifecycleObserver() {
+            @Override
+            public void onDestroy(@NonNull LifecycleOwner lifecycleOwner) {
+                // Other page could already have set its own
+                if (mSectionPickerListener == listener) {
+                    mSectionPickerListener = null;
+                    updateSectionSubtitle();
+                }
+            }
+        });
+        return true;
+    }
+
+    private void updateSectionSubtitle() {
+        final TextView subtitle = getContentBinding().sectionSubtitle;
+        final TextView picker = getContentBinding().sectionPicker;
+        if (subtitle == null || picker == null) {
+            return;
+        }
+        final boolean hasText = !TextUtils.isEmpty(subtitle.getText());
+        final boolean hasPicker = mSectionPickerListener != null;
+        picker.setText(subtitle.getText());
+        picker.setVisibility(hasText && hasPicker ? View.VISIBLE : View.GONE);
+        subtitle.setVisibility(hasText && !hasPicker ? View.VISIBLE : View.GONE);
     }
 
     /** Scrolls the whole header away with the list, that is displayed behind the status bar */
@@ -836,8 +877,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         }
         if (getContentBinding().sectionSubtitle != null) {
             getContentBinding().sectionSubtitle.setText(subtitle);
-            getContentBinding().sectionSubtitle.setVisibility(
-                    TextUtils.isEmpty(subtitle) ? View.GONE : View.VISIBLE);
+            updateSectionSubtitle();
         }
     }
 }

@@ -37,6 +37,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 
 public class DashboardFragment extends PageableFragment {
 
@@ -123,21 +124,29 @@ public class DashboardFragment extends PageableFragment {
         super.onViewCreated(view, savedInstanceState);
 
         if (getArguments() == null || !getArguments().containsKey(Constants.EXTRA_DASHBOARD)) {
-            ((BaseActivity) requireActivity()).addSectionMenuProvider(new MenuProvider() {
+            final BaseActivity activity = (BaseActivity) requireActivity();
+            if (activity.setSectionPicker(
+                    v -> showDashboardChooserDialog(), getViewLifecycleOwner())) {
+                return;
+            }
+            // The title is in the toolbar
+            // The search only pauses the activity, and the actions must not move meanwhile
+            activity.addMenuProvider(new MenuProvider() {
                 @Override
                 public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
                     inflater.inflate(R.menu.dashboard_menu, menu);
+                    final View action = menu.findItem(R.id.menu_dashboard).getActionView();
+                    if (action != null) {
+                        action.findViewById(R.id.dashboard_action)
+                                .setOnClickListener(v -> showDashboardChooserDialog());
+                    }
                 }
 
                 @Override
                 public boolean onMenuItemSelected(@NonNull MenuItem item) {
-                    if (item.getItemId() == R.id.menu_dashboard) {
-                        showDashboardChooserDialog();
-                        return true;
-                    }
                     return false;
                 }
-            }, getViewLifecycleOwner());
+            }, getViewLifecycleOwner(), Lifecycle.State.STARTED);
         }
     }
 

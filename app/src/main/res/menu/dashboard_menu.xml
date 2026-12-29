@@ -15,14 +15,12 @@
      limitations under the License.
  -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/menu_dashboard"
         android:orderInCategory="2"
-        android:icon="@drawable/ic_view_module"
+        android:icon="@drawable/ic_dashboard"
         android:title="@string/menu_dashboard"
-        app:showAsAction="always"
-        app:iconTint="?attr/colorControlNormal"
-        tools:ignore="AppCompatResource"/>
+        app:actionLayout="@layout/dashboard_action"
+        app:showAsAction="always"/>
 </menu>
