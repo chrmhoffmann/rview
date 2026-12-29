@@ -127,7 +127,7 @@ public class ChangeListByFilterFragment extends ChangeListFragment
                 public boolean onMenuItemSelected(@NonNull MenuItem item) {
                     if (item.getItemId() == R.id.menu_search) {
                         // Show search fragment
-                        ActivityHelper.openSearchActivity(getActivity(), null, false);
+                        ActivityHelper.openSearchActivity(getActivity(), null, null, false);
                         return true;
                     }
                     return false;

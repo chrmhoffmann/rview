@@ -277,7 +277,8 @@ public class MainActivity extends ChangeListBaseActivity
         mHeaderDrawerBinding.setModel(mModel);
 
         if (mModel.filterName != null) {
-            setSafeActionBarTitle(mModel.filterName, mModel.filterQuery);
+            setSafeActionBarTitle(mModel.filterName, null);
+            setSearchQuery(mModel.filterQuery);
         }
 
         int defaultMenu = Preferences.getAccountHomePageId(this, mAccount);
@@ -967,7 +968,8 @@ public class MainActivity extends ChangeListBaseActivity
     private void openFragment(int id, CharSequence title, String filter, Fragment fragment) {
         // Setup the title and tabs
         invalidateTabs();
-        setSafeActionBarTitle(title, filter);
+        setSafeActionBarTitle(title, null);
+        setSearchQuery(filter);
         // It could be scrolled out, and the new page could be too short to scroll it back
         mBinding.appBar.setExpanded(true, false);
 

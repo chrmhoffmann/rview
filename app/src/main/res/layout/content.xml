@@ -60,6 +60,7 @@
                         android:layout_gravity="center_vertical"
                         android:layout_marginEnd="8dp"
                         android:visibility="@{model.hasSearchBar ? View.VISIBLE : View.GONE}"
+                        app:query="@{model.searchQuery}"
                         app:handlers="@{handlers}" />
 
                 </com.google.android.material.appbar.MaterialToolbar>

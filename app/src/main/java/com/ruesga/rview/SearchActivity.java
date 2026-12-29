@@ -96,10 +96,13 @@ public class SearchActivity extends AppCompatDelegateActivity {
     private static final int SHOW_HISTORY_MESSAGE = 2;
 
     private static final String EXTRA_REVEALED = "revealed";
+    private static final String EXTRA_EDITING_QUERY = "editing_query";
 
     // The position in the window of the view over which the user types
     public static final String EXTRA_BOUNDS = "bounds";
     public static final String EXTRA_WINDOW_WIDTH = "window_width";
+    // The query to edit
+    public static final String EXTRA_QUERY = "query";
     public static final String EXTRA_SHOW_OPTIONS = "show_options";
 
     @Keep
@@ -226,6 +229,8 @@ public class SearchActivity extends AppCompatDelegateActivity {
     private Account mAccount;
     private SearchActivityBinding mBinding;
     private int mCurrentOption;
+    // The search mode of the user is ignored until the query is cleared
+    private boolean mIsEditingQuery;
     private int[] mIcons;
 
     private RxLoader2<String, String, AccountInfoResult> mAccountSuggestionsLoader;
@@ -264,6 +269,13 @@ public class SearchActivity extends AppCompatDelegateActivity {
         mHandler = new Handler(Looper.getMainLooper(), mMessenger);
         mAccount = Preferences.getAccount(this);
         mCurrentOption = Preferences.getAccountSearchMode(this, mAccount);
+        final String query = getIntent().getStringExtra(EXTRA_QUERY);
+        final boolean isEditingQuery = savedInstanceState != null
+                ? savedInstanceState.getBoolean(EXTRA_EDITING_QUERY, false)
+                : !TextUtils.isEmpty(query);
+        if (isEditingQuery) {
+            mCurrentOption = Constants.SEARCH_MODE_CUSTOM;
+        }
 
         fillSuggestions();
 
@@ -313,6 +325,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
             mHandler.removeMessages(FETCH_SUGGESTIONS_MESSAGE);
             final Message msg;
             if (TextUtils.isEmpty(newFilter)) {
+                finishEditingQuery();
                 clearSuggestions();
                 msg = Message.obtain(mHandler, SHOW_HISTORY_MESSAGE);
             } else {
@@ -348,6 +361,14 @@ public class SearchActivity extends AppCompatDelegateActivity {
         mBinding.searchView.setCustomIcon(ContextCompat.getDrawable(this, mIcons[mCurrentOption]));
 
         configureSearchHint(savedInstanceState == null);
+        if (isEditingQuery) {
+            mIsEditingQuery = true;
+            if (savedInstanceState == null) {
+                mBinding.searchView.setSearchText(query);
+                // Don't cover the content until the user types
+                mHandler.removeMessages(FETCH_SUGGESTIONS_MESSAGE);
+            }
+        }
 
         boolean revealed = false;
         if (savedInstanceState != null) {
@@ -375,6 +396,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(EXTRA_REVEALED, true);
+        outState.putBoolean(EXTRA_EDITING_QUERY, mIsEditingQuery);
     }
 
     private boolean performBackNavigation() {
@@ -408,6 +430,17 @@ public class SearchActivity extends AppCompatDelegateActivity {
         }
 
         return super.onKeyDown(keycode, e);
+    }
+
+    /** Returns to the search mode of the user */
+    private void finishEditingQuery() {
+        if (mIsEditingQuery) {
+            mIsEditingQuery = false;
+            mCurrentOption = Preferences.getAccountSearchMode(this, mAccount);
+            mBinding.searchView.setCustomIcon(
+                    ContextCompat.getDrawable(this, mIcons[mCurrentOption]));
+            configureSearchHint(false);
+        }
     }
 
     private void configureSearchHint(boolean clearText) {
@@ -453,6 +486,7 @@ public class SearchActivity extends AppCompatDelegateActivity {
         popupWindow.setContentWidth(adapter.measureContentWidth());
         popupWindow.setOnItemClickListener((parent, view, position, id) -> {
             popupWindow.dismiss();
+            mIsEditingQuery = false;
             mCurrentOption = position;
             Preferences.setAccountSearchMode(this, mAccount, mCurrentOption);
             configureSearchHint(true);

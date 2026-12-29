@@ -20,6 +20,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
+        <variable name="query" type="java.lang.String" />
         <variable name="handlers" type="com.ruesga.rview.BaseActivity.EventHandlers" />
     </data>
 
@@ -48,8 +49,10 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="@string/search_pill_hint"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:hint="@string/search_pill_hint"
+            android:text="@{query}"
+            android:textColor="?attr/colorOnSurface"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
             android:textSize="16sp" />
 
         <ImageView

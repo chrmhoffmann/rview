@@ -20,6 +20,8 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 
 import com.ruesga.rview.databinding.ContentBinding;
@@ -32,7 +34,9 @@ import com.ruesga.rview.model.CustomFilter;
 import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.MenuProvider;
 import androidx.databinding.DataBindingUtil;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
@@ -88,11 +92,10 @@ public class ChangeListByFilterActivity extends ChangeListBaseActivity implement
         setUseTwoPanel(false);
         setForceSinglePanel(true);
         setupActivity();
-        setupScrollingHeader();
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(title);
-            getSupportActionBar().setSubtitle(filter);
-        }
+        setupSearchBar();
+        setSafeActionBarTitle(title, null);
+        setSearchQuery(filter);
+        setupSaveAction();
 
         if (savedInstanceState != null) {
             mSelectedChangeId = savedInstanceState.getInt(EXTRA_SELECTED_ITEM, INVALID_ITEM);
@@ -117,18 +120,26 @@ public class ChangeListByFilterActivity extends ChangeListBaseActivity implement
         }
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        if (mDirty) {
-            getMenuInflater().inflate(R.menu.filter_options, menu);
-            final View action = menu.findItem(R.id.menu_save_filter).getActionView();
-            if (action != null) {
-                action.findViewById(R.id.save_filter_action)
-                        .setOnClickListener(this::performSaveCustomFilter);
+    private void setupSaveAction() {
+        addSectionMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+                if (!mDirty) {
+                    return;
+                }
+                inflater.inflate(R.menu.filter_options, menu);
+                final View action = menu.findItem(R.id.menu_save_filter).getActionView();
+                if (action != null) {
+                    action.findViewById(R.id.save_filter_action).setOnClickListener(
+                            ChangeListByFilterActivity.this::performSaveCustomFilter);
+                }
             }
-            return true;
-        }
-        return super.onCreateOptionsMenu(menu);
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                return false;
+            }
+        }, this);
     }
 
     private void openChangeListByFilterFragment(String filter) {
@@ -186,10 +197,8 @@ public class ChangeListByFilterActivity extends ChangeListBaseActivity implement
         Preferences.saveAccountCustomFilter(ctx, account, cf);
 
         mDirty = false;
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(newValue);
-        }
-        invalidateOptionsMenu();
+        setSafeActionBarTitle(newValue, null);
+        invalidateSectionMenu();
 
         setResult(RESULT_OK);
     }

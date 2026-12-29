@@ -107,11 +107,13 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         }
 
         public void onSearchPressed(View view) {
-            ActivityHelper.openSearchActivity(mActivity, view, false);
+            ActivityHelper.openSearchActivity(
+                    mActivity, view, mActivity.mModel.searchQuery, false);
         }
 
         public void onSearchOptionsPressed(View view) {
-            ActivityHelper.openSearchActivity(mActivity, (View) view.getParent(), true);
+            ActivityHelper.openSearchActivity(mActivity,
+                    (View) view.getParent(), mActivity.mModel.searchQuery, true);
         }
     }
 
@@ -126,6 +128,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         public boolean hasFab = false;
         public boolean hasSearchBar = false;
         public boolean hasScrollingHeader = false;
+        public String searchQuery;
 
         public Model() {
         }
@@ -140,6 +143,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
             hasFab = in.readByte() != 0;
             hasSearchBar = in.readByte() != 0;
             hasScrollingHeader = in.readByte() != 0;
+            searchQuery = in.readString();
         }
 
         @Override
@@ -153,6 +157,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
             dest.writeByte((byte) (hasFab ? 1 : 0));
             dest.writeByte((byte) (hasSearchBar ? 1 : 0));
             dest.writeByte((byte) (hasScrollingHeader ? 1 : 0));
+            dest.writeString(searchQuery);
         }
 
         @Override
@@ -274,6 +279,24 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
                 getSupportActionBar().setDisplayShowTitleEnabled(false);
             }
         }
+    }
+
+    /** The query of the page, that is displayed in the search pill and can be edited there */
+    protected void setSearchQuery(@Nullable String query) {
+        mModel.searchQuery = query;
+        getContentBinding().setModel(mModel);
+    }
+
+    /** Creates again the actions of the page */
+    protected void invalidateSectionMenu() {
+        if (mSectionMenuProvider == null) {
+            invalidateOptionsMenu();
+            return;
+        }
+        final ActionMenuView actions = getContentBinding().sectionActions;
+        actions.getMenu().clear();
+        mSectionMenuProvider.onCreateMenu(actions.getMenu(), getMenuInflater());
+        updateRepositoryName();
     }
 
     /** Adds the actions of a page next to its title, or to the toolbar if it has the title */

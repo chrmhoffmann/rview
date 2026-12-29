@@ -434,10 +434,14 @@ public class ActivityHelper {
         return intent;
     }
 
-    /** The user types over the source view, or in the whole toolbar without a view */
-    public static void openSearchActivity(
-            Activity activity, @Nullable View source, boolean showOptions) {
+    /**
+     * The user types over the source view, or in the whole toolbar without a view. The query
+     * is the initial text, if any.
+     */
+    public static void openSearchActivity(Activity activity, @Nullable View source,
+            @Nullable String query, boolean showOptions) {
         Intent intent = new Intent(activity, SearchActivity.class);
+        intent.putExtra(SearchActivity.EXTRA_QUERY, query);
         intent.putExtra(SearchActivity.EXTRA_SHOW_OPTIONS, showOptions);
         if (source != null) {
             int[] location = new int[2];

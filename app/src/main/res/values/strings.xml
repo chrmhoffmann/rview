@@ -201,7 +201,7 @@
     <string name="change_merge_conflict">Merge Conflict</string>
 
     <!-- Filters -->
-    <string name="filter_unnamed">Unnamed</string>
+    <string name="filter_unnamed">Search results</string>
     <string name="filter_no_matches_found">No matches found</string>
     <string name="filter_hint">Type to filter list</string>
     <string name="filter_fetching">Fetching data\u2026</string>
