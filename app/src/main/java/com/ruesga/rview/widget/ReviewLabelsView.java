@@ -21,6 +21,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import com.ruesga.rview.R;
 import com.ruesga.rview.databinding.ReviewLabelItemBinding;
@@ -38,9 +39,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.databinding.DataBindingUtil;
 
+import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 
 public class ReviewLabelsView extends LinearLayout {
@@ -53,8 +54,8 @@ public class ReviewLabelsView extends LinearLayout {
     private final List<ScoresView> mScoresViews = new ArrayList<>();
     private final List<String> mLabels = new ArrayList<>();
 
-    private LinearLayout mLabelsLayout;
-    private LinearLayout mScoresLayout;
+    // The labels are above the scores if there is no room for them in the same line
+    private boolean mIsStacked;
 
     private final Object mLock = new Object();
 
@@ -81,25 +82,67 @@ public class ReviewLabelsView extends LinearLayout {
 
     public ReviewLabelsView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        setOrientation(HORIZONTAL);
+        setOrientation(VERTICAL);
 
         mAccount = Preferences.getAccount(context);
+    }
 
-        // Separate labels and scores
-        mLabelsLayout = new LinearLayout(context);
-        mLabelsLayout.setOrientation(LinearLayout.VERTICAL);
-        addView(mLabelsLayout, new LinearLayoutCompat.LayoutParams(0, WRAP_CONTENT, 1f));
-        mScoresLayout = new LinearLayout(context);
-        mScoresLayout.setOrientation(LinearLayout.VERTICAL);
-        mScoresLayout.setGravity(Gravity.END);
-        addView(mScoresLayout, new LinearLayoutCompat.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+            final int width = MeasureSpec.getSize(widthMeasureSpec)
+                    - getPaddingLeft() - getPaddingRight();
+            setStacked(getSingleLineWidth() > width);
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
+    /** All the rows have the same layout, so this is the size of the longest label and scores */
+    private int getSingleLineWidth() {
+        final int spec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        int labels = 0;
+        int scores = 0;
+        for (int i = 0; i < getChildCount(); i++) {
+            if (getChildAt(i).getVisibility() == View.GONE) {
+                continue;
+            }
+            final TextView label = (TextView) mLabelBindings.get(i).getRoot();
+            labels = Math.max(labels, (int) Math.ceil(
+                    label.getPaint().measureText(label.getText().toString())));
+            mScoresViews.get(i).measure(spec, spec);
+            scores = Math.max(scores, mScoresViews.get(i).getMeasuredWidth());
+        }
+        return labels + getResources().getDimensionPixelSize(R.dimen.score_label_margin) + scores;
+    }
+
+    private void setStacked(boolean stacked) {
+        if (mIsStacked != stacked) {
+            mIsStacked = stacked;
+            for (int i = 0; i < getChildCount(); i++) {
+                updateRow(i);
+            }
+        }
+    }
+
+    private void updateRow(int position) {
+        final LinearLayout row = (LinearLayout) getChildAt(position);
+        row.setOrientation(mIsStacked ? VERTICAL : HORIZONTAL);
+        row.setGravity(mIsStacked ? Gravity.START : Gravity.CENTER_VERTICAL);
+
+        final View label = mLabelBindings.get(position).getRoot();
+        final LayoutParams params = (LayoutParams) label.getLayoutParams();
+        params.width = mIsStacked ? MATCH_PARENT : 0;
+        params.weight = mIsStacked ? 0f : 1f;
+        params.bottomMargin = mIsStacked
+                ? getResources().getDimensionPixelSize(R.dimen.score_group_margin) : 0;
+        label.setLayoutParams(params);
     }
 
     public ReviewLabelsView from(ChangeInfo change, Map<String, Integer> review) {
         synchronized (mLock) {
             mLabels.clear();
             mLabels.addAll(ModelHelper.sortPermittedLabels(change.permittedLabels));
-            updateLabels();
+            updateRows();
             updateScores(change, review);
         }
         return this;
@@ -112,7 +155,7 @@ public class ReviewLabelsView extends LinearLayout {
 
     public Map<String, Integer> getReview(boolean onlyReviewed) {
         synchronized (mLock) {
-            int children = Math.min(mScoresLayout.getChildCount(), mLabels.size());
+            int children = Math.min(getChildCount(), mLabels.size());
             Map<String, Integer> review = new LinkedHashMap<>(children);
             for (int i = 0; i < children; i++) {
                 ScoresView view = mScoresViews.get(i);
@@ -126,45 +169,38 @@ public class ReviewLabelsView extends LinearLayout {
         }
     }
 
-    private void updateLabels() {
+    private void updateRows() {
         LayoutInflater inflater = LayoutInflater.from(getContext());
+        int margin = getResources().getDimensionPixelSize(R.dimen.score_group_margin);
         int count = mLabels.size();
-        int children = mLabelsLayout.getChildCount();
-        if (count > children) {
-            for (int i = children; i < count; i++) {
-                ReviewLabelItemBinding binding = DataBindingUtil.inflate(
-                        inflater, R.layout.review_label_item, this, false);
-                mLabelsLayout.addView(binding.getRoot());
-                mLabelBindings.add(binding);
+        for (int i = getChildCount(); i < count; i++) {
+            LinearLayout row = new LinearLayout(getContext());
+            ReviewLabelItemBinding binding = DataBindingUtil.inflate(
+                    inflater, R.layout.review_label_item, row, false);
+            row.addView(binding.getRoot());
+            mLabelBindings.add(binding);
+            ScoresView scores = new ScoresView(getContext());
+            row.addView(scores, new LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
+            mScoresViews.add(scores);
+
+            LayoutParams params = new LayoutParams(MATCH_PARENT, WRAP_CONTENT);
+            params.setMargins(0, margin, 0, margin);
+            addView(row, params);
+            updateRow(i);
+        }
+        for (int i = 0; i < getChildCount(); i++) {
+            getChildAt(i).setVisibility(i < count ? View.VISIBLE : View.GONE);
+            if (i < count) {
+                mLabelBindings.get(i).setLabel(mLabels.get(i));
+                // The text is needed to measure the row
+                mLabelBindings.get(i).executePendingBindings();
             }
-        }
-        for (int i = 0; i < count; i++) {
-            ReviewLabelItemBinding binding = mLabelBindings.get(i);
-            binding.setLabel(mLabels.get(i));
-            binding.getRoot().setVisibility(View.VISIBLE);
-        }
-        for (int i = count; i < children; i++) {
-            ReviewLabelItemBinding binding = mLabelBindings.get(i);
-            binding.getRoot().setVisibility(View.GONE);
         }
     }
 
     private void updateScores(ChangeInfo change, Map<String, Integer> savedReview) {
         List<Integer> allScores = computeAllScores(change);
-        int margin = getResources().getDimensionPixelSize(R.dimen.score_group_margin);
-
         int count = mLabels.size();
-        int children = mScoresLayout.getChildCount();
-        if (count > children) {
-            for (int i = children; i < count; i++) {
-                ScoresView view = new ScoresView(getContext());
-                LinearLayout.LayoutParams params =
-                        new LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
-                params.setMargins(0, margin, 0, margin);
-                mScoresLayout.addView(view, params);
-                mScoresViews.add(view);
-            }
-        }
         for (int i = 0; i < count; i++) {
             String label = mLabels.get(i);
             ScoresView view = mScoresViews.get(i);
@@ -187,15 +223,8 @@ public class ReviewLabelsView extends LinearLayout {
                 .update();
 
             if (ChangeStatus.MERGED.equals(change.status) && scores.length <= 1) {
-                mLabelsLayout.getChildAt(i).setVisibility(View.GONE);
-                view.setVisibility(View.GONE);
-            } else {
-                view.setVisibility(View.VISIBLE);
+                getChildAt(i).setVisibility(View.GONE);
             }
-        }
-        for (int i = count; i < children; i++) {
-            ScoresView view = mScoresViews.get(i);
-            view.setVisibility(View.GONE);
         }
     }
 

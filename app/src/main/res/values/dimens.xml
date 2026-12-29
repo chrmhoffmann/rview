@@ -23,6 +23,7 @@
     <dimen name="status_icon_size">18dp</dimen>
     <dimen name="status_icon_padding">8dp</dimen>
     <dimen name="score_group_margin">4dp</dimen>
+    <dimen name="score_label_margin">16dp</dimen>
     <dimen name="label_min_width">88dp</dimen>
     <dimen name="line_min_width">40dp</dimen>
     <dimen name="dropdown_min_width">96dp</dimen>
