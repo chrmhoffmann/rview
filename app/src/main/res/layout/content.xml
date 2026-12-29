@@ -37,6 +37,7 @@
             android:layout_height="match_parent">
 
             <com.google.android.material.appbar.AppBarLayout
+                android:id="@+id/app_bar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:liftOnScroll="false"
@@ -49,7 +50,7 @@
                     android:layout_height="?attr/actionBarSize"
                     android:minHeight="?attr/actionBarSize"
                     app:layout_collapseMode="pin"
-                    app:toolbarScrollFlags="@{model.hasTabs}">
+                    app:toolbarScrollFlags="@{model.hasTabs || model.hasSearchBar}">
 
                     <include
                         android:id="@+id/search_pill"
@@ -76,7 +77,7 @@
                     android:paddingEnd="8dp"
                     android:paddingBottom="8dp"
                     android:visibility="@{model.hasSearchBar ? View.VISIBLE : View.GONE}"
-                    app:toolbarScrollFlags="@{model.hasTabs}">
+                    app:toolbarScrollFlags="@{model.hasTabs || model.hasSearchBar}">
 
                     <LinearLayout
                         android:layout_width="0dp"

@@ -48,9 +48,9 @@ import androidx.core.text.HtmlCompat;
 public class BindingAdapters {
 
     @BindingAdapter("toolbarScrollFlags")
-    public static void toolbarScrollFlags(View view, boolean hasTabs) {
+    public static void toolbarScrollFlags(View view, boolean scroll) {
         AppBarLayout.LayoutParams params = ((AppBarLayout.LayoutParams) view.getLayoutParams());
-        params.setScrollFlags(hasTabs ? AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+        params.setScrollFlags(scroll ? AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
                 | AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS : 0);
     }
 

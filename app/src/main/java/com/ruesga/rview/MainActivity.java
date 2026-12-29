@@ -929,6 +929,10 @@ public class MainActivity extends ChangeListBaseActivity
         // Setup the title and tabs
         invalidateTabs();
         setSafeActionBarTitle(title, filter);
+        if (mBinding.appBar != null) {
+            // It could be scrolled out, and the new page could be too short to scroll it back
+            mBinding.appBar.setExpanded(true, false);
+        }
 
         // Open the filter fragment
         mModel.selectedChangeId = INVALID_ITEM;
