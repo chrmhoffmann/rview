@@ -80,6 +80,7 @@ import com.ruesga.rview.misc.CacheHelper;
 import com.ruesga.rview.misc.Formatter;
 import com.ruesga.rview.misc.ModelHelper;
 import com.ruesga.rview.misc.NotificationsHelper;
+import com.ruesga.rview.misc.RepositoryLogoHelper;
 import com.ruesga.rview.misc.RviewImageHelper;
 import com.ruesga.rview.misc.SerializationManager;
 import com.ruesga.rview.misc.UriHelper;
@@ -89,6 +90,7 @@ import com.ruesga.rview.preferences.Constants;
 import com.ruesga.rview.preferences.Preferences;
 import com.ruesga.rview.providers.NotificationEntity;
 import com.ruesga.rview.services.AccountStatusFetcherService;
+import com.ruesga.rview.tasks.BackgroundTask;
 import com.ruesga.rview.wizards.AuthorizationAccountSetupActivity;
 import com.ruesga.rview.wizards.SetupAccountActivity;
 
@@ -376,6 +378,7 @@ public class MainActivity extends ChangeListBaseActivity
                 Formatter.refreshCachedPreferences(this);
                 CacheHelper.createAccountCacheDir(this, mAccount);
                 setupAccountUrlHandlingStatus(mAccount, true);
+                downloadRepositoryLogo(mAccount);
                 NotificationsHelper.createNotificationChannel(this, mAccount);
                 AnalyticsManagerImpl.instance().accountEvent(this, mAccount, true);
             } else {
@@ -401,6 +404,7 @@ public class MainActivity extends ChangeListBaseActivity
             mModel.currentNavigationItemId = Preferences.getAccountHomePageId(this, mAccount);
         }
         Formatter.refreshCachedPreferences(this);
+        updateRepositoryPill();
         performNavigateTo();
     }
 
@@ -667,6 +671,38 @@ public class MainActivity extends ChangeListBaseActivity
 
         // Refresh the avatar of the toolbar
         invalidateMenu();
+        updateRepositoryPill();
+    }
+
+    private void updateRepositoryPill() {
+        // Only the layouts with the title below the toolbar have room for it
+        if (mBinding.repositoryPill == null || mAccount == null) {
+            return;
+        }
+        mBinding.repositoryName.setText(mAccount.getRepositoryDisplayName());
+        RepositoryLogoHelper.bindLogo(this, mAccount, mBinding.repositoryLogo);
+        mBinding.repositoryPill.setOnClickListener(v -> openAccountMenu());
+        mBinding.repositoryPill.setVisibility(View.VISIBLE);
+    }
+
+    private void downloadRepositoryLogo(final Account account) {
+        final Context context = getApplicationContext();
+        if (!RepositoryLogoHelper.needsDownload(context, account)) {
+            return;
+        }
+        new BackgroundTask<Boolean>() {
+            @Override
+            protected Boolean doInBackground() {
+                return RepositoryLogoHelper.downloadLogo(context, account);
+            }
+
+            @Override
+            protected void onPostExecute(Boolean downloaded) {
+                if (downloaded && !isDestroyed()) {
+                    updateRepositoryPill();
+                }
+            }
+        }.execute();
     }
 
     private void setupAccountAction() {
@@ -798,6 +834,7 @@ public class MainActivity extends ChangeListBaseActivity
         Formatter.refreshCachedPreferences(this);
         Preferences.removeAccountPreferences(this, acct);
         CacheHelper.removeAccountCacheDir(this, acct);
+        RepositoryLogoHelper.removeLogo(this, acct);
         NotificationEntity.deleteAccountNotifications(this, acct.getAccountHash());
         NotificationsHelper.deleteNotificationChannel(this, acct);
 

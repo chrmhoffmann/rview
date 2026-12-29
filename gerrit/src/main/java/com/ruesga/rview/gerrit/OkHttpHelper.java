@@ -119,8 +119,9 @@ public class OkHttpHelper {
                 .socketFactory(sDelegatingSocketFactory);
     }
 
+    /** Only for the servers that the user chose to trust */
     @SuppressLint("BadHostnameVerifier")
-    static OkHttpClient.Builder getUnsafeClientBuilder() {
+    public static OkHttpClient.Builder getUnsafeClientBuilder() {
         OkHttpClient.Builder builder = getSafeClientBuilder();
         try {
             if (sSSLSocketFactory == null) {

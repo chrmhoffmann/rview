@@ -29,6 +29,8 @@ public class Repository implements Parcelable, Comparable<Repository> {
     @SerializedName("ci_accounts") public String mCiAccounts;
     @SerializedName("ci_status_mode") public String mCiStatusMode;
     @SerializedName("ci_status_url") public String mCiStatusUrl;
+    // The name of the file of the logo. Only in the predefined repositories.
+    @SerializedName("logo") public String mLogo;
     @SerializedName("trustAllCertificates") public boolean mTrustAllCertificates;
 
     public Repository(String name, String url, boolean trustAllCertificates) {

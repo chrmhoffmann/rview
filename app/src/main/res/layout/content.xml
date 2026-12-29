@@ -106,6 +106,39 @@
                             android:visibility="gone" />
                     </LinearLayout>
 
+                    <!-- The server of the current account -->
+                    <LinearLayout
+                        android:id="@+id/repository_pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="56dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_repository_pill"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="18dp"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <ImageView
+                            android:id="@+id/repository_logo"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/repository_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:maxWidth="96dp"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="?attr/colorOnSurface" />
+                    </LinearLayout>
+
                     <!-- The actions of the page. The toolbar only has the search and the account -->
                     <androidx.appcompat.widget.ActionMenuView
                         android:id="@+id/section_actions"
