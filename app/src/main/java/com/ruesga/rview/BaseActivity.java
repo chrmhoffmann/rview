@@ -25,6 +25,8 @@ import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -301,14 +303,55 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         });
     }
 
-    // The actions of the page and the title need the room, so then only the logo is displayed
-    private void updateRepositoryName() {
+    /** Only displays the logo of the server if there is no room for its name */
+    protected void updateRepositoryName() {
+        final View header = getContentBinding().sectionHeader;
+        if (header == null) {
+            return;
+        }
+
+        // The buttons don't have their icon until they are laid out, so their width isn't
+        // known before
+        header.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                header.getViewTreeObserver().removeOnPreDrawListener(this);
+                final View name = getContentBinding().repositoryName;
+                final int visibility = name.getVisibility();
+                setRepositoryNameVisible(true);
+                setRepositoryNameVisible(hasRoomForRepositoryName(header));
+                // Don't draw the header until it has its final layout
+                return name.getVisibility() == visibility;
+            }
+        });
+        header.invalidate();
+    }
+
+    private boolean hasRoomForRepositoryName(View header) {
         final View pill = getContentBinding().repositoryPill;
-        final boolean hasActions = getContentBinding().sectionActions.getMenu().size() > 0;
-        getContentBinding().repositoryName.setVisibility(hasActions ? View.GONE : View.VISIBLE);
+        final View actions = getContentBinding().sectionActions;
+        final View title = (View) getContentBinding().sectionTitle.getParent();
+        final int spec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        pill.measure(spec, spec);
+        actions.measure(spec, spec);
+        title.measure(spec, spec);
+        header.requestLayout();
+        return header.getPaddingStart() + title.getMeasuredWidth() + getOuterWidth(pill)
+                + getOuterWidth(actions) + header.getPaddingEnd() <= header.getWidth();
+    }
+
+    private static int getOuterWidth(View view) {
+        final ViewGroup.MarginLayoutParams params =
+                (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        return view.getMeasuredWidth() + params.getMarginStart() + params.getMarginEnd();
+    }
+
+    private void setRepositoryNameVisible(boolean visible) {
+        final View pill = getContentBinding().repositoryPill;
+        getContentBinding().repositoryName.setVisibility(visible ? View.VISIBLE : View.GONE);
         pill.setPaddingRelative(pill.getPaddingStart(), pill.getPaddingTop(),
-                hasActions ? pill.getPaddingStart() : getResources().getDimensionPixelSize(
-                        R.dimen.repository_pill_padding_end), pill.getPaddingBottom());
+                visible ? getResources().getDimensionPixelSize(R.dimen.repository_pill_padding_end)
+                        : pill.getPaddingStart(), pill.getPaddingBottom());
     }
 
     /**
@@ -349,6 +392,7 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         picker.setText(subtitle.getText());
         picker.setVisibility(hasText && hasPicker ? View.VISIBLE : View.GONE);
         subtitle.setVisibility(hasText && !hasPicker ? View.VISIBLE : View.GONE);
+        updateRepositoryName();
     }
 
     /** Scrolls the whole header away with the list, that is displayed behind the status bar */

@@ -684,6 +684,7 @@ public class MainActivity extends ChangeListBaseActivity
         RepositoryLogoHelper.bindLogo(this, mAccount, mBinding.repositoryLogo);
         mBinding.repositoryPill.setOnClickListener(v -> openAccountMenu());
         mBinding.repositoryPill.setVisibility(View.VISIBLE);
+        updateRepositoryName();
     }
 
     private void downloadRepositoryLogo(final Account account) {
