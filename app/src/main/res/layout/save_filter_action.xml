@@ -26,5 +26,5 @@
         android:layout_width="wrap_content"
         android:layout_height="48dp"
         android:text="@string/action_save"
-        app:icon="@drawable/ic_save"/>
+        app:icon="@drawable/ic_bookmark_add"/>
 </FrameLayout>
