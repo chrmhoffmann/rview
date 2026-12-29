@@ -15,13 +15,11 @@
      limitations under the License.
  -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/menu_filter_options"
-        android:icon="@drawable/ic_more_horiz"
-        android:title="@string/menu_filter_options"
-        app:showAsAction="always"
-        app:iconTint="?attr/colorControlNormal"
-        tools:ignore="AppCompatResource"/>
+        android:id="@+id/menu_save_filter"
+        android:icon="@drawable/ic_save"
+        android:title="@string/action_save"
+        app:actionLayout="@layout/save_filter_action"
+        app:showAsAction="always"/>
 </menu>

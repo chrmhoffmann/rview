@@ -89,7 +89,6 @@
     <string name="menu_options">Options</string>
     <string name="menu_clear">Clear</string>
     <string name="menu_diff_options">Diff options</string>
-    <string name="menu_filter_options">Filter options</string>
     <string name="menu_share">Share</string>
     <string name="menu_privacy">Privacy policy</string>
     <string name="menu_source_code">Source code</string>
@@ -549,7 +548,6 @@
     <string name="options_highlight_tabs">Tabs</string>
     <string name="options_highlight_trailing_whitespaces">Trailing whitespaces</string>
     <string name="options_highlight_intraline_diffs">Intraline diffs</string>
-    <string name="options_save_filter">Save</string>
 
     <!-- Search dialog -->
     <string name="search_by_change">Change</string>

@@ -20,8 +20,6 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 
 import com.ruesga.rview.databinding.ContentBinding;
@@ -94,15 +92,6 @@ public class ChangeListByFilterActivity extends ChangeListBaseActivity implement
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle(title);
             getSupportActionBar().setSubtitle(filter);
-
-            // Configure the diff_options menu
-            if (mDirty) {
-                configureOptionsTitle(getString(R.string.menu_filter_options));
-                configureOptionsMenu(R.menu.filter_options_menu, item -> {
-                    performSaveCustomFilter(getOptionsMenu());
-                    return false;
-                });
-            }
         }
 
         if (savedInstanceState != null) {
@@ -131,19 +120,15 @@ public class ChangeListByFilterActivity extends ChangeListBaseActivity implement
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         if (mDirty) {
-            MenuInflater inflater = getMenuInflater();
-            inflater.inflate(R.menu.filter_options, menu);
+            getMenuInflater().inflate(R.menu.filter_options, menu);
+            final View action = menu.findItem(R.id.menu_save_filter).getActionView();
+            if (action != null) {
+                action.findViewById(R.id.save_filter_action)
+                        .setOnClickListener(this::performSaveCustomFilter);
+            }
             return true;
         }
         return super.onCreateOptionsMenu(menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.menu_filter_options) {
-            openOptionsDrawer();
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     private void openChangeListByFilterFragment(String filter) {
@@ -186,8 +171,6 @@ public class ChangeListByFilterActivity extends ChangeListBaseActivity implement
     }
 
     private void performSaveCustomFilter(View v) {
-        closeOptionsDrawer();
-
         EditDialogFragment fragment = EditDialogFragment.newInstance(
                 getString(R.string.custom_filter_title), null, null,
                 getString(R.string.action_save), getString(R.string.custom_filter_hint),
