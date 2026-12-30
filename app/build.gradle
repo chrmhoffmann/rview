@@ -53,8 +53,8 @@ android {
     namespace = 'com.ruesga.rview'
 
     defaultConfig {
-        versionCode = 76
-        versionName = '3.0.0-alpha.7'
+        versionCode = 77
+        versionName = '3.0.0-alpha.8'
         vectorDrawables.useSupportLibrary = true
 
         applicationId = 'com.ruesga.rview'
