@@ -25,30 +25,50 @@
         <variable name="emptyHandlers" type="com.ruesga.rview.model.EmptyState.EventHandlers" />
     </data>
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/refresh"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-        <FrameLayout
+
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/refresh"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/list"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="@{empty.state == EmptyState.NORMAL_STATE ? View.VISIBLE : View.GONE}"
-                android:paddingTop="6dp"
-                android:paddingBottom="88dp"
-                android:clipToPadding="false"
-                app:paddingBottomInset="@{true}"
-                android:scrollbars="vertical">
-            </androidx.recyclerview.widget.RecyclerView>
+                android:layout_height="match_parent">
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="@{empty.state == EmptyState.NORMAL_STATE ? View.VISIBLE : View.GONE}"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="88dp"
+                    android:clipToPadding="false"
+                    app:paddingBottomInset="@{true}"
+                    android:scrollbars="vertical">
+                </androidx.recyclerview.widget.RecyclerView>
 
-            <include
-                android:id="@+id/empty_state_info"
-                layout="@layout/empty_state"
-                app:model="@{empty}"
-                app:handlers="@{emptyHandlers}"/>
-        </FrameLayout>
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+                <include
+                    android:id="@+id/empty_state_info"
+                    layout="@layout/empty_state"
+                    app:model="@{empty}"
+                    app:handlers="@{emptyHandlers}"/>
+            </FrameLayout>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <com.ruesga.rview.widget.ScrollToTopButton
+            android:id="@+id/scroll_to_top"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="8dp"
+            android:contentDescription="@string/scroll_to_top"
+            android:visibility="invisible"
+            app:backgroundTint="?attr/colorSecondaryContainer"
+            app:elevation="3dp"
+            app:fabSize="mini"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+            app:srcCompat="@drawable/ic_arrow_upward"
+            app:tint="?attr/colorOnSecondaryContainer" />
+    </FrameLayout>
 </layout>

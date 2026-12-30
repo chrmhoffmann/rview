@@ -588,6 +588,7 @@
     <string name="stats_page_stats_rank">#%1$d</string>
 
     <!-- Account stats -->
+    <string name="scroll_to_top">Scroll to the top</string>
     <string name="account_details">Account</string>
     <string name="account_details_id">Account Id.</string>
     <string name="account_details_username">Username</string>

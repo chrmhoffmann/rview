@@ -654,6 +654,12 @@ public abstract class BaseActivity extends AppCompatDelegateActivity implements 
         getContentBinding().appBar.setExpanded(true, true);
     }
 
+    /** Displays again what was hidden when the list was scrolled down */
+    public void onScrollToTop() {
+        expandHeader();
+        showFab();
+    }
+
     private void showFab() {
         final Account account = Preferences.getAccount(this);
         if (account != null && account.hasAuthenticatedAccessMode()

@@ -450,6 +450,8 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
                     getResources().getDimensionPixelSize(R.dimen.content_padding_top),
                     mBinding.list.getPaddingRight(), mBinding.list.getPaddingBottom());
         }
+        mBinding.scrollToTop.setupWithList(mBinding.list,
+                () -> ((BaseActivity) requireActivity()).onScrollToTop());
         startLoadersWithValidContext(savedInstanceState);
     }
 
