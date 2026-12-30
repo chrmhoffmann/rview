@@ -49,6 +49,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="?attr/actionBarSize"
                     android:minHeight="?attr/actionBarSize"
+                    android:paddingEnd="@{model.hasSearchBar ? @dimen/search_toolbar_padding_end : 0f}"
                     app:layout_collapseMode="pin"
                     app:toolbarScrollFlags="@{model.hasTabs || model.hasScrollingHeader}">
 
@@ -58,7 +59,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_gravity="center_vertical"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="@dimen/search_pill_margin_end"
                         android:visibility="@{model.hasSearchBar ? View.VISIBLE : View.GONE}"
                         app:query="@{model.searchQuery}"
                         app:handlers="@{handlers}" />

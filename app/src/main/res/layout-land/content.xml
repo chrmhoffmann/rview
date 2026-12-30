@@ -47,7 +47,8 @@
                     android:id="@+id/toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="?attr/actionBarSize"
-                    android:minHeight="?attr/actionBarSize">
+                    android:minHeight="?attr/actionBarSize"
+                    android:paddingEnd="@{model.hasSearchBar ? @dimen/search_toolbar_padding_end : 0f}">
 
                     <include
                         android:id="@+id/search_pill"
@@ -55,7 +56,7 @@
                         android:layout_width="320dp"
                         android:layout_height="48dp"
                         android:layout_gravity="center_vertical|end"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="@dimen/search_pill_margin_end"
                         android:visibility="@{model.hasSearchBar &amp;&amp; !model.hasTabs &amp;&amp; !model.hasPages ? View.VISIBLE : View.GONE}"
                         app:query="@{model.searchQuery}"
                         app:handlers="@{handlers}" />
@@ -67,7 +68,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:layout_gravity="center_vertical|end"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="@dimen/search_pill_margin_end"
                         android:contentDescription="@string/search_pill_hint"
                         android:onClick="@{handlers::onSearchPressed}"
                         android:paddingStart="12dp"

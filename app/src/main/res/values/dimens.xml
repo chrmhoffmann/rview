@@ -54,6 +54,9 @@
     <!-- A line of text, that changes with the size of the font -->
     <dimen name="change_row_metadata_height">22sp</dimen>
     <dimen name="repository_pill_padding_end">18dp</dimen>
+    <!-- The pill, or the avatar inside its button, end where the content of the page does (16dp) -->
+    <dimen name="search_toolbar_padding_end">10dp</dimen>
+    <dimen name="search_pill_margin_end">6dp</dimen>
     <dimen name="server_icon_size">40dp</dimen>
     <dimen name="content_padding_top">6dp</dimen>
 </resources>
