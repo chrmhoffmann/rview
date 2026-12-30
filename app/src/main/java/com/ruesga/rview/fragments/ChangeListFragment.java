@@ -96,16 +96,37 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
             binding.executePendingBindings();
         }
 
-        ItemViewHolder(ChangesItemCompactBinding binding, boolean dense) {
+        ItemViewHolder(ChangesItemCompactBinding binding, String density) {
             super(binding.getRoot());
             mBinding = binding;
             mAvatar = binding.avatar;
             mScores = binding.scores;
-            binding.setDense(dense);
-            if (dense) {
+            final boolean isRow = isRow(density);
+            binding.setDense(isRow);
+            if (isRow) {
                 removeCard(binding);
+                if (Constants.ACCOUNT_LIST_DENSITY_COMFORTABLE.equals(density)) {
+                    spaceOutLines(binding);
+                }
             }
             binding.executePendingBindings();
+        }
+
+        /** Whether the changes are displayed in rows with a divider, instead of in cards */
+        private static boolean isRow(String density) {
+            return Constants.ACCOUNT_LIST_DENSITY_DENSE.equals(density)
+                    || Constants.ACCOUNT_LIST_DENSITY_COMFORTABLE.equals(density);
+        }
+
+        private void spaceOutLines(ChangesItemCompactBinding binding) {
+            final Resources res = itemView.getResources();
+            final int vertical = res.getDimensionPixelSize(
+                    R.dimen.change_row_comfortable_vertical_padding);
+            binding.content.setPadding(binding.content.getPaddingLeft(), vertical,
+                    binding.content.getPaddingRight(), vertical);
+            final int spacing = res.getDimensionPixelSize(
+                    R.dimen.change_row_comfortable_line_spacing);
+            binding.subject.setPadding(0, spacing, 0, spacing);
         }
 
         private void removeCard(ChangesItemCompactBinding binding) {
@@ -234,7 +255,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
                     }
                     return new ItemViewHolder(DataBindingUtil.inflate(
                             inflater, R.layout.changes_item_compact, parent, false),
-                            Constants.ACCOUNT_LIST_DENSITY_DENSE.equals(mDensity));
+                            mDensity);
             }
             return null;
         }
@@ -480,7 +501,7 @@ public abstract class ChangeListFragment extends Fragment implements SelectableF
 
             mBinding.list.setLayoutManager(new LinearLayoutManager(
                     getActivity(), RecyclerView.VERTICAL, false));
-            if (Constants.ACCOUNT_LIST_DENSITY_DENSE.equals(mAdapter.mDensity)) {
+            if (ItemViewHolder.isRow(mAdapter.mDensity)) {
                 addDividers();
             }
             mBinding.list.setAdapter(mAdapter);

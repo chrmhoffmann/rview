@@ -338,6 +338,7 @@
     <string name="account_settings_fetched_items_format"><xliff:g id="items" example="25">%1$s</xliff:g> items</string>
     <string name="account_settings_list_density">List density</string>
     <string name="account_settings_list_density_dense">Dense</string>
+    <string name="account_settings_list_density_comfortable">Comfortable</string>
     <string name="account_settings_list_density_medium">Medium</string>
     <string name="account_settings_list_density_sparse">Sparse</string>
     <string name="account_settings_display_format">Display format</string>

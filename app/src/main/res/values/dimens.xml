@@ -47,6 +47,8 @@
     <!-- The room for the progress bar, together with the margin of the cards -->
     <dimen name="change_row_horizontal_padding">16dp</dimen>
     <dimen name="change_row_vertical_padding">10dp</dimen>
+    <dimen name="change_row_comfortable_vertical_padding">16dp</dimen>
+    <dimen name="change_row_comfortable_line_spacing">4dp</dimen>
     <dimen name="change_row_scores_margin">8dp</dimen>
     <dimen name="change_row_scores_max_width">180dp</dimen>
     <!-- Aligned with the text of the changes -->

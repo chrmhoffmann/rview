@@ -67,6 +67,7 @@ public class Constants {
     public static final String DEFAULT_LIST_DENSITY = "sparse";
 
     public static final String ACCOUNT_LIST_DENSITY_DENSE = "dense";
+    public static final String ACCOUNT_LIST_DENSITY_COMFORTABLE = "comfortable";
     public static final String ACCOUNT_LIST_DENSITY_MEDIUM = "medium";
     public static final String ACCOUNT_LIST_DENSITY_SPARSE = "sparse";
 
